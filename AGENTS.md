@@ -101,7 +101,9 @@ the `check` workflow passes and the preview is verified at 1440 and 390 px in bo
 - **Commit as "Bowerbird SI" with the no-reply address.** This repository is public: no personal name or address
   may appear in new commits (owner rules, 2026-12-04). Set both per checkout:
   `git config user.name "Bowerbird SI"` and `git config user.email 5909558+ruttydm@users.noreply.github.com`.
-  Don't rewrite past history; the owner decides that separately.
+- **The history was rewritten on 2026-12-04** (owner-approved) to remove the owner's name and addresses. A clone
+  or branch from before then carries the old history: never push it. Re-clone, or `git fetch origin --prune` and
+  `git reset --hard origin/main`, and delete old local branches.
 - **Merge by fast-forward**, `git push origin <branch>:main` after rebasing onto `origin/main`, never with GitHub's
   merge button: until email privacy is on for the account, the button writes the account's address into the merge
   or squash commit.
