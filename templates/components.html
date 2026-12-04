@@ -16,6 +16,23 @@
 <script type="application/ld+json">{{ {"@context": "https://schema.org", "@graph": graph} | json_encode | replace(from="<", to="\\u003c") | safe }}</script>
 {% endcomponent jsonld %}
 
+{#- Facts read from the package's files at the pinned commit (scripts/facts.py); a fact the files don't state is
+    left out. -#}
+{% component package_facts(meta, links=true) %}
+<dl class="pkg-stats">
+  <div><dt>Latest release</dt><dd>{% if meta.version %}<strong>{{ meta.version }}</strong>, {{ meta.released }}{% else %}None yet{% endif %}</dd></div>
+  <div><dt>Maintenance</dt><dd>{{ meta.maintenance_label }}</dd></div>
+  {% if meta.framework %}<div><dt>Framework</dt><dd>{{ meta.framework }}</dd></div>{% endif %}
+  {% if meta.platform %}<div><dt>{{ meta.platform_label }}</dt><dd>{{ meta.platform }}</dd></div>{% endif %}
+  <div><dt>Licence</dt><dd>{{ meta.license }}</dd></div>
+</dl>
+{% if links %}
+<ul class="pkg-links" aria-label="Package links">
+  {% for link in meta.links %}<li><a href="{{ link.url }}">{{ link.label }}</a></li>{% endfor %}
+</ul>
+{% endif %}
+{% endcomponent package_facts %}
+
 {% component package_header(meta, url, compact=false) %}
 <div class="pkg-head{% if compact %} pkg-head--compact{% endif %}">
   <p class="pkg-head__eyebrow">
@@ -35,7 +52,12 @@
       </ul>
       {% if meta.notice_url %}<a class="pkg-facts__notice" href="{{ meta.notice_url }}">Upstream notices</a>{% endif %}
     </dd></div>
+    <div><dt>Release</dt><dd>{% if meta.version %}{{ meta.version }}, {{ meta.released }}{% else %}None yet{% endif %}</dd></div>
+    <div><dt>Maintenance</dt><dd>{{ meta.maintenance_label }}</dd></div>
+    {% if meta.framework %}<div><dt>Framework</dt><dd>{{ meta.framework }}</dd></div>{% endif %}
+    {% if meta.platform %}<div><dt>{{ meta.platform_label }}</dt><dd>{{ meta.platform }}</dd></div>{% endif %}
     <div><dt>Licence</dt><dd>{{ meta.license }}</dd></div>
+    <div><dt>Links</dt><dd>{% for link in meta.links %}<a href="{{ link.url }}">{{ link.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</dd></div>
     <div><dt>Source</dt><dd><a href="{{ meta.repo_url }}">{{ meta.repo_url | replace(from="https://github.com/", to="") }}</a>, docs at <a href="{{ meta.source_tree }}"><code>{{ meta.ref[:12] }}</code></a></dd></div>
   </dl>
   {% endif %}

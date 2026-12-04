@@ -32,6 +32,7 @@ import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import facts as package_facts
 import names  # public-site rule: no personal names, checked by hash (rule of 2026-12-04)
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -99,6 +100,7 @@ class Package:
     based_on: list[dict]
     used_in_bowerbird: bool
     trust_line: bool
+    maintenance: str = "active"  # active | maintenance | unmaintained (required in the catalog)
     changelog: str | None = None
     notice: str | None = None
     extra_pages: list[str] = field(default_factory=list)
@@ -129,7 +131,7 @@ def _req(entry: dict, key: str, kind: type, where: str):
 def parse_package(entry: dict, where: str, source: str, allow_local: bool) -> Package:
     known = {"slug", "name", "title", "summary", "repo", "ref", "docs_dir", "ecosystem", "artifacts", "status",
              "license", "based_on", "used_in_bowerbird", "trust_line", "changelog", "notice", "extra_pages",
-             "exclude", "home"}
+             "exclude", "home", "maintenance"}
     unknown = set(entry) - known
     if unknown:
         raise SyncError(f"{where}: unknown keys {sorted(unknown)}")
@@ -162,6 +164,9 @@ def parse_package(entry: dict, where: str, source: str, allow_local: bool) -> Pa
     for flag in ("used_in_bowerbird", "trust_line"):
         if not isinstance(entry.get(flag, False), bool):
             raise SyncError(f"{where}: `{flag}` must be true or false")
+    maintenance = _req(entry, "maintenance", str, where)
+    if maintenance not in package_facts.MAINTENANCE:
+        raise SyncError(f"{where}: maintenance must be one of {sorted(package_facts.MAINTENANCE)}")
     docs_dir = _req(entry, "docs_dir", str, where).strip("/")
     if ".." in docs_dir.split("/"):
         raise SyncError(f"{where}: docs_dir must stay inside the repository")
@@ -171,6 +176,7 @@ def parse_package(entry: dict, where: str, source: str, allow_local: bool) -> Pa
         artifacts=artifacts,
         status=status, license=_req(entry, "license", str, where), based_on=based_on,
         used_in_bowerbird=entry.get("used_in_bowerbird", False), trust_line=entry.get("trust_line", False),
+        maintenance=maintenance,
         changelog=entry.get("changelog"), notice=entry.get("notice"),
         extra_pages=list(entry.get("extra_pages", [])), exclude=list(entry.get("exclude", [])),
         home=entry.get("home") or f"{docs_dir}/home.toml", source=source,
@@ -592,6 +598,12 @@ def build_package(package: Package, checkout: Path, base_url: str) -> dict:
         raise SyncError(f"{package.slug}:\n  " + "\n  ".join(rewriter.errors))
 
     updated = commit_date(checkout)
+    try:
+        facts = package_facts.read_facts(
+            package, checkout, base_url + docs_path(package.slug, "changelog") if changelog_rel else "",
+            rewriter.github_url, registry=REGISTRY)
+    except package_facts.FactsError as error:
+        raise SyncError(str(error)) from error
     home = load_home(package, checkout)
     pkg_dir = CONTENT / package.slug
     out_dir = pkg_dir / "docs"
@@ -637,9 +649,13 @@ def build_package(package: Package, checkout: Path, base_url: str) -> dict:
         f"lead = {toml_str(home['lead'] or overview.description)}",
         f"install = {toml_str(home['install'])}",
         f"has_home = {str(home['present']).lower()}",
+        *facts_front(facts),
     ]
     if not home["features"]:
         meta.append("features = []")
+    for link in facts.links:
+        meta += ["[[extra.links]]", f"label = {toml_str(link['label'])}", f"url = {toml_str(link['url'])}"]
+    meta += jsonld_front(facts, package)
     for credit in package.based_on:
         meta += ["[[extra.based_on]]", f"name = {toml_str(credit['name'])}", f"url = {toml_str(credit['url'])}",
                  f"role = {toml_str(credit['role'])}"]
@@ -651,7 +667,7 @@ def build_package(package: Package, checkout: Path, base_url: str) -> dict:
                   f"source_url = {toml_str(rewriter.github_url(package.home) if home['present'] else package.web_url)}",
                   *meta, "+++"]
     (pkg_dir / "_index.md").write_text("\n".join(home_front) + "\n\n" + home["examples_md"])
-    write_home_twin(package, home, home_description, base_url)
+    write_home_twin(package, home, home_description, base_url, facts)
 
     manifest_pages = [{
         "page": "home", "title": package.name, "description": summarise(home_description),
@@ -670,7 +686,7 @@ def build_package(package: Package, checkout: Path, base_url: str) -> dict:
                   f"twin = {toml_str(twin_path(package.slug, doc.page))}", "+++"]
         target = out_dir / ("_index.md" if doc.page == "" else f"{doc.page}.md")
         target.write_text("\n".join(front) + "\n\n" + doc.zola_body)
-        write_twin(package, doc, description, source_url, base_url)
+        write_twin(package, doc, description, source_url, base_url, facts)
         manifest_pages.append({
             "page": doc.page or "overview", "title": doc.title, "description": description,
             "url": base_url + docs_path(package.slug, doc.page), "twin": base_url + twin_path(package.slug, doc.page),
@@ -682,7 +698,7 @@ def build_package(package: Package, checkout: Path, base_url: str) -> dict:
         "ecosystem": package.ecosystem, "ecosystem_label": package.eco["label"], "laravel": package.eco["laravel"],
         "based_on": package.based_on, "used_in_bowerbird": package.used_in_bowerbird,
         "trust_line": package.trust_line, "artifacts": package.artifacts, "updated": updated,
-        "pages": manifest_pages,
+        "license": package.license, "facts": facts.summary(), "pages": manifest_pages,
     }
 
 
@@ -783,11 +799,52 @@ def load_home(package: Package, checkout: Path) -> dict:
     return home
 
 
-def twin_header(package: Package) -> list[str]:
+# Checks that a released version is on its registry. Tests replace it.
+REGISTRY = package_facts.crates_io_has
+
+
+def facts_front(facts: package_facts.Facts) -> list[str]:
+    """The facts as [extra] front-matter keys for the templates; empty strings for facts the package doesn't state."""
+    return [
+        f"maintenance = {toml_str(facts.maintenance)}",
+        f"maintenance_label = {toml_str(facts.maintenance_label)}",
+        f"version = {toml_str(facts.version)}",
+        f"released = {toml_str(facts.released)}",
+        f"framework = {toml_str(facts.framework)}",
+        f"platform = {toml_str(facts.platform)}",
+        f"platform_label = {toml_str(facts.platform_label)}",
+        f"language = {toml_str(facts.language)}",
+    ]
+
+
+def jsonld_front(facts: package_facts.Facts, package: Package) -> list[str]:
+    """Extra SoftwareSourceCode properties, only those the package's files state. The template spreads them in.
+    schema.org has softwareRequirements on SoftwareApplication only, so it goes on the targetProduct."""
+    ld = ["[extra.ld]"]
+    if facts.language:
+        ld.append(f"programmingLanguage = {toml_str(facts.language)}")
+    if facts.version:
+        ld.append(f"version = {toml_str(facts.version)}")
+    if facts.platform:
+        ld.append(f"runtimePlatform = {toml_str(facts.platform)}")
+    if facts.framework or facts.version:
+        ld += ["[extra.ld.targetProduct]", '"@type" = "SoftwareApplication"', f"name = {toml_str(package.name)}",
+               'applicationCategory = "DeveloperApplication"']
+        if facts.framework:
+            ld.append(f"softwareRequirements = {toml_str(facts.framework)}")
+        if facts.version:
+            ld.append(f"softwareVersion = {toml_str(facts.version)}")
+    return ld
+
+
+def twin_header(package: Package, facts: package_facts.Facts) -> list[str]:
     credits = "; ".join(f"[{c['name']}]({c['url']}): {c['role']}" for c in package.based_on)
+    links = ", ".join(f"[{link['label']}]({link['url']})" for link in facts.links)
     lines = [
         f"- Package: {package.name} ({package.eco['label']}, {STATUSES[package.status].lower()}), "
         f"{package.eco['artifacts'].lower()}: " + ", ".join(f"`{a}`" for a in package.artifacts),
+        f"- {'; '.join([*facts.summary(), f'Licence: {package.license}'])}",
+        f"- Links: {links}",
         f"- Based on: {credits}",
     ]
     trust = trust_text(package)
@@ -798,8 +855,9 @@ def twin_header(package: Package) -> list[str]:
     return lines
 
 
-def write_home_twin(package: Package, home: dict, description: str, base_url: str) -> None:
-    lines = [f"# {package.name}", "", f"> {description}", "", *twin_header(package),
+def write_home_twin(package: Package, home: dict, description: str, base_url: str,
+                    facts: package_facts.Facts) -> None:
+    lines = [f"# {package.name}", "", f"> {description}", "", *twin_header(package, facts),
              f"- HTML version: {base_url}/{package.slug}/",
              f"- Documentation: {base_url}{twin_path(package.slug, '')}", ""]
     if home["lead"]:
@@ -816,7 +874,8 @@ def write_home_twin(package: Package, home: dict, description: str, base_url: st
     target.write_text("\n".join(lines))
 
 
-def write_twin(package: Package, doc: Doc, description: str, source_url: str, base_url: str) -> None:
+def write_twin(package: Package, doc: Doc, description: str, source_url: str, base_url: str,
+               facts: package_facts.Facts) -> None:
     page_url = base_url + docs_path(package.slug, doc.page)
     heading = f"{doc.title} ({package.name})" if doc.page else f"{package.name} documentation"
     lines = [
@@ -824,7 +883,7 @@ def write_twin(package: Package, doc: Doc, description: str, source_url: str, ba
         "",
         f"> {description}",
         "",
-        *twin_header(package),
+        *twin_header(package, facts),
         f"- HTML version: {page_url}",
         f"- Source: {source_url}",
         "",
