@@ -16,7 +16,7 @@
       { "path": "/about/", "contentType": "text/html" },
       { "path": "/robots.txt", "contentType": "text/plain" },
       { "path": "/llms.txt", "contentType": "text/plain" },
-      { "path": "/sitemap.xml", "contentType": "text/xml" }
+      { "path": "/sitemap.xml", "contentType": "application/xml" }
     ],
     "requiredHeaders": ["content-security-policy", "x-content-type-options", "referrer-policy"],
     "canonical": true
