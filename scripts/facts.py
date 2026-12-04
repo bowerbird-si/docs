@@ -124,12 +124,21 @@ def cargo_published(crate: dict, root: dict) -> bool:
 
 
 def _dependency_req(crate: dict, root: dict, name: str) -> str:
-    dep = crate.get("dependencies", {}).get(name)
-    if isinstance(dep, dict) and dep.get("workspace") is True:
-        dep = root.get("workspace", {}).get("dependencies", {}).get(name)
-    if isinstance(dep, dict):
-        dep = dep.get("version")
-    return dep if isinstance(dep, str) else ""
+    """The version requirement on crate `name`, also when the dependency is renamed
+    (`laravel = { package = "laravel-rust", version = "0.2" }`) or inherited from the workspace."""
+    workspace_deps = root.get("workspace", {}).get("dependencies", {})
+    for key, dep in crate.get("dependencies", {}).items():
+        if isinstance(dep, dict) and dep.get("workspace") is True:
+            inherited = workspace_deps.get(key)
+            dep = {**inherited, **{k: v for k, v in dep.items() if k != "workspace"}} \
+                if isinstance(inherited, dict) else inherited
+        package = dep.get("package", key) if isinstance(dep, dict) else key
+        if package != name:
+            continue
+        version = dep.get("version") if isinstance(dep, dict) else dep
+        if isinstance(version, str):
+            return version
+    return ""
 
 
 def describe_req(req: str) -> str:

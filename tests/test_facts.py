@@ -200,6 +200,17 @@ class ReadFactsTest(unittest.TestCase):
             "laravel-rust = { workspace = true }", 'laravel-rust = { version = "0.1.6", default-features = false }'))
         self.assertEqual(self.read(package()).framework, "laravel-rust 0.1.x (0.1.6 or later)")
 
+    def test_renamed_framework_dependency(self):
+        for line in ['laravel = { package = "laravel-rust", version = "0.2", default-features = false }',
+                     'laravel = { workspace = true }']:
+            with self.subTest(line=line):
+                (self.root / "Cargo.toml").write_text(WORKSPACE.replace(
+                    'laravel-rust = { version = "0.2", default-features = false }',
+                    'laravel = { package = "laravel-rust", version = "0.2", default-features = false }'))
+                (self.root / "crates/laravel/Cargo.toml").write_text(ADAPTER.replace(
+                    "laravel-rust = { workspace = true }", line))
+                self.assertEqual(self.read(package()).framework, "laravel-rust 0.2.x")
+
     def test_go_module(self):
         (self.root / "go.mod").write_text("module github.com/bowerbird-si/laravel-go-demo\n\ngo 1.23\n")
         got = self.read(package(ecosystem="go", artifacts=["github.com/bowerbird-si/laravel-go-demo"]))
