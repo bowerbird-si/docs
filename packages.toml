@@ -246,3 +246,22 @@ changelog = "CHANGELOG.md"
 name = "Laravel Blade"
 url = "https://github.com/illuminate/view"
 role = "The template language this package implements: Blade's markup, directives and rendered HTML (illuminate/view, MIT)."
+
+[[package]]
+slug = "go-credit-card"
+name = "laravel-go-credit-card"
+title = "Credit card validation"
+summary = "Validate card numbers, security codes and expiration dates in Go and Laravel for Go."
+repo = "bowerbird-si/laravel-go-credit-card"
+ref = "516b06ae7d4962972d8cf865beb39b4cfa10a77b"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-credit-card"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "laravel-validation-rules/credit-card"
+url = "https://github.com/laravel-validation-rules/credit-card"
+role = "The card validation package this independent Go implementation follows, pinned to version 1.12.3."
