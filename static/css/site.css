@@ -381,7 +381,9 @@ kbd {
   border-collapse: collapse;
   font-size: 0.92rem;
 }
-.prose th, .prose td { padding: 8px 12px; border: 1px solid var(--line); vertical-align: top; text-align: left; }
+.prose th, .prose td { padding: 8px 12px; border: 1px solid var(--line); vertical-align: top; text-align: left; font-variant-numeric: tabular-nums; }
+/* Code in table cells: one line (the table scrolls), and a lighter chip so rows stay compact */
+.prose table :not(pre) > code { white-space: nowrap; border-color: transparent; padding: 0.04em 0.3em; }
 .prose th { background: var(--canvas-deep); font-weight: 600; }
 .prose td { background: var(--paper); }
 .prose .footnote-definition { font-size: 0.9rem; color: var(--ink-muted); }
