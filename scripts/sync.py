@@ -241,22 +241,43 @@ def _git(args: list[str], cwd: Path, anonymous: bool) -> str:
     return result.stdout
 
 
+def _fetch_branch_pin(ref: str, dest: Path, url: str, branch: str, tracking_ref: str,
+                      *, anonymous: bool, off_branch_error: str) -> Path:
+    """Refresh one branch and check out the pin after proving its ancestry."""
+    dest.mkdir(parents=True, exist_ok=True)
+    fetch_branch = ["fetch", "-q", "--no-tags", url, f"+{branch}:{tracking_ref}"]
+    depth = 8
+    if not (dest / ".git").is_dir():
+        _git(["init", "-q"], dest, anonymous)
+        _git([*fetch_branch, f"--depth={depth}"], dest, anonymous)
+    else:
+        _git(fetch_branch, dest, anonymous)
+    while subprocess.run(["git", "merge-base", "--is-ancestor", ref, tracking_ref], cwd=dest,
+                         capture_output=True).returncode:
+        # Older cache entries or rewritten branches can leave shallow commits
+        # behind. Only shallow boundaries reachable from this branch matter.
+        shallow = dest / ".git" / "shallow"
+        if not shallow.exists():
+            raise SyncError(off_branch_error)
+        roots = _git(["rev-list", "--max-parents=0", tracking_ref], dest, anonymous).splitlines()
+        if set(shallow.read_text().splitlines()).isdisjoint(roots):
+            raise SyncError(off_branch_error)
+        _git([*fetch_branch, f"--deepen={depth}"], dest, anonymous)
+        depth *= 2
+    _git(["checkout", "-q", "--detach", ref], dest, anonymous)
+    return dest
+
+
 def fetch(package: Package, cache: Path, anonymous: bool) -> Path:
     """A checkout of exactly package.ref, cached by repository and commit."""
     key = package.repo.replace("file://", "local/").replace("/", "__")
-    dest = cache / key / package.ref
-    if dest.exists() and _git(["rev-parse", "HEAD"], dest, anonymous=False).strip() == package.ref:
-        return dest
-    shutil.rmtree(dest, ignore_errors=True)
-    dest.mkdir(parents=True)
     url = package.repo if package.is_local else f"https://github.com/{package.repo}.git"
-    _git(["init", "-q"], dest, anonymous)
-    _git(["fetch", "-q", "--depth", "1", url, package.ref], dest, anonymous)
-    _git(["-c", "advice.detachedHead=false", "checkout", "-q", "FETCH_HEAD"], dest, anonymous)
-    head = _git(["rev-parse", "HEAD"], dest, anonymous).strip()
-    if head != package.ref:
-        raise SyncError(f"{package.repo}: fetched {head}, expected {package.ref}")
-    return dest
+    return _fetch_branch_pin(
+        package.ref, cache / key / package.ref, url, "HEAD", "refs/remotes/origin/HEAD",
+        anonymous=anonymous,
+        off_branch_error=f"{package.slug}: pinned ref {package.ref[:12]} is not on the default branch "
+                         f"of {package.repo} (rewritten history?); pin a commit on that branch",
+    )
 
 
 def fetch_kit(ref: str, cache: Path, *, allow_local: bool) -> Path:
@@ -264,26 +285,10 @@ def fetch_kit(ref: str, cache: Path, *, allow_local: bool) -> Path:
     if url != KIT_REPO and not (allow_local and url.startswith("file://")):
         raise SyncError("BWB_OSS_KIT_REPO only accepts file:// with --allow-local-repos")
     repo_key = hashlib.sha256(url.encode()).hexdigest()
-    dest = cache / repo_key / ref
-    dest.mkdir(parents=True, exist_ok=True)
-    main = "refs/remotes/origin/main"
-    fetch_main = ["fetch", "-q", "--no-tags", url, f"+refs/heads/main:{main}"]
-    if not (dest / ".git").is_dir():
-        _git(["init", "-q"], dest, anonymous=True)
-        _git([*fetch_main, "--depth=1"], dest, anonymous=True)
-    else:
-        _git(fetch_main, dest, anonymous=True)
-    # Fetch only main. A shallow boundary cannot prove ancestry, so deepen until
-    # Git proves the pin is reachable or main's history is exhausted.
-    depth = 1
-    while subprocess.run(["git", "merge-base", "--is-ancestor", ref, main], cwd=dest,
-                         capture_output=True).returncode:
-        if _git(["rev-parse", "--is-shallow-repository"], dest, anonymous=True).strip() != "true":
-            raise SyncError(f"kit commit {ref} is not an ancestor of the kit's main")
-        _git([*fetch_main, f"--deepen={depth}"], dest, anonymous=True)
-        depth *= 2
-    _git(["checkout", "-q", "--detach", ref], dest, anonymous=True)
-    return dest
+    return _fetch_branch_pin(
+        ref, cache / repo_key / ref, url, "refs/heads/main", "refs/remotes/origin/main",
+        anonymous=True, off_branch_error=f"kit commit {ref} is not an ancestor of the kit's main",
+    )
 
 
 def import_kit_parity(root: Path, ref: str):

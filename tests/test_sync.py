@@ -20,7 +20,7 @@ import sync  # noqa: E402
 SHA = "a" * 40
 
 
-def package(**overrides) -> sync.Package:
+def package(*, allow_local: bool = False, **overrides) -> sync.Package:
     fields = dict(
         slug="demo", name="laravel-rust-demo", title="Demo", summary="A demo package.",
         repo="bowerbird-si/laravel-rust-demo", ref=SHA, docs_dir="docs", ecosystem="laravel-rust",
@@ -30,7 +30,7 @@ def package(**overrides) -> sync.Package:
         used_in_bowerbird=False, trust_line=False, maintenance="active",
     )
     fields.update(overrides)
-    return sync.Package(**fields)
+    return sync.parse_package(fields, "test package", "public", allow_local=allow_local)
 
 
 class GithubSlugTest(unittest.TestCase):
@@ -204,18 +204,78 @@ code = "let x = \\"{{ y }}\\";\\n// ```"
 
 
 class LocalFetchTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.repo = Path(tmp.name) / "repo"
+        self.repo.mkdir()
+        self.cache = Path(tmp.name) / "cache"
+        self.url = self.repo.as_uri()
+        self.git("init", "-q", "--initial-branch=trunk")
+        (self.repo / "f").write_text("1")
+        self.git("add", "f")
+        self.first = self.commit("first")
+
+    def git(self, *args):
+        return subprocess.run(
+            ["git", "-c", "user.name=Fixture", "-c", "user.email=fixture", "-c", "commit.gpgSign=false", *args],
+            cwd=self.repo, check=True, capture_output=True, text=True,
+        ).stdout.strip()
+
+    def commit(self, message):
+        self.git("commit", "-q", "--allow-empty", "-m", message)
+        return self.git("rev-parse", "HEAD")
+
+    def fetch(self, ref):
+        return sync.fetch(package(repo=self.url, ref=ref, allow_local=True), self.cache, anonymous=False)
+
+    def assert_off_default_branch(self, ref):
+        with self.assertRaises(sync.SyncError) as error:
+            self.fetch(ref)
+        self.assertEqual(
+            str(error.exception),
+            f"demo: pinned ref {ref[:12]} is not on the default branch "
+            f"of {self.url} (rewritten history?); pin a commit on that branch",
+        )
+
     def test_fetches_exact_commit(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            repo = Path(tmp) / "repo"
-            repo.mkdir()
-            run = lambda *a: subprocess.run(["git", *a], cwd=repo, check=True, capture_output=True, text=True)
-            run("init", "-q")
-            (repo / "f").write_text("1")
-            run("add", "f")
-            run("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "one")
-            sha = run("rev-parse", "HEAD").stdout.strip()
-            checkout = sync.fetch(package(repo=f"file://{repo}", ref=sha), Path(tmp) / "cache", anonymous=False)
-            self.assertEqual((checkout / "f").read_text(), "1")
+        for i in range(20):
+            self.commit(f"follow-up {i}")
+        (self.repo / "f").write_text("2")
+        self.git("add", "f")
+        self.commit("change file")
+        checkout = self.fetch(self.first)
+        self.assertEqual((checkout / "f").read_text(), "1")
+
+    def test_near_tip_pin_needs_only_one_fetch(self):
+        self.commit("next")
+        with mock.patch.object(sync, "_git", wraps=sync._git) as git:
+            self.fetch(self.first)
+        self.assertEqual(sum(call.args[0][0] == "fetch" for call in git.call_args_list), 1)
+
+    def test_pin_on_non_default_branch_fails(self):
+        self.git("switch", "-qc", "main")
+        other = self.commit("only on main")
+        self.git("switch", "-q", "trunk")
+        self.assert_off_default_branch(other)
+
+    def test_cached_pin_left_behind_by_amend_fails(self):
+        (self.repo / "f").write_text("2")
+        self.git("add", "f")
+        pin = self.commit("original")
+        self.fetch(pin)
+        self.git("commit", "--amend", "-qm", "other")
+        self.git("cat-file", "-e", pin)
+        self.assert_off_default_branch(pin)
+
+    def test_cached_pin_fails_when_default_switches_to_unrelated_history(self):
+        for i in range(10):
+            pin = self.commit(f"follow-up {i}")
+        checkout = self.fetch(pin)
+        self.assertTrue((checkout / ".git/shallow").is_file())
+        self.git("switch", "-q", "--orphan", "new-default")
+        self.commit("new root")
+        self.assert_off_default_branch(pin)
 
 
 if __name__ == "__main__":
