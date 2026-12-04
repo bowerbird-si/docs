@@ -190,3 +190,22 @@ notice = "NOTICE"
 name = "Simple QrCode"
 url = "https://github.com/SimpleSoftwareIO/simple-qrcode"
 role = "The QR code builder this package ports: formats, styling, logos, payload helpers and Laravel integration, following version 4.2.0."
+
+[[package]]
+slug = "captcha"
+name = "laravel-rust-captcha"
+title = "Captcha"
+summary = "Self-hosted image captchas with one-time challenges in Laravel for Rust, ported from mews/captcha."
+repo = "bowerbird-si/laravel-rust-captcha"
+ref = "4e5279b8527bb0badf0423badaf422232ba794df"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-captcha"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "mews/captcha"
+url = "https://github.com/mewebstudio/captcha"
+role = "The captcha package this ports: profiles, config keys, routes and validation, following version 3.5.1. Its backgrounds and fonts ship with their own licences."
