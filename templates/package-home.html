@@ -1,0 +1,94 @@
+{#- A package's home page: content/<slug>/_index.md, from docs/home.toml in the package repository (or the catalog
+    entry alone). The docs live below it, at /<slug>/docs/. -#}
+{% extends "base.html" %}
+
+{% block head %}
+{% set meta = section.extra %}
+{% set docs = get_section(path=meta.package ~ "/docs/_index.md") %}
+{{ <seo title={meta.name ~ ": " ~ meta.short_title ~ " for " ~ meta.ecosystem_label} description={section.description} url={section.permalink} site_name={config.extra.site_name} twin={config.base_url ~ meta.twin} modified={meta.updated} /> }}
+{% set graph = [
+  {"@type": "Organization", "@id": config.extra.publisher_url ~ "/#organization", "name": config.extra.publisher_name, "url": config.extra.publisher_url, "logo": config.base_url ~ "/apple-touch-icon.png", "sameAs": [config.extra.org_url]},
+  {"@type": "SoftwareSourceCode", "@id": section.permalink ~ "#package", "name": meta.name, "alternateName": meta.artifacts, "description": meta.summary, "url": section.permalink, "codeRepository": meta.repo_url, "license": "https://spdx.org/licenses/" ~ meta.license ~ ".html", "isBasedOn": [c.url for c in meta.based_on], "applicationCategory": meta.ecosystem_label, "documentation": docs.permalink, "publisher": {"@id": config.extra.publisher_url ~ "/#organization"}, "dateModified": meta.updated},
+  {"@type": "BreadcrumbList", "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Packages", "item": config.base_url ~ "/"},
+    {"@type": "ListItem", "position": 2, "name": meta.name, "item": section.permalink}
+  ]}
+] %}
+{{ <jsonld graph={graph} /> }}
+{% endblock head %}
+
+{% block issues_url %}{{ section.extra.issues_url }}{% endblock issues_url %}
+{% block disclaimer %}{% if section.extra.laravel %}{% include "partials/laravel-disclaimer.html" %}{% endif %}{% endblock disclaimer %}
+
+{% block body %}
+{% set meta = section.extra %}
+{% set docs = get_section(path=meta.package ~ "/docs/_index.md") %}
+<main id="content" class="pkg-home">
+  <section class="pkg-hero">
+    <div class="pkg-hero__inner">
+      <p class="pkg-hero__eyebrow">
+        <span>{{ meta.ecosystem_label }}</span>
+        <span class="badge badge--{{ meta.status }}">{{ meta.status_label }}</span>
+      </p>
+      <h1 class="pkg-hero__name" data-pagefind-meta="title">{{ meta.name }}</h1>
+      <p class="pkg-hero__tagline">{% if meta.tagline %}{{ meta.tagline }}{% else %}{{ meta.summary }}{% endif %}</p>
+      {% if meta.lead %}<p class="pkg-hero__lead" data-pagefind-body>{{ meta.lead }}</p>{% endif %}
+      <p class="pkg-hero__actions">
+        <a class="button button--primary" href="{{ docs.permalink }}">Read the docs</a>
+        <a class="button" href="{{ meta.repo_url }}">Source on GitHub</a>
+      </p>
+      {% if meta.install %}
+      <div class="pkg-hero__install prose"><pre><code>{{ meta.install }}</code></pre></div>
+      {% elif meta.status == "unreleased" %}
+      <p class="pkg-hero__note">Not on a registry yet: <a href="{{ docs.permalink }}">the docs</a> show how to install it from Git.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if meta.features | length > 0 %}
+  <section class="pkg-features" aria-label="What it does">
+    <ul class="feature-grid">
+      {% for feature in meta.features %}
+      <li class="feature"><h2 class="feature__title">{{ feature.title }}</h2><p class="feature__text">{{ feature.text }}</p></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if section.content %}
+  <section class="pkg-examples" aria-labelledby="examples-title">
+    <h2 id="examples-title" class="pkg-section__title">In practice</h2>
+    <div class="prose pkg-examples__body">{{ section.content | safe }}</div>
+  </section>
+  {% endif %}
+
+  <section class="pkg-credits" aria-labelledby="credits-title">
+    <div class="pkg-credits__inner">
+      <h2 id="credits-title" class="pkg-section__title">Built on</h2>
+      <ul class="credits credits--large">
+        {% for credit in meta.based_on %}
+        <li><a href="{{ credit.url }}">{{ credit.name }}</a>: {{ credit.role }}</li>
+        {% endfor %}
+      </ul>
+      <p class="pkg-credits__facts">
+        {{ meta.artifacts_label }}: {% for artifact in meta.artifacts %}<code>{{ artifact }}</code>{% if not loop.last %}, {% endif %}{% endfor %}
+        · Licence {{ meta.license }}{% if meta.notice_url %} · <a href="{{ meta.notice_url }}">Upstream notices</a>{% endif %}
+      </p>
+      <p class="pkg-credits__trust">
+        {% if meta.trust_line %}{% if meta.used_in_bowerbird %}Used in production across multiple projects, including Bowerbird.{% else %}Used in production across multiple projects.{% endif %}{% endif %}
+        {% if meta.laravel %}Community package, not affiliated with Laravel.{% endif %}
+      </p>
+    </div>
+  </section>
+
+  <section class="pkg-docs" aria-labelledby="docs-title">
+    <h2 id="docs-title" class="pkg-section__title">Documentation</h2>
+    <ul class="doc-list">
+      <li><a href="{{ docs.permalink }}"><span class="doc-list__title">Overview</span><span class="doc-list__text">{{ docs.description }}</span></a></li>
+      {% for p in docs.pages %}
+      <li><a href="{{ p.permalink }}"><span class="doc-list__title">{{ p.title }}</span><span class="doc-list__text">{{ p.description }}</span></a></li>
+      {% endfor %}
+    </ul>
+  </section>
+</main>
+{% endblock body %}

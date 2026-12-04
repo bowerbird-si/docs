@@ -21,7 +21,8 @@ SHA = "a" * 40
 def package(**overrides) -> sync.Package:
     fields = dict(
         slug="demo", name="laravel-rust-demo", title="Demo", summary="A demo package.",
-        repo="bowerbird-si/laravel-rust-demo", ref=SHA, docs_dir="docs", crates=["laravel-rust-demo"],
+        repo="bowerbird-si/laravel-rust-demo", ref=SHA, docs_dir="docs", ecosystem="laravel-rust",
+        artifacts=["laravel-rust-demo"],
         status="unreleased", license="MIT",
         based_on=[{"name": "Demo", "url": "https://github.com/example/demo", "role": "Everything."}],
         used_in_bowerbird=False, trust_line=True,
@@ -70,9 +71,9 @@ class RewriteTest(unittest.TestCase):
         return self.rewriter.rewrite_line(text, "docs/index.md", absolute)
 
     def test_pages_and_fragments(self):
-        self.assertEqual(self.line("See [the guide](guide.md#setup)."), "See [the guide](@/demo/guide.md#setup).")
-        self.assertEqual(self.line("[x](guide.md)", absolute=True), "[x](https://oss.example/demo/guide/)")
-        self.assertEqual(self.line("[x](index.md)"), "[x](@/demo/_index.md)")
+        self.assertEqual(self.line("See [the guide](guide.md#setup)."), "See [the guide](@/demo/docs/guide.md#setup).")
+        self.assertEqual(self.line("[x](guide.md)", absolute=True), "[x](https://oss.example/demo/docs/guide/)")
+        self.assertEqual(self.line("[x](index.md)"), "[x](@/demo/docs/_index.md)")
 
     def test_outside_docs_goes_to_github_at_the_pin(self):
         self.assertEqual(self.line("[r](../README.md#install)"),
@@ -81,7 +82,7 @@ class RewriteTest(unittest.TestCase):
                          f"[s](https://github.com/bowerbird-si/laravel-rust-demo/tree/{SHA}/src)")
 
     def test_assets_are_served(self):
-        self.assertEqual(self.line("![i](img.png)"), "![i](@/demo/img.png)")
+        self.assertEqual(self.line("![i](img.png)"), "![i](@/demo/docs/img.png)")
         self.assertEqual(self.rewriter.assets, {"img.png"})
 
     def test_code_spans_and_external_links_are_untouched(self):
@@ -89,10 +90,10 @@ class RewriteTest(unittest.TestCase):
                          "`[x](guide.md)` and [e](https://example.com)")
 
     def test_link_text_with_code(self):
-        self.assertEqual(self.line("| [`guide`](guide.md) |"), "| [`guide`](@/demo/guide.md) |")
+        self.assertEqual(self.line("| [`guide`](guide.md) |"), "| [`guide`](@/demo/docs/guide.md) |")
 
     def test_reference_definitions(self):
-        self.assertEqual(self.line("[guide]: guide.md"), "[guide]: @/demo/guide.md")
+        self.assertEqual(self.line("[guide]: guide.md"), "[guide]: @/demo/docs/guide.md")
 
     def test_errors(self):
         self.line("[m](mailto:someone@example.com)")
@@ -131,17 +132,53 @@ class NavAndCatalogTest(unittest.TestCase):
     def test_catalog_rejects_bad_entries(self):
         good = {
             "slug": "demo", "name": "n", "title": "t", "summary": "s", "repo": "bowerbird-si/demo", "ref": SHA,
-            "docs_dir": "docs", "crates": ["c"], "status": "alpha", "license": "MIT",
+            "docs_dir": "docs", "ecosystem": "rust", "artifacts": ["c"], "status": "alpha", "license": "MIT",
             "based_on": [{"name": "n", "url": "https://x", "role": "r"}], "used_in_bowerbird": False,
             "trust_line": True,
         }
         sync.parse_package(good, "t", "public", False)
         for key, value in [("slug", "about"), ("repo", "someone/else"), ("ref", "main"), ("status", "done"),
-                           ("based_on", []), ("used_in_bowerbird", "no"), ("docs_dir", "../x")]:
+                           ("based_on", []), ("used_in_bowerbird", "no"), ("docs_dir", "../x"),
+                           ("ecosystem", "cobol")]:
             with self.subTest(key=key), self.assertRaises(sync.SyncError):
                 sync.parse_package({**good, key: value}, "t", "public", False)
         with self.assertRaises(sync.SyncError):
             sync.parse_package({**good, "repo": "file:///tmp/x"}, "t", "public", False)
+
+
+class HomeTest(unittest.TestCase):
+    def load(self, text: str | None) -> dict:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            if text is not None:
+                (root / "docs/home.toml").write_text(text)
+            return sync.load_home(package(home="docs/home.toml"), root)
+
+    def test_absent_file_gives_a_plain_home(self):
+        self.assertEqual(self.load(None)["present"], False)
+
+    def test_reads_features_and_renders_examples(self):
+        home = self.load('''tagline = "Fast."
+install = "cargo add demo"
+[[feature]]
+title = "One"
+text = "First."
+[[example]]
+title = "Use it"
+lang = "rust"
+code = "let x = \\"{{ y }}\\";\\n// ```"
+''')
+        self.assertEqual(home["tagline"], "Fast.")
+        self.assertEqual(home["features"], [{"title": "One", "text": "First."}])
+        self.assertIn("### Use it {#use-it}", home["examples_md"])
+        self.assertIn("````rust\nlet x = \"{{ y }}\";\n// ```\n````", home["examples_md"])
+
+    def test_rejects_bad_home_files(self):
+        for text in ['lead = "no tagline"', 'tagline = "x"\nunknown = 1', 'tagline = "mail someone@example.org"',
+                     'tagline = "x"\n[[feature]]\ntitle = "t"']:
+            with self.subTest(text=text), self.assertRaises(sync.SyncError):
+                self.load(text)
 
 
 class LocalFetchTest(unittest.TestCase):

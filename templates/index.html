@@ -1,48 +1,49 @@
 {% extends "base.html" %}
 
 {% block head %}
-{{ <seo title={config.extra.site_name ~ ": packages for Laravel for Rust"} description={section.description} url={config.base_url ~ "/"} site_name={config.extra.site_name} twin={config.base_url ~ "/llms.txt"} /> }}
-{% set packages = [get_section(path=p) for p in section.subsections] %}
+{% set site = load_data(path=".build/manifest.json") %}
+{{ <seo title={config.extra.site_name ~ ": libraries and tools from Bowerbird"} description={section.description} url={config.base_url ~ "/"} site_name={config.extra.site_name} twin={config.base_url ~ "/llms.txt"} /> }}
 {% set graph = [
   {"@type": "Organization", "@id": config.extra.publisher_url ~ "/#organization", "name": config.extra.publisher_name, "url": config.extra.publisher_url, "logo": config.base_url ~ "/apple-touch-icon.png", "sameAs": [config.extra.org_url]},
   {"@type": "WebSite", "@id": config.base_url ~ "/#website", "name": config.extra.site_name, "url": config.base_url ~ "/", "description": section.description, "inLanguage": "en", "publisher": {"@id": config.extra.publisher_url ~ "/#organization"}},
-  {"@type": "ItemList", "name": "Packages", "itemListElement": [{"@type": "ListItem", "name": p.extra.name, "url": p.permalink} for p in packages]}
+  {"@type": "ItemList", "name": "Packages", "itemListElement": [{"@type": "ListItem", "name": p.name, "url": config.base_url ~ "/" ~ p.slug ~ "/"} for p in site.packages]}
 ] %}
 {{ <jsonld graph={graph} /> }}
 {% endblock head %}
 
 {% block body %}
+{% set site = load_data(path=".build/manifest.json") %}
 <main id="content" class="home" data-pagefind-ignore="all">
   <section class="hero">
     <div class="hero__inner">
-      <h1 class="hero__title">Open-source packages for Laravel for Rust</h1>
-      <p class="hero__lead">Each package brings over a piece of the PHP ecosystem that Laravel developers rely on, with the same behaviour and output, and credits the original it follows.</p>
-      <p class="hero__note">{{ config.extra.disclaimer }}</p>
+      <h1 class="hero__title">Open source from Bowerbird</h1>
+      <p class="hero__lead">Libraries and tools we build, use and share. Each package is documented from its own repository, credits the projects it builds on, and takes issues and pull requests on GitHub.</p>
     </div>
   </section>
 
   <section class="packages" id="packages" aria-labelledby="packages-title">
     <h2 id="packages-title" class="packages__title">Packages</h2>
-    {% set subsections = section.subsections %}
-    {% if subsections | length == 0 %}
+    {% if site.packages | length == 0 %}
     <p class="packages__empty">No package is published yet. The first ones are in preparation; follow the <a href="{{ config.extra.org_url }}">bowerbird-si organisation on GitHub</a> to hear when they land.</p>
     {% else %}
+    {% for label in [p.ecosystem_label for p in site.packages] | unique %}
+    <h3 class="packages__group">{{ label }}</h3>
     <ul class="package-list">
-      {% for path in subsections %}
-      {% set pkg = get_section(path=path) %}
+      {% for pkg in site.packages %}{% if pkg.ecosystem_label == label %}
       <li class="package-card">
-        <a class="package-card__link" href="{{ pkg.permalink }}">
+        <a class="package-card__link" href="/{{ pkg.slug }}/">
           <span class="package-card__top">
-            <span class="package-card__name">{{ pkg.extra.name }}</span>
-            <span class="badge badge--{{ pkg.extra.status }}">{{ pkg.extra.status_label }}</span>
+            <span class="package-card__name">{{ pkg.name }}</span>
+            <span class="badge badge--{{ pkg.status }}">{{ pkg.status | capitalize }}</span>
           </span>
-          <span class="package-card__title">{{ pkg.extra.short_title }}</span>
-          <span class="package-card__summary">{{ pkg.extra.summary }}</span>
-          <span class="package-card__based">Based on {% for credit in pkg.extra.based_on %}{{ credit.name }}{% if not loop.last %}, {% endif %}{% endfor %}</span>
+          <span class="package-card__title">{{ pkg.title }}</span>
+          <span class="package-card__summary">{{ pkg.summary }}</span>
+          <span class="package-card__based">Based on {% for credit in pkg.based_on %}{{ credit.name }}{% if not loop.last %}, {% endif %}{% endfor %}</span>
         </a>
       </li>
-      {% endfor %}
+      {% endif %}{% endfor %}
     </ul>
+    {% endfor %}
     {% endif %}
   </section>
 </main>
