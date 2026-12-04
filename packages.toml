@@ -265,3 +265,22 @@ notice = "NOTICE"
 name = "laravel-validation-rules/credit-card"
 url = "https://github.com/laravel-validation-rules/credit-card"
 role = "The card validation package this independent Go implementation follows, pinned to version 1.12.3."
+
+[[package]]
+slug = "credit-card"
+name = "laravel-rust-credit-card"
+title = "Credit card validation"
+summary = "Validate card numbers, security codes and expiration dates in Laravel for Rust."
+repo = "bowerbird-si/laravel-rust-credit-card"
+ref = "aa74b5cf59bf07f77714c9f308a7a47bb62633c4"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-credit-card", "laravel-rust-credit-card-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "laravel-validation-rules/credit-card"
+url = "https://github.com/laravel-validation-rules/credit-card"
+role = "The PHP validation rules whose behaviour this package independently implements, following version 1.12.3."
