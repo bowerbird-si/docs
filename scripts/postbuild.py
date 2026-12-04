@@ -31,6 +31,7 @@ PUBLIC = ROOT / "public"
 BUILD = ROOT / ".build"
 DEFAULT_OVERLAY = Path.home() / ".config/bowerbird-oss/packages.preview.toml"
 DISCLAIMER = "Community package, not affiliated with Laravel."
+MAILTO_LINK = re.compile(r"""href\s*=\s*["']?\s*mailto:|\]\(\s*<?mailto:|<mailto:""", re.IGNORECASE)
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 TEXT_SUFFIXES = {".html", ".md", ".txt", ".xml", ".json", ".css", ".js", ".svg", ".webmanifest", ""}
 # Top-level output entries the site itself produces; anything else must be a published package.
@@ -261,7 +262,8 @@ def cmd_check(args: argparse.Namespace) -> int:
     for path in text_files():
         rel = path.relative_to(PUBLIC).as_posix()
         text = path.read_text(errors="replace")
-        if "mailto:" in text.lower():
+        # A mailto: link, not the word: package docs may mention the scheme in prose or code.
+        if MAILTO_LINK.search(text):
             findings.append(f"{rel}: contains a mailto: link")
         for match in EMAIL_RE.findall(text):
             if not match.endswith((".png", ".svg", ".woff2", ".js", ".css")):

@@ -91,3 +91,11 @@ Bowerbird Cloudflare account and is managed with OpenTofu in bwb-cloud (`infra/l
 
 Branches `docs/gin-<id>-<slug>`; every PR carries a `Linear: GIN-<id>` line (never an epic). Merge your own PR once
 the `check` workflow passes and the preview is verified at 1440 and 390 px in both themes.
+
+- **Commit as `5909558+ruttydm@users.noreply.github.com`.** This repository is public: no personal or work address
+  may appear in its history (owner decision, 2026-12-04; the history was rewritten that day). Set it per checkout:
+  `git config user.email 5909558+ruttydm@users.noreply.github.com`.
+- **Merge by fast-forward**, `git push origin <branch>:main` after rebasing onto `origin/main`, never with GitHub's
+  merge button: until email privacy is on for the account, the button writes the account's address into the merge
+  or squash commit.
+- Never force-push `main`.
