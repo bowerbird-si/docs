@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html
 import importlib
 import json
 import os
@@ -407,6 +408,22 @@ def plain_text(markdown: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def inline_html(markdown: str) -> str:
+    """One line of package text as safe HTML that keeps only `code` spans: links become their text, other inline
+    markup is dropped, everything else is escaped. Used for the hero and feature text, which package authors
+    write in TOML or as a docs page's first paragraph."""
+    out = []
+    for part in re.split(r"(`[^`\n]+`)", markdown):  # code spans first: their content stays literal
+        if len(part) > 2 and part.startswith("`") and part.endswith("`"):
+            out.append(f"<code>{html.escape(part[1:-1], quote=False)}</code>")
+            continue
+        text = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", part)
+        text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
+        text = re.sub(r"<[^>]+>", "", text)
+        out.append(html.escape(re.sub(r"(\*\*|__|\*)", "", text), quote=False))
+    return re.sub(r"\s+", " ", "".join(out)).strip()
+
+
 def summarise(text: str, limit: int = 160) -> str:
     if len(text) <= limit:
         return text
@@ -429,6 +446,7 @@ class Doc:
     title: str = ""
     description: str = ""
     lead: str = ""      # the whole first paragraph as plain text; description is its search-length summary
+    lead_html: str = "" # the same paragraph as HTML that keeps `code` spans
     zola_body: str = ""
     twin_body: str = ""
     weight: int = 0
@@ -613,6 +631,7 @@ class Rewriter:
         if not title_found:
             self.errors.append(f"{doc.rel}: no '# Title' heading")
         doc.lead = plain_text(" ".join(paragraph)) if paragraph else ""
+        doc.lead_html = inline_html(" ".join(paragraph)) if paragraph else ""
         doc.description = summarise(doc.lead)
         doc.zola_body = "\n".join(zola).strip() + "\n"
         doc.twin_body = "\n".join(twin).strip() + "\n"
@@ -695,7 +714,9 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
         rewriter.convert((checkout / rel).read_text(), doc)
         if page == "changelog":
             doc.title = "Changelog"
-            doc.description = doc.description or f"What changed in each release of {package.name}: additions, changes and fixes."
+            # Always the site's own line: a changelog's opening paragraph is boilerplate
+            # ("All notable changes to this project will be documented in this file").
+            doc.description = f"What changed in each release of {package.name}: additions, changes and fixes."
         description_error(doc.description or package.summary, rel, rewriter.errors)
         docs_out.append(doc)
     for source, target, fragment in sorted(rewriter.fragments):
@@ -738,7 +759,7 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
 
     # The package's home page: its landing, separate from the docs overview.
     overview = docs_out[0]
-    home_description = home["tagline"] or package.summary
+    home_description = plain_text(home["tagline"]) or package.summary
     if port_of:
         home_description = f"{port_of}: {home_description}"
     if home["present"]:  # the tagline is the package's; a short catalog summary is caught by postbuild.py
@@ -765,7 +786,9 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
         f"trust_line = {str(package.trust_line).lower()}",
         f"notice_url = {toml_str(notice_url or '')}",
         f"tagline = {toml_str(home['tagline'])}",
-        f"lead = {toml_str(home['lead'] or overview.lead)}",
+        f"lead = {toml_str(plain_text(home['lead']) or overview.lead)}",
+        f"lead_html = {toml_str(inline_html(home['lead']) if home['lead'] else overview.lead_html)}",
+        f"tagline_html = {toml_str(inline_html(home['tagline']))}",
         f"install = {toml_str(home['install'])}",
         f"has_home = {str(home['present']).lower()}",
         f"port_of = {toml_str(port_of)}",
@@ -784,7 +807,8 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
         meta += ["[[extra.based_on]]", f"name = {toml_str(credit['name'])}", f"url = {toml_str(credit['url'])}",
                  f"role = {toml_str(credit['role'])}"]
     for feature in home["features"]:
-        meta += ["[[extra.features]]", f"title = {toml_str(feature['title'])}", f"text = {toml_str(feature['text'])}"]
+        meta += ["[[extra.features]]", f"title = {toml_str(feature['title'])}", f"text = {toml_str(feature['text'])}",
+                 f"text_html = {toml_str(inline_html(feature['text']))}"]
     home_front = ["+++", f"title = {toml_str(package.name)}", f"description = {toml_str(summarise(home_description))}",
                   'template = "package-home.html"', "[extra]", *common,
                   f"twin = {toml_str(f'/{package.slug}.md')}",
@@ -875,7 +899,7 @@ def load_home(package: Package, checkout: Path) -> dict:
     """The package's home page data from <docs_dir>/home.toml; a plain landing when the file is absent.
 
     tagline = "one line"          # under the name, at most 120 characters
-    lead = "two or three sentences"
+    lead = "two or three sentences"  # `backticks` mark code in tagline, lead and feature text
     install = "cargo add …"       # one shell command, shown with a copy button
     [[feature]]                   # up to 8: title and one or two sentences
     title = "…"

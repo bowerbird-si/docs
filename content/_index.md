@@ -1,5 +1,5 @@
 +++
-title = "Open source from Bowerbird"
-description = "Documentation for Bowerbird's open-source libraries and tools: what each package does, how to install it, and the projects it builds on."
+title = "Laravel packages for Rust and Go"
+description = "Bowerbird's ports of PHP packages to Laravel for Rust and Laravel for Go, each tested against the PHP original: docs, install steps and parity."
 template = "index.html"
 +++

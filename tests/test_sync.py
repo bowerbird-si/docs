@@ -33,6 +33,15 @@ def package(*, allow_local: bool = False, **overrides) -> sync.Package:
     return sync.parse_package(fields, "test package", "public", allow_local=allow_local)
 
 
+class InlineHtmlTest(unittest.TestCase):
+    def test_code_spans_are_kept_and_the_rest_is_escaped(self):
+        self.assertEqual(sync.inline_html("Rust's `format!(\"{:.2}\", 1.005)` prints <b>1.00</b>"),
+                         "Rust's <code>format!(\"{:.2}\", 1.005)</code> prints 1.00")
+        self.assertEqual(sync.inline_html("Write `{{ x|f }}` & see [the docs](a.md), **bold**."),
+                         "Write <code>{{ x|f }}</code> &amp; see the docs, bold.")
+        self.assertEqual(sync.inline_html("`<script>` stays text"), "<code>&lt;script&gt;</code> stays text")
+
+
 class GithubSlugTest(unittest.TestCase):
     def slug(self, *texts: str) -> list[str]:
         seen: dict[str, int] = {}

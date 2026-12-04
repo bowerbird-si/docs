@@ -2,7 +2,7 @@
 
 {% block head %}
 {% set site = load_data(path=".build/manifest.json") %}
-{{ <seo title={config.extra.site_name ~ ": libraries and tools from Bowerbird"} description={section.description} url={config.base_url ~ "/"} site_name={config.extra.site_name} twin={config.base_url ~ "/llms.txt"} /> }}
+{{ <seo title={config.extra.site_name ~ ": Laravel packages for Rust and Go"} description={section.description} url={config.base_url ~ "/"} site_name={config.extra.site_name} twin={config.base_url ~ "/llms.txt"} /> }}
 {% set graph = [
   {"@type": "Organization", "@id": config.extra.publisher_url ~ "/#organization", "name": config.extra.publisher_name, "url": config.extra.publisher_url, "logo": config.base_url ~ "/apple-touch-icon.png", "sameAs": [config.extra.org_url]},
   {"@type": "WebSite", "@id": config.base_url ~ "/#website", "name": config.extra.site_name, "url": config.base_url ~ "/", "description": section.description, "inLanguage": "en", "publisher": {"@id": config.extra.publisher_url ~ "/#organization"}},
@@ -16,8 +16,10 @@
 <main id="content" class="home" data-pagefind-ignore="all">
   <section class="hero">
     <div class="hero__inner">
-      <h1 class="hero__title">Open source from Bowerbird</h1>
-      <p class="hero__lead">Libraries and tools we build, use and share. Each package is documented from its own repository, credits the projects it builds on, and takes issues and pull requests on GitHub.</p>
+      <p class="hero__eyebrow">Bowerbird open source</p>
+      <h1 class="hero__title">Laravel packages for Rust and Go</h1>
+      <p class="hero__lead">Ports of PHP packages to Laravel for Rust and Laravel for Go. Each one is tested against the PHP original, documented from its own repository, and credits the work it builds on.</p>
+      <p class="hero__note"><a href="/how-we-build/">How we build</a> · <a href="/testing-against-php/">Testing against PHP</a> · <a href="{{ config.extra.org_url }}">All repositories on GitHub</a></p>
     </div>
   </section>
 
@@ -58,7 +60,7 @@
           </tr>
         </thead>
         <tbody>
-          {% for pkg in site.packages %}
+          {% for label in [p.ecosystem_label for p in site.packages] | unique %}{% for pkg in site.packages %}{% if pkg.ecosystem_label == label %}
           <tr>
             <th scope="row"><a href="/{{ pkg.slug }}/">{{ pkg.name }}</a></th>
             <td>{{ pkg.ecosystem_label }}</td>
@@ -67,7 +69,7 @@
             <td>{% if pkg.parity_level %}<a href="/{{ pkg.slug }}/#php-parity">{{ pkg.parity_level | capitalize }}</a>{% else %}—{% endif %}</td>
             <td>{% if pkg.version %}{{ pkg.version }} (<time datetime="{{ pkg.released }}">{{ pkg.released }}</time>){% else %}None yet{% endif %}</td>
           </tr>
-          {% endfor %}
+          {% endif %}{% endfor %}{% endfor %}
         </tbody>
       </table>
     </div>

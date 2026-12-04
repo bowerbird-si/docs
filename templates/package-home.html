@@ -31,8 +31,8 @@
         <span class="badge badge--{{ meta.status }}">{{ meta.status_label }}</span>
       </p>
       <h1 class="pkg-hero__name" data-pagefind-meta="title">{{ meta.name }}</h1>
-      <p class="pkg-hero__tagline">{% if meta.tagline %}{{ meta.tagline }}{% else %}{{ meta.summary }}{% endif %}</p>
-      {% if meta.lead %}<p class="pkg-hero__lead" data-pagefind-body>{{ meta.lead }}</p>{% endif %}
+      <p class="pkg-hero__tagline">{% if meta.tagline_html %}{{ meta.tagline_html | safe }}{% else %}{{ meta.summary }}{% endif %}</p>
+      {% if meta.lead_html %}<p class="pkg-hero__lead" data-pagefind-body>{{ meta.lead_html | safe }}</p>{% endif %}
       <p class="pkg-hero__actions">
         <a class="button button--primary" href="{{ docs.permalink }}">Read the docs</a>
         <a class="button" href="{{ meta.repo_url }}">Source on GitHub</a>
@@ -50,7 +50,7 @@
   <section class="pkg-features" aria-label="What it does">
     <ul class="feature-grid">
       {% for feature in meta.features %}
-      <li class="feature"><h2 class="feature__title">{{ feature.title }}</h2><p class="feature__text">{{ feature.text }}</p></li>
+      <li class="feature"><h2 class="feature__title">{{ feature.title }}</h2><p class="feature__text">{{ feature.text_html | safe }}</p></li>
       {% endfor %}
     </ul>
   </section>
