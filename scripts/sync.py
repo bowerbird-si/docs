@@ -38,13 +38,15 @@ import names  # public-site rule: no personal names, checked by hash (rule of 20
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
 BUILD = ROOT / ".build"
-TRACKED_CONTENT = {"_index.md", "about.md"}
+# The site's own pages; everything else in content/ is generated.
+SITE_PAGES = ("about", "how-we-build", "testing-against-php", "versioning", "security")
+TRACKED_CONTENT = {"_index.md", *(f"{page}.md" for page in SITE_PAGES)}
 DEFAULT_OVERLAY = Path.home() / ".config/bowerbird-oss/packages.preview.toml"
 
 # Top-level URL segments the site itself uses; a package slug may not take one.
 RESERVED_SLUGS = {
-    "about", "css", "fonts", "img", "js", "pagefind", "search", "static", "llms", "sitemap", "robots",
-    "404", "index", "packages", "api", "version",
+    *SITE_PAGES, "css", "fonts", "img", "js", "pagefind", "search", "static", "llms", "sitemap", "robots",
+    "404", "index", "packages", "api", "version", "badges",
 }
 STATUSES = {"unreleased": "Unreleased", "alpha": "Alpha", "beta": "Beta", "stable": "Stable"}
 # What a package is for. `laravel` marks the ecosystems whose pages carry "not affiliated with Laravel".
