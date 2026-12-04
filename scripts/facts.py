@@ -116,6 +116,12 @@ def cargo_field(crate: dict, root: dict, key: str):
     return value
 
 
+def cargo_published(crate: dict, root: dict) -> bool:
+    """False for internal crates: `publish = false`, `publish = []`, or either inherited from the workspace."""
+    publish = cargo_field(crate, root, "publish")
+    return not (publish is False or publish == [])
+
+
 def _dependency_req(crate: dict, root: dict, name: str) -> str:
     dep = crate.get("dependencies", {}).get(name)
     if isinstance(dep, dict) and dep.get("workspace") is True:
@@ -239,6 +245,8 @@ def read_facts(package, checkout: Path, changelog_url: str, blob_url: Callable[[
             crate = crates.get(artifact)
             if crate is None:
                 raise FactsError(f"{where}: artifact {artifact!r} has no Cargo.toml")
+            if not cargo_published(crate, root):
+                raise FactsError(f"{where}: artifact {artifact!r} sets publish = false; list only published crates")
             license_ = cargo_field(crate, root, "license")
             if license_ != package.license:
                 raise FactsError(f"{where}: {artifact} declares licence {license_!r}, the catalog {package.license!r}")

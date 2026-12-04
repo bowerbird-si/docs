@@ -1153,10 +1153,11 @@ def check_entry(checkout: Path, slug: str, ecosystem: str, entry_path: Path | No
     artifacts = [name]
     if ecosystem in package_facts.RUST:
         root, crates = package_facts.cargo_manifests(checkout)
-        if crates:
-            names_in_manifest = list(crates)
-            name = names_in_manifest[0]
-            artifacts = names_in_manifest
+        # Internal crates (publish = false) are not artifacts. Prefer the crate named after the repository.
+        published = [crate for crate, data in crates.items() if package_facts.cargo_published(data, root)]
+        if published:
+            name = checkout.name if checkout.name in published else published[0]
+            artifacts = [name, *(crate for crate in published if crate != name)]
             license_ = package_facts.cargo_field(crates[name], root, "license") or license_
     elif ecosystem in package_facts.GO:
         module = package_facts.go_module(package_facts.go_mod_directives(checkout))

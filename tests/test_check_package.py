@@ -38,6 +38,15 @@ class CheckPackageTest(unittest.TestCase):
         self.assertEqual(data["errors"], [])
         self.assertEqual([page["page"] for page in data["pages"]], ["home", "overview", "guide", "changelog"])
 
+    def test_internal_crates_are_not_artifacts(self):
+        # An unpublished helper crate without a licence, sorted before the real crate, is ignored.
+        (self.root / "aaa/worker").mkdir(parents=True)
+        (self.root / "aaa/worker/Cargo.toml").write_text('[package]\nname = "aaa-worker"\npublish = false\n')
+        result = self.check("--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(json.loads(result.stdout)["ok"])
+        self.assertEqual(json.loads(result.stdout)["pages"][0]["title"], "demo")
+
     def test_release_does_not_require_registry_by_default(self):
         (self.root / "CHANGELOG.md").write_text("# Changelog\n\n## [0.1.0] - 2026-12-04\n")
         result = self.check()

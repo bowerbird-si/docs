@@ -145,6 +145,19 @@ class ReadFactsTest(unittest.TestCase):
                 with self.assertRaises(facts.FactsError):
                     self.read(pkg)
 
+    def test_publish_settings(self):
+        root = {"workspace": {"package": {"publish": False}}}
+        cases = [({}, True), ({"publish": True}, True), ({"publish": ["crates-io"]}, True), ({"publish": False}, False),
+                 ({"publish": []}, False), ({"publish": {"workspace": True}}, False)]
+        for package_table, published in cases:
+            with self.subTest(package=package_table):
+                self.assertEqual(facts.cargo_published({"package": package_table}, root), published)
+
+    def test_unpublished_artifact_fails(self):
+        (self.root / "crates/core/Cargo.toml").write_text(CORE + "publish = false\n")
+        with self.assertRaisesRegex(facts.FactsError, "publish = false"):
+            self.read(package())
+
     def test_release_missing_from_registry_fails(self):
         self.published.discard(("laravel-rust-demo-core", "0.2.0"))
         with self.assertRaisesRegex(facts.FactsError, "not on crates.io"):
