@@ -223,6 +223,86 @@ code = "let x = \\"{{ y }}\\";\\n// ```"
                 self.load(text)
 
 
+class UnreleasedInstallTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        (self.root / "docs").mkdir()
+        self.index = self.root / "docs/index.md"
+        self.pages = {"docs/index.md": ""}
+
+    def test_rust_registry_installs(self):
+        demo = package(artifacts=["demo", "demo-cli"])
+        commands = ("cargo add demo@0.1 other@1", "cargo install --locked demo-cli --version 0.1.0")
+        self.index.write_text(f"```sh\n$ {commands[0]}\n```\n\nRun `{commands[1]}` to install the tool.\n")
+        with self.assertRaises(sync.SyncError) as error:
+            sync.check_unreleased_installs(demo, "", self.root, self.pages)
+        self.assertIn(f"docs/index.md:2: `{commands[0]}` installs from crates.io", str(error.exception))
+        self.assertIn(f"docs/index.md:5: `{commands[1]}` installs from crates.io", str(error.exception))
+        self.assertIn("Use --git or --path until the first release", str(error.exception))
+        sync.check_unreleased_installs(demo, "0.1.0", self.root, self.pages)
+
+    def test_rust_source_installs_and_other_crates(self):
+        demo = package(ecosystem="rust", artifacts=["demo", "demo-cli"])
+        self.index.write_text(
+            "cargo add demo --git https://example.invalid/demo\n"
+            "cargo install --git https://example.invalid/demo demo-cli\n"
+            "cargo add demo --path ../demo\n"
+            "cargo install --path=../demo demo-cli\n"
+            "cargo add other\n"
+        )
+        sync.check_unreleased_installs(demo, "", self.root, self.pages)
+
+    def test_go_tagged_installs(self):
+        module = "example.invalid/demo"
+        demo = package(ecosystem="go", artifacts=[module])
+        commands = (f"go get {module}@v0.1.0", f"go install {module}/cmd/demo@v0.1.0")
+        self.index.write_text(f"Run `{commands[0]}` or `{commands[1]}`.\n")
+        with self.assertRaises(sync.SyncError) as error:
+            sync.check_unreleased_installs(demo, "", self.root, self.pages)
+        for command in commands:
+            self.assertIn(f"docs/index.md:1: `{command}` installs from the Go module proxy", str(error.exception))
+        self.assertIn("Use @latest or a commit hash until the first release", str(error.exception))
+        sync.check_unreleased_installs(demo, "0.1.0", self.root, self.pages)
+
+    def test_go_untagged_installs_and_other_modules(self):
+        module = "example.invalid/demo"
+        demo = package(ecosystem="laravel-go", artifacts=[module])
+        self.index.write_text(
+            f"go get {module}\n"
+            f"go install {module}/cmd/demo@latest\n"
+            f"go get {module}@main\n"
+            f"go get {module}@a1b2c3d4e5f6\n"
+            f"go get {module}-other@v1.0.0\n"
+        )
+        sync.check_unreleased_installs(demo, "", self.root, self.pages)
+
+    def test_changelog_is_ignored(self):
+        demo = package(artifacts=["demo"], changelog="HISTORY.md")
+        self.index.write_text("Package overview")
+        (self.root / "HISTORY.md").write_text("Previously we used `cargo add demo`.\n")
+        sync.check_unreleased_installs(demo, "", self.root, {**self.pages, "HISTORY.md": "changelog"})
+
+    def test_build_checks_published_docs_and_raw_home(self):
+        demo = package(ecosystem="rust", artifacts=["demo"])
+        self.index.write_text("# Demo\n\nThis overview explains how to set up and use the demo package.\n\n"
+                              "```sh\ncargo add demo\n```\n")
+        (self.root / "docs/home.toml").write_text(
+            'tagline = "A fixture that documents how to use the demo package."\n'
+            'install = "cargo install demo"\n'
+        )
+        (self.root / "docs/_draft.md").write_text("`cargo add demo`\n")
+        (self.root / "LICENSE").write_text("MIT License\n")
+        (self.root / "Cargo.toml").write_text('[package]\nname = "demo"\nversion = "0.1.0"\nlicense = "MIT"\n')
+        with self.assertRaises(sync.SyncError) as error:
+            sync.build_package(demo, self.root, "https://example.invalid", content_root=self.root / "content",
+                               build_root=self.root / "build", check_registry=False)
+        self.assertEqual(len(str(error.exception).splitlines()), 3)
+        self.assertIn("docs/index.md:6: `cargo add demo`", str(error.exception))
+        self.assertIn("docs/home.toml:2: `cargo install demo`", str(error.exception))
+
+
 class LocalFetchTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

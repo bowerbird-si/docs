@@ -734,6 +734,7 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
     except package_facts.FactsError as error:
         raise SyncError(str(error)) from error
     home = load_home(package, checkout)
+    check_unreleased_installs(package, facts.version, checkout, pages)
     home["install"] = install_command(package, facts.version, home["install"])
     port, badge = read_parity(package, checkout, kit_ref, kit_dir, local_check, allow_local)
     parity_summary = port_summary(port) if port else ""
@@ -904,6 +905,42 @@ def install_command(package: Package, version: str, explicit: str) -> str:
     if package.ecosystem in package_facts.RUST:
         return f"cargo add {package.artifacts[0]}"
     return ""
+
+
+def check_unreleased_installs(package: Package, version: str, checkout: Path, pages: dict[str, str]) -> None:
+    """Reject registry install examples for the package's own unreleased artifacts."""
+    if version or package.ecosystem not in package_facts.RUST | package_facts.GO:
+        return
+    rust = package.ecosystem in package_facts.RUST
+    subcommand = r"cargo[ \t]+(?:add|install)" if rust else r"go[ \t]+(?:get|install)"
+    # Keep quoted arguments together, and stop at Markdown, TOML or shell command delimiters.
+    argument = r"""(?:"[^"`]*"|'[^'`]*'|[^ \t`"';&|<>()#\\]+)"""
+    commands = re.compile(rf"(?<![\w./-]){subcommand}((?:[ \t]+{argument})+)")
+    sources = [rel for rel, page in pages.items() if page != "changelog"]
+    if (checkout / package.home).is_file():
+        sources.append(package.home)
+    errors = []
+    for rel in sources:
+        for number, line in enumerate((checkout / rel).read_text().splitlines(), 1):
+            for command in commands.finditer(line):
+                args = [arg.strip("'\"") for arg in re.findall(argument, command[1])]
+                if rust:
+                    if any(arg.split("=", 1)[0] in {"--git", "--path"} for arg in args):
+                        continue
+                    registry_install = any(arg.split("@", 1)[0] in package.artifacts for arg in args)
+                    registry, fix = "crates.io", "--git or --path"
+                else:
+                    registry_install = any(
+                        re.match(r"v[0-9]", revision) and (path == artifact or path.startswith(artifact + "/"))
+                        for path, _, revision in (arg.partition("@") for arg in args)
+                        for artifact in package.artifacts
+                    )
+                    registry, fix = "the Go module proxy", "@latest or a commit hash"
+                if registry_install:
+                    errors.append(f"{rel}:{number}: `{command[0]}` installs from {registry}, but {package.slug} "
+                                  f"has no released version yet. Use {fix} until the first release.")
+    if errors:
+        raise SyncError(f"{package.slug}:\n  " + "\n  ".join(errors))
 
 
 def load_home(package: Package, checkout: Path) -> dict:
