@@ -89,3 +89,32 @@ role = "Reference behaviour for identifiers in the PHP oracle; the core builds t
 name = "Symfony UID"
 url = "https://github.com/symfony/uid"
 role = "Reference behaviour for identifiers in the PHP oracle; the core builds them in Rust."
+
+[[package]]
+slug = "go-qrcode"
+name = "laravel-go-qrcode"
+title = "QR codes"
+summary = "Generate styled QR codes in SVG, PNG and EPS for Go and Laravel for Go."
+repo = "bowerbird-si/laravel-go-qrcode"
+ref = "27a4ca492e508f4e2ec5d780f722c60d4ddf7e5f"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-qrcode"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "Simple QrCode"
+url = "https://github.com/SimpleSoftwareIO/simple-qrcode"
+role = "The QR code builder this package ports: formats, styling, logos, payload helpers and Laravel integration, following version 4.2.0."
+
+[[package.based_on]]
+name = "go-qr"
+url = "https://github.com/krobertson/go-qr"
+role = "QR encoding."
+
+[[package.based_on]]
+name = "gozxing"
+url = "https://github.com/makiuchi-d/gozxing"
+role = "Scans the generated codes in the tests."
