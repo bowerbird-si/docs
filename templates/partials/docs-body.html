@@ -16,8 +16,17 @@
   </nav>
 
   <main id="content" class="docs-main">
-    <nav class="crumbs" aria-label="Breadcrumb">
-      <a href="/">Packages</a><span aria-hidden="true">/</span><a href="{{ home.permalink }}">{{ meta.name }}</a><span aria-hidden="true">/</span>{% if is_overview %}<span aria-current="page">Docs</span>{% else %}<a href="{{ pkg.permalink }}">Docs</a><span aria-hidden="true">/</span><span aria-current="page">{{ doc.title }}</span>{% endif %}
+    <nav aria-label="Breadcrumb">
+      <ol class="crumbs" role="list">
+        <li><a href="/">Packages</a></li>
+        <li><a href="{{ home.permalink }}">{{ meta.name }}</a></li>
+        {% if is_overview %}
+        <li><span aria-current="page">Docs</span></li>
+        {% else %}
+        <li><a href="{{ pkg.permalink }}">Docs</a></li>
+        <li><span aria-current="page">{{ doc.title }}</span></li>
+        {% endif %}
+      </ol>
     </nav>
     <h1 class="doc-title" data-pagefind-meta="title">{{ doc.title }}</h1>
     {{ <package_header meta={meta} url={home.permalink} compact={not is_overview} /> }}
