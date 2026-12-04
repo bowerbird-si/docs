@@ -1,0 +1,721 @@
+#!/usr/bin/env python3
+"""Pull each package's docs into content/ from its repository at a pinned commit.
+
+    scripts/sync.py --base-url https://oss.bowerbird.si             # production: public catalog only
+    scripts/sync.py --base-url <url> --preview [--overlay <file>]   # tailnet preview: public catalog + private overlay
+
+Production reads only packages.toml and fetches anonymously, so it can only publish what anyone can fetch.
+A preview also reads the private overlay (default ~/.config/bowerbird-oss/packages.preview.toml) and may use
+the box's GitHub login. Nothing from a package repository is ever executed: the script reads Markdown, rewrites
+links, adds GitHub-compatible heading IDs and writes:
+
+- content/<slug>/_index.md and content/<slug>/<page>.md for Zola,
+- .build/twins/<slug>.md and .build/twins/<slug>/<page>.md, the Markdown twins with absolute links,
+- .build/manifest.json, which postbuild.py reads for llms.txt and the output checks.
+
+Standard library only (Python 3.11+).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import posixpath
+import re
+import shutil
+import subprocess
+import sys
+import tomllib
+import unicodedata
+from dataclasses import dataclass, field
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CONTENT = ROOT / "content"
+BUILD = ROOT / ".build"
+TRACKED_CONTENT = {"_index.md", "about.md"}
+DEFAULT_OVERLAY = Path.home() / ".config/bowerbird-oss/packages.preview.toml"
+
+# Top-level URL segments the site itself uses; a package slug may not take one.
+RESERVED_SLUGS = {
+    "about", "css", "fonts", "img", "js", "pagefind", "search", "static", "llms", "sitemap", "robots",
+    "404", "index", "packages", "api", "version",
+}
+STATUSES = {"unreleased": "Unreleased", "alpha": "Alpha", "beta": "Beta", "stable": "Stable"}
+ASSET_EXTENSIONS = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".avif"}
+# rustdoc code block attributes; they are not languages.
+RUSTDOC_ATTRS = {"ignore", "no_run", "should_panic", "compile_fail", "test_harness", "standalone_crate"}
+LANG_ALIASES = {"text": "", "txt": "", "plain": "", "plaintext": "", "console": "shellsession", "sh": "shellscript",
+                "bash": "shellscript", "shell": "shellscript", "zsh": "shellscript", "jinja2": "jinja", "j2": "jinja"}
+SLUG_RE = re.compile(r"^[a-z][a-z0-9-]{1,30}$")
+SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+REPO_RE = re.compile(r"^bowerbird-si/[A-Za-z0-9._-]+$")
+SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
+FENCE_RE = re.compile(r"^( {0,3})(`{3,}|~{3,})(.*)$")
+ATX_RE = re.compile(r"^( {0,3})(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$")
+INLINE_LINK_RE = re.compile(r"(!?)\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\(\s*(<[^>\n]*>|[^)\s]+)((?:\s+\"[^\"]*\"|\s+'[^']*')?)\s*\)")
+REF_DEF_RE = re.compile(r"^( {0,3}\[[^\]]+\]:[ \t]*)(<[^>\n]*>|\S+)(.*)$")
+HTML_ATTR_RE = re.compile(r"""(\s(?:href|src)\s*=\s*)(["'])(.*?)\2""", re.IGNORECASE)
+EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+
+
+class SyncError(Exception):
+    pass
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Catalog
+
+
+@dataclass
+class Package:
+    slug: str
+    name: str
+    title: str
+    summary: str
+    repo: str
+    ref: str
+    docs_dir: str
+    crates: list[str]
+    status: str
+    license: str
+    based_on: list[dict]
+    used_in_bowerbird: bool
+    trust_line: bool
+    changelog: str | None = None
+    notice: str | None = None
+    extra_pages: list[str] = field(default_factory=list)
+    exclude: list[str] = field(default_factory=list)
+    source: str = "public"  # public | overlay
+
+    @property
+    def is_local(self) -> bool:
+        return self.repo.startswith("file://")
+
+    @property
+    def web_url(self) -> str:
+        return f"https://github.com/{self.repo}"
+
+
+def _req(entry: dict, key: str, kind: type, where: str):
+    value = entry.get(key)
+    if not isinstance(value, kind) or (kind is str and not value):
+        raise SyncError(f"{where}: `{key}` must be a non-empty {kind.__name__}")
+    return value
+
+
+def parse_package(entry: dict, where: str, source: str, allow_local: bool) -> Package:
+    known = {"slug", "name", "title", "summary", "repo", "ref", "docs_dir", "crates", "status", "license", "based_on",
+             "used_in_bowerbird", "trust_line", "changelog", "notice", "extra_pages", "exclude"}
+    unknown = set(entry) - known
+    if unknown:
+        raise SyncError(f"{where}: unknown keys {sorted(unknown)}")
+    slug = _req(entry, "slug", str, where)
+    if not SLUG_RE.match(slug) or slug in RESERVED_SLUGS:
+        raise SyncError(f"{where}: slug {slug!r} is invalid or reserved")
+    repo = _req(entry, "repo", str, where)
+    if not REPO_RE.match(repo) and not (allow_local and repo.startswith("file://")):
+        raise SyncError(f"{where}: repo {repo!r} must be bowerbird-si/<name>")
+    ref = _req(entry, "ref", str, where)
+    if not SHA_RE.match(ref):
+        raise SyncError(f"{where}: ref must be a full 40-character commit SHA")
+    status = _req(entry, "status", str, where)
+    if status not in STATUSES:
+        raise SyncError(f"{where}: status must be one of {sorted(STATUSES)}")
+    based_on = _req(entry, "based_on", list, where)
+    if not based_on:
+        raise SyncError(f"{where}: based_on must credit at least one upstream project")
+    for i, credit in enumerate(based_on):
+        for key in ("name", "url", "role"):
+            if not isinstance(credit, dict) or not isinstance(credit.get(key), str) or not credit[key]:
+                raise SyncError(f"{where}: based_on[{i}].{key} must be a non-empty string")
+        if not credit["url"].startswith("https://"):
+            raise SyncError(f"{where}: based_on[{i}].url must be https")
+    crates = _req(entry, "crates", list, where)
+    for flag in ("used_in_bowerbird", "trust_line"):
+        if not isinstance(entry.get(flag), bool):
+            raise SyncError(f"{where}: `{flag}` must be true or false")
+    docs_dir = _req(entry, "docs_dir", str, where).strip("/")
+    if ".." in docs_dir.split("/"):
+        raise SyncError(f"{where}: docs_dir must stay inside the repository")
+    return Package(
+        slug=slug, name=_req(entry, "name", str, where), title=_req(entry, "title", str, where),
+        summary=_req(entry, "summary", str, where), repo=repo, ref=ref, docs_dir=docs_dir, crates=crates,
+        status=status, license=_req(entry, "license", str, where), based_on=based_on,
+        used_in_bowerbird=entry["used_in_bowerbird"], trust_line=entry["trust_line"],
+        changelog=entry.get("changelog"), notice=entry.get("notice"),
+        extra_pages=list(entry.get("extra_pages", [])), exclude=list(entry.get("exclude", [])), source=source,
+    )
+
+
+def load_catalog(public: Path, overlay: Path | None, allow_local: bool = False) -> list[Package]:
+    packages: list[Package] = []
+    for path, source in [(public, "public"), (overlay, "overlay")]:
+        if path is None:
+            continue
+        if source == "overlay" and not path.exists():
+            continue
+        data = tomllib.loads(path.read_text())
+        if set(data) - {"package"}:
+            raise SyncError(f"{path}: only [[package]] entries are allowed")
+        for i, entry in enumerate(data.get("package", [])):
+            packages.append(parse_package(entry, f"{path.name} package[{i}]", source, allow_local))
+    seen: set[str] = set()
+    for p in packages:
+        if p.slug in seen:
+            raise SyncError(f"duplicate package slug {p.slug!r}")
+        seen.add(p.slug)
+    return packages
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Fetching
+
+
+def _git(args: list[str], cwd: Path, anonymous: bool) -> str:
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
+    if anonymous:
+        # No global or system config: no credential helper, so only public repositories can be fetched.
+        env.update(GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_NOSYSTEM="1")
+    result = subprocess.run(["git", *args], cwd=cwd, env=env, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise SyncError(f"git {' '.join(args[:2])} failed in {cwd}: {result.stderr.strip()[-500:]}")
+    return result.stdout
+
+
+def fetch(package: Package, cache: Path, anonymous: bool) -> Path:
+    """A checkout of exactly package.ref, cached by repository and commit."""
+    key = package.repo.replace("file://", "local/").replace("/", "__")
+    dest = cache / key / package.ref
+    if dest.exists() and _git(["rev-parse", "HEAD"], dest, anonymous=False).strip() == package.ref:
+        return dest
+    shutil.rmtree(dest, ignore_errors=True)
+    dest.mkdir(parents=True)
+    url = package.repo if package.is_local else f"https://github.com/{package.repo}.git"
+    _git(["init", "-q"], dest, anonymous)
+    _git(["fetch", "-q", "--depth", "1", url, package.ref], dest, anonymous)
+    _git(["-c", "advice.detachedHead=false", "checkout", "-q", "FETCH_HEAD"], dest, anonymous)
+    head = _git(["rev-parse", "HEAD"], dest, anonymous).strip()
+    if head != package.ref:
+        raise SyncError(f"{package.repo}: fetched {head}, expected {package.ref}")
+    return dest
+
+
+def commit_date(checkout: Path) -> str:
+    return _git(["show", "-s", "--format=%cs", "HEAD"], checkout, anonymous=False).strip()
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Markdown helpers
+
+
+def github_slug(text: str, seen: dict[str, int]) -> str:
+    """GitHub's heading anchor: lowercase, drop punctuation and symbols except '-' and '_', spaces to '-'."""
+    out = []
+    for ch in text.lower():
+        cat = unicodedata.category(ch)
+        if ch in "-_" or cat[0] in "LNM" or cat == "Pc":
+            out.append(ch)
+        elif ch == " ":
+            out.append("-")
+    slug = "".join(out)
+    base = slug
+    if base in seen:
+        seen[base] += 1
+        slug = f"{base}-{seen[base]}"
+        while slug in seen:
+            seen[base] += 1
+            slug = f"{base}-{seen[base]}"
+    seen.setdefault(slug, 0)
+    return slug
+
+
+def heading_text(markdown: str) -> str:
+    """The visible text of a heading's inline Markdown, as GitHub slugs it."""
+    text = re.sub(r"!\[([^\]]*)\]\([^)]*\)", r"\1", markdown)
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"<[^>]+>", "", text)
+    parts = re.split(r"(`+)", text)
+    plain, in_code, ticks = [], False, ""
+    for part in parts:
+        if part.startswith("`") and set(part) == {"`"}:
+            if not in_code:
+                in_code, ticks = True, part
+            elif part == ticks:
+                in_code = False
+            else:
+                plain.append(part)
+            continue
+        plain.append(part if in_code else re.sub(r"(\*\*|__|\*|~~)", "", part))
+    return "".join(plain).strip()
+
+
+def mask_code_spans(line: str) -> str:
+    """The line with inline code span contents replaced by 'x', so link regexes skip code."""
+    out = list(line)
+    i = 0
+    while i < len(line):
+        if line[i] == "`":
+            j = i
+            while j < len(line) and line[j] == "`":
+                j += 1
+            ticks = line[i:j]
+            close = line.find(ticks, j)
+            while close != -1 and close + len(ticks) < len(line) and line[close + len(ticks)] == "`":
+                close = line.find(ticks, close + len(ticks) + 1)
+            if close == -1:
+                i = j
+                continue
+            for k in range(j, close):
+                out[k] = "x"
+            i = close + len(ticks)
+        else:
+            i += 1
+    return "".join(out)
+
+
+def plain_text(markdown: str) -> str:
+    text = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", markdown)
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"<[^>]+>", "", text)
+    text = text.replace("`", "")
+    text = re.sub(r"(\*\*|__|\*)", "", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def summarise(text: str, limit: int = 160) -> str:
+    if len(text) <= limit:
+        return text
+    cut = text[: limit - 1].rsplit(" ", 1)[0].rstrip(",;:—-")
+    return cut + "…"
+
+
+def toml_str(value: str) -> str:
+    return json.dumps(value, ensure_ascii=False)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Rewriting one document
+
+
+@dataclass
+class Doc:
+    rel: str            # path inside the repository, e.g. docs/dates.md
+    page: str           # "" for the package overview, else the page slug
+    title: str = ""
+    description: str = ""
+    zola_body: str = ""
+    twin_body: str = ""
+    weight: int = 0
+
+
+class Rewriter:
+    """Resolves one package's links against its checkout and the site's page map."""
+
+    def __init__(self, package: Package, checkout: Path, base_url: str, pages: dict[str, str]):
+        self.package = package
+        self.checkout = checkout
+        self.base_url = base_url.rstrip("/")
+        self.pages = pages  # repository path -> page slug ("" for the overview)
+        self.assets: set[str] = set()
+        self.errors: list[str] = []
+
+    def page_url(self, page: str, absolute: bool) -> str:
+        path = f"/{self.package.slug}/" + (f"{page}/" if page else "")
+        return self.base_url + path if absolute else path
+
+    def zola_ref(self, page: str) -> str:
+        return f"@/{self.package.slug}/" + (f"{page}.md" if page else "_index.md")
+
+    def github_url(self, path: str) -> str:
+        kind = "tree" if (self.checkout / path).is_dir() else "blob"
+        base = self.package.repo if not self.package.is_local else "bowerbird-si/local-fixture"
+        return f"https://github.com/{base}/{kind}/{self.package.ref}/{path}".rstrip("/")
+
+    def resolve(self, target: str, source: str, absolute: bool) -> str:
+        wrapped = target.startswith("<") and target.endswith(">")
+        raw = target[1:-1] if wrapped else target
+        if not raw or raw.startswith("#"):
+            return target
+        if raw.lower().startswith("mailto:"):
+            self.errors.append(f"{source}: mailto link {raw!r} (public sites carry no email addresses)")
+            return target
+        if SCHEME_RE.match(raw) or raw.startswith("//"):
+            return target
+        path, _, fragment = raw.partition("#")
+        path, _, query = path.partition("?")
+        suffix = (f"?{query}" if query else "") + (f"#{fragment}" if fragment else "")
+        if path.startswith("/"):
+            resolved = posixpath.normpath(path.lstrip("/"))
+        else:
+            resolved = posixpath.normpath(posixpath.join(posixpath.dirname(source), path))
+        if resolved == ".":
+            resolved = ""
+        if resolved.startswith("../") or resolved == "..":
+            self.errors.append(f"{source}: link {raw!r} leaves the repository")
+            return target
+        full = self.checkout / resolved
+        if full.is_symlink():
+            self.errors.append(f"{source}: link {raw!r} points at a symlink")
+            return target
+        if resolved in self.pages:
+            page = self.pages[resolved]
+            if absolute:
+                out = self.page_url(page, True) + (f"#{fragment}" if fragment else "")
+            else:
+                out = self.zola_ref(page) + (f"#{fragment}" if fragment else "")
+            return f"<{out}>" if wrapped else out
+        docs_prefix = self.package.docs_dir + "/"
+        if resolved.startswith(docs_prefix) and resolved.endswith(".md"):
+            self.errors.append(f"{source}: link to {resolved}, which is not a published page (link it from "
+                               f"{docs_prefix}index.md or list it in extra_pages)")
+            return target
+        if resolved.startswith(docs_prefix) and Path(resolved).suffix.lower() in ASSET_EXTENSIONS and full.is_file():
+            asset = resolved[len(docs_prefix):]
+            self.assets.add(asset)
+            out = (f"{self.base_url}/{self.package.slug}/{asset}" if absolute
+                   else f"@/{self.package.slug}/{asset}") + suffix
+            return f"<{out}>" if wrapped else out
+        if not full.exists():
+            self.errors.append(f"{source}: broken link {raw!r} ({resolved} does not exist at {self.package.ref[:12]})")
+            return target
+        out = self.github_url(resolved) + suffix
+        return f"<{out}>" if wrapped else out
+
+    def rewrite_line(self, line: str, source: str, absolute: bool) -> str:
+        ref = REF_DEF_RE.match(line)
+        if ref:
+            return ref.group(1) + self.resolve(ref.group(2), source, absolute) + ref.group(3)
+        masked = mask_code_spans(line)
+        out, last = [], 0
+        for m in INLINE_LINK_RE.finditer(masked):
+            start, end = m.span(3)
+            out.append(line[last:start])
+            out.append(self.resolve(line[start:end], source, absolute))
+            last = end
+        out.append(line[last:])
+        line = "".join(out)
+        masked = mask_code_spans(line)
+        out, last = [], 0
+        for m in HTML_ATTR_RE.finditer(masked):
+            start, end = m.span(3)
+            out.append(line[last:start])
+            out.append(self.resolve(line[start:end], source, absolute))
+            last = end
+        out.append(line[last:])
+        return "".join(out)
+
+    def convert(self, text: str, doc: Doc) -> None:
+        """Fill doc.title, description, zola_body (with heading IDs) and twin_body (absolute links)."""
+        zola, twin = [], []
+        fence: tuple[str, int] | None = None
+        seen_ids: dict[str, int] = {}
+        title_found = False
+        paragraph: list[str] = []
+        description_done = False
+        for line in text.splitlines():
+            if fence:
+                zola.append(line)
+                twin.append(line)
+                m = FENCE_RE.match(line)
+                if m and m.group(2)[0] == fence[0] and len(m.group(2)) >= fence[1] and not m.group(3).strip():
+                    fence = None
+                continue
+            m = FENCE_RE.match(line)
+            if m and not (m.group(2)[0] == "`" and "`" in m.group(3)):
+                fence = (m.group(2)[0], len(m.group(2)))
+                info = m.group(3).strip()
+                tokens = [t for t in re.split(r"[,\s]+", info) if t]
+                lang = ""
+                if tokens and tokens[0] not in RUSTDOC_ATTRS and not tokens[0].startswith("edition"):
+                    lang = tokens[0]
+                elif tokens:
+                    lang = "rust"  # ```ignore and friends are rustdoc's: the block is Rust
+                lang = LANG_ALIASES.get(lang.lower(), lang.lower())
+                fenced = f"{m.group(1)}{m.group(2)}{lang}"
+                zola.append(fenced)
+                twin.append(fenced)
+                if not description_done and paragraph:
+                    description_done = True
+                continue
+            h = ATX_RE.match(line)
+            if h:
+                level, content = len(h.group(2)), h.group(3)
+                if level == 1 and not title_found:
+                    doc.title = plain_text(content)
+                    title_found = True
+                    continue
+                if not description_done and paragraph:
+                    description_done = True
+                explicit = re.search(r"\s*\{#([^}\s]+)\}\s*$", content)
+                if explicit:
+                    anchor = explicit.group(1)
+                    seen_ids.setdefault(anchor, 0)
+                    content = content[: explicit.start()]
+                else:
+                    anchor = github_slug(heading_text(content), seen_ids)
+                rewritten = self.rewrite_line(content, doc.rel, False)
+                zola.append(f"{'#' * level} {rewritten} {{#{anchor}}}")
+                twin.append(f"{'#' * level} {self.rewrite_line(content, doc.rel, True)}")
+                continue
+            if EMAIL_RE.search(mask_code_spans(line)) or EMAIL_RE.search(line):
+                self.errors.append(f"{doc.rel}: contains an email address (public sites carry none)")
+            zola.append(self.rewrite_line(line, doc.rel, False))
+            twin.append(self.rewrite_line(line, doc.rel, True))
+            if not description_done and title_found:
+                stripped = line.strip()
+                if not stripped:
+                    if paragraph:
+                        description_done = True
+                elif stripped[0] in "|<>-*+!" or stripped[0].isdigit() and ". " in stripped[:4]:
+                    if paragraph:
+                        description_done = True
+                else:
+                    paragraph.append(stripped)
+        if fence:
+            self.errors.append(f"{doc.rel}: unclosed code fence")
+        if not title_found:
+            self.errors.append(f"{doc.rel}: no '# Title' heading")
+        doc.description = summarise(plain_text(" ".join(paragraph))) if paragraph else ""
+        doc.zola_body = "\n".join(zola).strip() + "\n"
+        doc.twin_body = "\n".join(twin).strip() + "\n"
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# One package
+
+
+def nav_order(index_text: str, docs_dir: str, available: set[str]) -> list[str]:
+    """Repository paths of pages in the order docs/index.md links them."""
+    order: list[str] = []
+    fence = False
+    for line in index_text.splitlines():
+        if FENCE_RE.match(line):
+            fence = not fence
+            continue
+        if fence:
+            continue
+        for m in INLINE_LINK_RE.finditer(mask_code_spans(line)):
+            target = m.group(3).strip("<>").split("#")[0].split("?")[0]
+            if not target or SCHEME_RE.match(target):
+                continue
+            path = posixpath.normpath(posixpath.join(docs_dir, target))
+            if path in available and path not in order:
+                order.append(path)
+    return order
+
+
+def build_package(package: Package, checkout: Path, base_url: str) -> dict:
+    docs = checkout / package.docs_dir
+    if not docs.is_dir() or docs.is_symlink():
+        raise SyncError(f"{package.slug}: {package.docs_dir}/ is missing at {package.ref[:12]}")
+    available: set[str] = set()
+    for path in sorted(docs.rglob("*")):
+        rel = path.relative_to(checkout).as_posix()
+        if path.is_symlink():
+            raise SyncError(f"{package.slug}: {rel} is a symlink; package docs must be regular files")
+        if path.suffix == ".md" and path.is_file():
+            if path.parent != docs:
+                raise SyncError(f"{package.slug}: {rel}: nested docs folders are not supported yet")
+            if path.name not in package.exclude:
+                available.add(rel)
+    index_rel = f"{package.docs_dir}/index.md"
+    if index_rel not in available:
+        raise SyncError(f"{package.slug}: {index_rel} is required (the package overview and its navigation)")
+    ordered = nav_order((checkout / index_rel).read_text(), package.docs_dir, available - {index_rel})
+    for extra in package.extra_pages:
+        rel = f"{package.docs_dir}/{extra}"
+        if rel not in available:
+            raise SyncError(f"{package.slug}: extra_pages entry {extra!r} does not exist")
+        if rel not in ordered:
+            ordered.append(rel)
+    unlisted = sorted(available - set(ordered) - {index_rel})
+    if unlisted:
+        raise SyncError(f"{package.slug}: pages not linked from {index_rel}: {', '.join(unlisted)} "
+                        "(link them, or list them in extra_pages or exclude)")
+    pages = {index_rel: ""}
+    for rel in ordered:
+        slug = Path(rel).stem.lower()
+        if slug in {"changelog", "index"} or not re.match(r"^[a-z0-9][a-z0-9-_]*$", slug):
+            raise SyncError(f"{package.slug}: page name {slug!r} is reserved or not URL-safe")
+        pages[rel] = slug
+    changelog_rel = None
+    if package.changelog:
+        changelog_rel = posixpath.normpath(package.changelog)
+        if not (checkout / changelog_rel).is_file() or (checkout / changelog_rel).is_symlink():
+            raise SyncError(f"{package.slug}: changelog {package.changelog} is missing")
+        pages[changelog_rel] = "changelog"
+
+    rewriter = Rewriter(package, checkout, base_url, pages)
+    docs_out: list[Doc] = []
+    for weight, (rel, page) in enumerate(pages.items()):
+        doc = Doc(rel=rel, page=page, weight=weight)
+        rewriter.convert((checkout / rel).read_text(), doc)
+        if page == "changelog":
+            doc.title = "Changelog"
+            doc.description = doc.description or f"Changes to {package.name}, release by release."
+        docs_out.append(doc)
+    if rewriter.errors:
+        raise SyncError(f"{package.slug}:\n  " + "\n  ".join(rewriter.errors))
+
+    updated = commit_date(checkout)
+    out_dir = CONTENT / package.slug
+    out_dir.mkdir(parents=True)
+    for asset in sorted(rewriter.assets):
+        dest = out_dir / asset
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(docs / asset, dest)
+    notice_url = None
+    if package.notice:
+        if not (checkout / package.notice).is_file():
+            raise SyncError(f"{package.slug}: notice {package.notice} is missing")
+        notice_url = rewriter.github_url(package.notice)
+    source_tree = rewriter.github_url(package.docs_dir)
+    manifest_pages = []
+    for doc in docs_out:
+        source_url = rewriter.github_url(doc.rel)
+        description = doc.description or package.summary
+        front = [
+            "+++",
+            f"title = {toml_str(doc.title)}",
+            f"description = {toml_str(description)}",
+        ]
+        if doc.page != "":
+            front.append(f"updated = {updated}")
+        if doc.page == "":
+            front += ['sort_by = "weight"', 'template = "package.html"', 'page_template = "package-page.html"']
+        else:
+            front.append(f"weight = {doc.weight}")
+        front += [
+            "[extra]",
+            f"package = {toml_str(package.slug)}",
+            f"updated = {toml_str(updated)}",
+            f"source_url = {toml_str(source_url)}",
+            f"twin = {toml_str(twin_path(package.slug, doc.page))}",
+        ]
+        if doc.page == "":
+            front += [
+                f"name = {toml_str(package.name)}",
+                f"short_title = {toml_str(package.title)}",
+                f"summary = {toml_str(package.summary)}",
+                f"repo_url = {toml_str(package.web_url)}",
+                f"issues_url = {toml_str(package.web_url + '/issues')}",
+                f"ref = {toml_str(package.ref)}",
+                f"source_tree = {toml_str(source_tree)}",
+                f"status = {toml_str(package.status)}",
+                f"status_label = {toml_str(STATUSES[package.status])}",
+                f"license = {toml_str(package.license)}",
+                f"crates = [{', '.join(toml_str(c) for c in package.crates)}]",
+                f"used_in_bowerbird = {str(package.used_in_bowerbird).lower()}",
+                f"trust_line = {str(package.trust_line).lower()}",
+                f"notice_url = {toml_str(notice_url or '')}",
+                f"has_changelog = {str(changelog_rel is not None).lower()}",
+            ]
+            for credit in package.based_on:
+                front += ["[[extra.based_on]]", f"name = {toml_str(credit['name'])}",
+                          f"url = {toml_str(credit['url'])}", f"role = {toml_str(credit['role'])}"]
+        front.append("+++")
+        target = out_dir / ("_index.md" if doc.page == "" else f"{doc.page}.md")
+        target.write_text("\n".join(front) + "\n\n" + doc.zola_body)
+        write_twin(package, doc, description, source_url, base_url)
+        manifest_pages.append({
+            "page": doc.page, "title": doc.title, "description": description,
+            "url": f"{base_url}/{package.slug}/" + (f"{doc.page}/" if doc.page else ""),
+            "twin": base_url + twin_path(package.slug, doc.page), "source_url": source_url,
+        })
+    return {
+        "slug": package.slug, "name": package.name, "title": package.title, "summary": package.summary,
+        "repo": package.repo, "ref": package.ref, "status": package.status, "source": package.source,
+        "based_on": package.based_on, "used_in_bowerbird": package.used_in_bowerbird,
+        "trust_line": package.trust_line, "crates": package.crates, "updated": updated, "pages": manifest_pages,
+    }
+
+
+def twin_path(slug: str, page: str) -> str:
+    return f"/{slug}/{page}.md" if page else f"/{slug}.md"
+
+
+DISCLAIMER = "Community package, not affiliated with Laravel."
+
+
+def trust_text(package: Package) -> str:
+    if not package.trust_line:
+        return ""
+    return ("Used in production across multiple projects, including Bowerbird." if package.used_in_bowerbird
+            else "Used in production across multiple projects.")
+
+
+def write_twin(package: Package, doc: Doc, description: str, source_url: str, base_url: str) -> None:
+    page_url = f"{base_url}/{package.slug}/" + (f"{doc.page}/" if doc.page else "")
+    heading = doc.title if doc.page == "" else f"{doc.title} ({package.name})"
+    credits = "; ".join(f"[{c['name']}]({c['url']}): {c['role']}" for c in package.based_on)
+    lines = [
+        f"# {heading}",
+        "",
+        f"> {description}",
+        "",
+        f"- Package: {package.name} ({STATUSES[package.status].lower()}), crates: "
+        + ", ".join(f"`{c}`" for c in package.crates),
+        f"- Based on: {credits}",
+    ]
+    trust = trust_text(package)
+    if trust:
+        lines.append(f"- {trust}")
+    lines += [
+        f"- {DISCLAIMER}",
+        f"- HTML version: {page_url}",
+        f"- Source: {source_url}",
+        "",
+        doc.twin_body,
+    ]
+    target = BUILD / "twins" / twin_path(package.slug, doc.page).lstrip("/")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("\n".join(lines))
+
+
+# ---------------------------------------------------------------------------------------------------------------
+
+
+def clean_content() -> None:
+    for entry in CONTENT.iterdir():
+        if entry.name in TRACKED_CONTENT:
+            continue
+        if entry.is_dir() and not entry.is_symlink():
+            shutil.rmtree(entry)
+        else:
+            entry.unlink()
+    shutil.rmtree(BUILD, ignore_errors=True)
+    BUILD.mkdir()
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--base-url", required=True)
+    parser.add_argument("--preview", action="store_true", help="include the private overlay (tailnet only)")
+    parser.add_argument("--overlay", type=Path, default=Path(os.environ.get("BWB_OSS_OVERLAY", DEFAULT_OVERLAY)))
+    parser.add_argument("--catalog", type=Path, default=ROOT / "packages.toml")
+    parser.add_argument("--allow-local-repos", action="store_true", help="tests only: file:// repositories")
+    args = parser.parse_args(argv)
+    base_url = args.base_url.rstrip("/")
+    try:
+        packages = load_catalog(args.catalog, args.overlay if args.preview else None, args.allow_local_repos)
+        clean_content()
+        manifest = {"base_url": base_url, "preview": args.preview, "packages": []}
+        for package in packages:
+            anonymous = not args.preview or package.source == "public"
+            cache = ROOT / ".cache" / ("public-repos" if anonymous else "preview-repos")
+            checkout = fetch(package, cache, anonymous=anonymous and not package.is_local)
+            manifest["packages"].append(build_package(package, checkout, base_url))
+            print(f"synced {package.slug} ({package.repo} @ {package.ref[:12]}, {package.source})")
+        (BUILD / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
+        if not packages:
+            print("synced 0 packages")
+    except SyncError as error:
+        print(f"sync: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
