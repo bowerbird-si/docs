@@ -1,5 +1,11 @@
 {#- Shared components. Tera 2 components are hygienic: they see only the arguments passed in. -#}
 
+{% component site_nav_links(path, org_url) %}
+<a href="/#packages"{% if path == "/" %} aria-current="page"{% endif %}>Packages</a>
+<a href="/about/"{% if path == "/about/" %} aria-current="page"{% endif %}>About</a>
+<a href="{{ org_url }}">GitHub</a>
+{% endcomponent site_nav_links %}
+
 {% component seo(title, description, url, site_name, twin="", og_type="website", modified="") %}
 <title>{{ title }}</title>
 <meta name="description" content="{{ description }}">
@@ -33,40 +39,20 @@
 {% endif %}
 {% endcomponent package_facts %}
 
-{% component package_header(meta, url, compact=false) %}
-<div class="pkg-head{% if compact %} pkg-head--compact{% endif %}">
+{% component package_header(meta, url, overview=false) %}
+<div class="pkg-head">
   <p class="pkg-head__eyebrow">
     <a href="{{ url }}">{{ meta.name }}</a>
     <span class="badge badge--{{ meta.status }}">{{ meta.status_label }}</span>
     <span class="pkg-head__eco">{{ meta.ecosystem_label }}</span>
   </p>
-  {% if not compact %}
-  <p class="pkg-head__summary">{{ meta.summary }}</p>
-  {% if meta.parity is defined %}
-  <p class="pkg-head__parity"><a href="{{ url }}#php-parity">PHP parity: {{ meta.parity.level | capitalize }}</a> · {{ meta.parity.covered }} of {{ meta.parity.abilities }} abilities covered · {{ meta.parity.fixtures }} PHP fixtures</p>
+  {% if overview %}
+  <p class="pkg-head__facts-link"><a href="{{ url }}#package-facts">Package facts, credits and parity</a></p>
   {% endif %}
-  <dl class="pkg-facts">
-    <div><dt>{{ meta.artifacts_label }}</dt><dd>{% for artifact in meta.artifacts %}<code>{{ artifact }}</code>{% if not loop.last %} · {% endif %}{% endfor %}</dd></div>
-    <div><dt>Based on</dt><dd>
-      <ul class="credits">
-      {% for credit in meta.based_on %}
-        <li><a href="{{ credit.url }}">{{ credit.name }}</a>: {{ credit.role }}</li>
-      {% endfor %}
-      </ul>
-      {% if meta.notice_url %}<a class="pkg-facts__notice" href="{{ meta.notice_url }}">Upstream notices</a>{% endif %}
-    </dd></div>
-    <div><dt>Release</dt><dd>{% if meta.version %}{{ meta.version }}, {{ meta.released }}{% else %}None yet{% endif %}</dd></div>
-    <div><dt>Maintenance</dt><dd>{{ meta.maintenance_label }}</dd></div>
-    {% if meta.framework %}<div><dt>Framework</dt><dd>{{ meta.framework }}</dd></div>{% endif %}
-    {% if meta.platform %}<div><dt>{{ meta.platform_label }}</dt><dd>{{ meta.platform }}</dd></div>{% endif %}
-    <div><dt>Licence</dt><dd>{{ meta.license }}</dd></div>
-    <div><dt>Links</dt><dd>{% for link in meta.links %}<a href="{{ link.url }}">{{ link.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</dd></div>
-    <div><dt>Source</dt><dd><a href="{{ meta.repo_url }}">{{ meta.repo_url | replace(from="https://github.com/", to="") }}</a>, docs at <a href="{{ meta.source_tree }}"><code>{{ meta.ref[:12] }}</code></a></dd></div>
-  </dl>
-  {% endif %}
+  {% if meta.trust_line %}
   <p class="pkg-head__trust">
-    {% if meta.trust_line %}{% if meta.used_in_bowerbird %}Used in production across multiple projects, including Bowerbird.{% else %}Used in production across multiple projects.{% endif %}{% endif %}
-    {% if meta.laravel %}<span class="pkg-head__community">Community package, not affiliated with Laravel.</span>{% endif %}
+    {% if meta.used_in_bowerbird %}Used in production across multiple projects, including Bowerbird.{% else %}Used in production across multiple projects.{% endif %}
   </p>
+  {% endif %}
 </div>
 {% endcomponent package_header %}

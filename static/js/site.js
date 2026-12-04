@@ -1,7 +1,8 @@
-// oss.bowerbird.si: theme toggle, search (Pagefind, loaded on first use), copy buttons and the mobile page list.
+// oss.bowerbird.si: theme toggle, search (Pagefind, loaded on first use), copy buttons and navigation.
 // Everything here is progressive: the site reads fine without JavaScript.
 
 const root = document.documentElement;
+const dialog = document.querySelector("[data-search]");
 
 // Theme -----------------------------------------------------------------------------------------------------------
 function currentTheme() {
@@ -14,12 +15,68 @@ document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
   try { localStorage.setItem("theme", next); } catch {}
 });
 
-// Mobile page list starts closed --------------------------------------------------------------------------------
+// Navigation ----------------------------------------------------------------------------------------------------
+const mobile = matchMedia("(max-width: 860px)");
+const menu = document.querySelector(".site-menu");
+if (menu) {
+  const toggle = menu.querySelector("summary");
+  document.addEventListener("click", (event) => {
+    if (!menu.contains(event.target) || event.target.closest?.(".site-menu__panel a")) menu.open = false;
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && menu.open && !dialog?.open) {
+      menu.open = false;
+      toggle.focus();
+    }
+  });
+  mobile.addEventListener("change", () => { menu.open = false; });
+}
+
 const pageList = document.querySelector("[data-docs-nav]");
-if (pageList && matchMedia("(max-width: 860px)").matches) pageList.open = false;
+if (pageList) {
+  const summary = pageList.querySelector("summary");
+  function syncPageList() {
+    pageList.open = !mobile.matches;
+    if (mobile.matches) summary.removeAttribute("tabindex");
+    else summary.tabIndex = -1;
+  }
+  syncPageList();
+  mobile.addEventListener("change", syncPageList);
+  summary.addEventListener("click", (event) => {
+    if (!mobile.matches) event.preventDefault();
+  });
+}
+
+const tocEntries = [...document.querySelectorAll('.toc a[href^="#"]')].map((link) => ({
+  link,
+  heading: document.getElementById(decodeURIComponent(link.hash.slice(1))),
+})).filter(({ heading }) => heading);
+if (tocEntries.length && "IntersectionObserver" in window) {
+  let headingObserver;
+  function observeHeadings() {
+    headingObserver?.disconnect();
+    const headerHeight = document.querySelector(".site-header").offsetHeight;
+    const readingEdge = Math.max(headerHeight + 16, Math.round(window.innerHeight * 0.4));
+    headingObserver = new IntersectionObserver(() => {
+      // Keep the last heading above the reading edge active through its section.
+      const active = tocEntries.findLast(({ heading }) => heading.getBoundingClientRect().top <= readingEdge);
+      for (const { link } of tocEntries) {
+        if (link === active?.link) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      }
+    }, { rootMargin: `-${headerHeight}px 0px ${readingEdge - window.innerHeight}px 0px` });
+    for (const { heading } of tocEntries) headingObserver.observe(heading);
+  }
+  observeHeadings();
+  window.addEventListener("resize", observeHeadings);
+}
 
 // Copy buttons --------------------------------------------------------------------------------------------------
 for (const pre of document.querySelectorAll(".prose pre")) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "code-wrap";
+  pre.before(wrapper);
+  wrapper.append(pre);
   const button = document.createElement("button");
   button.type = "button";
   button.className = "copy-button";
@@ -34,11 +91,10 @@ for (const pre of document.querySelectorAll(".prose pre")) {
     }
     setTimeout(() => { button.textContent = "Copy"; }, 1600);
   });
-  pre.append(button);
+  wrapper.append(button);
 }
 
 // Search ---------------------------------------------------------------------------------------------------------
-const dialog = document.querySelector("[data-search]");
 const input = document.querySelector("[data-search-input]");
 const results = document.querySelector("[data-search-results]");
 const status = document.querySelector("[data-search-status]");

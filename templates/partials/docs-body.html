@@ -29,7 +29,7 @@
       </ol>
     </nav>
     <h1 class="doc-title" data-pagefind-meta="title">{{ doc.title }}</h1>
-    {{ <package_header meta={meta} url={home.permalink} compact={not is_overview} /> }}
+    {{ <package_header meta={meta} url={home.permalink} overview={is_overview} /> }}
     <article class="prose" data-pagefind-body data-pagefind-filter="package:{{ meta.name }}">
       {{ doc.content | safe }}
     </article>

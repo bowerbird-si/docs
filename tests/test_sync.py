@@ -189,6 +189,17 @@ class HomeTest(unittest.TestCase):
     def test_absent_file_gives_a_plain_home(self):
         self.assertEqual(self.load(None)["present"], False)
 
+    def test_install_falls_back_to_the_released_artifact(self):
+        for ecosystem in ("laravel-go", "go", "laravel-rust", "rust", "php"):
+            with self.subTest(ecosystem=ecosystem):
+                is_go = ecosystem in ("laravel-go", "go")
+                artifact = "github.com/example/demo" if is_go else "demo"
+                demo = package(ecosystem=ecosystem, artifacts=[artifact, "other"])
+                expected = f"go get {artifact}@v1.2.3" if is_go else "cargo add demo"
+                self.assertEqual(sync.install_command(demo, "1.2.3", ""), expected if ecosystem != "php" else "")
+                self.assertEqual(sync.install_command(demo, "", ""), "")
+                self.assertEqual(sync.install_command(demo, "1.2.3", "manual command"), "manual command")
+
     def test_reads_features_and_renders_examples(self):
         home = self.load('''tagline = "Fast."
 install = "cargo add demo"

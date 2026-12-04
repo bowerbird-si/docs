@@ -29,9 +29,7 @@
       <a class="byline" href="{{ config.extra.publisher_url }}">{{ config.extra.bowerbird.byline_text }}</a>
       {% endif %}
       <nav class="site-nav" aria-label="Site">
-        <a href="/#packages">Packages</a>
-        <a href="/about/">About</a>
-        <a href="{{ config.extra.org_url }}">GitHub</a>
+        {{ <site_nav_links path={current_path | default(value="")} org_url={config.extra.org_url} /> }}
       </nav>
       <div class="site-tools">
         <button class="search-button" type="button" data-search-open aria-label="Search the docs" aria-keyshortcuts="/">
@@ -43,6 +41,14 @@
           <svg class="theme-button__sun" viewBox="0 0 20 20" aria-hidden="true" width="16" height="16"><circle cx="10" cy="10" r="4" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 1v2M10 17v2M1 10h2M17 10h2M3.6 3.6l1.4 1.4M15 15l1.4 1.4M3.6 16.4 5 15M15 5l1.4-1.4"/></g></svg>
           <svg class="theme-button__moon" viewBox="0 0 20 20" aria-hidden="true" width="16" height="16"><path d="M16.5 12.5A7 7 0 0 1 7.5 3.5a7 7 0 1 0 9 9Z" fill="currentColor"/></svg>
         </button>
+        <details class="site-menu">
+          <summary class="site-menu__toggle" aria-label="Menu">
+            <svg viewBox="0 0 20 20" aria-hidden="true" width="16" height="16"><path d="M3 5h14M3 10h14M3 15h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </summary>
+          <nav class="site-menu__panel" aria-label="Site">
+            {{ <site_nav_links path={current_path | default(value="")} org_url={config.extra.org_url} /> }}
+          </nav>
+        </details>
       </div>
     </div>
   </header>

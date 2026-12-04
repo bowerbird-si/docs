@@ -734,6 +734,7 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
     except package_facts.FactsError as error:
         raise SyncError(str(error)) from error
     home = load_home(package, checkout)
+    home["install"] = install_command(package, facts.version, home["install"])
     port, badge = read_parity(package, checkout, kit_ref, kit_dir, local_check, allow_local)
     parity_summary = port_summary(port) if port else ""
     # Findability (package standards §16): a port names the PHP package it ports in its title and description.
@@ -893,6 +894,16 @@ def _plain(value, where: str, limit: int, required: bool = False) -> str:
     if EMAIL_RE.search(value) or "mailto:" in value.lower():
         raise SyncError(f"{where} contains an email address (public sites carry none)")
     return value.strip()
+
+
+def install_command(package: Package, version: str, explicit: str) -> str:
+    if explicit or not version:
+        return explicit
+    if package.ecosystem in package_facts.GO:
+        return f"go get {package.artifacts[0]}@v{version}"
+    if package.ecosystem in package_facts.RUST:
+        return f"cargo add {package.artifacts[0]}"
+    return ""
 
 
 def load_home(package: Package, checkout: Path) -> dict:
