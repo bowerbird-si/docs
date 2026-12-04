@@ -171,3 +171,22 @@ role = "Phone number parsing and formatting in Rust (version 0.1.2)."
 name = "Google libphonenumber"
 url = "https://github.com/google/libphonenumber"
 role = "The numbering-plan data (version 9.0.44)."
+
+[[package]]
+slug = "qrcode"
+name = "laravel-rust-qrcode"
+title = "QR codes"
+summary = "Generate QR codes in SVG, PNG and EPS with Rust and Laravel for Rust. Ported from Simple QrCode."
+repo = "bowerbird-si/laravel-rust-qrcode"
+ref = "4f7f68b7b4137ebccbbba2b5dc5a9e430c0b4097"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-qrcode", "laravel-rust-qrcode-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "Simple QrCode"
+url = "https://github.com/SimpleSoftwareIO/simple-qrcode"
+role = "The QR code builder this package ports: formats, styling, logos, payload helpers and Laravel integration, following version 4.2.0."
