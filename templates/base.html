@@ -68,6 +68,7 @@
         <a href="/sitemap.xml">Sitemap</a>
         <a href="{{ config.extra.docs_repo }}">Site source</a>
         <span>By <a href="{{ config.extra.publisher_url }}">{{ config.extra.publisher_name }}</a></span>
+        <span>© {{ now() | date(format="%Y") }} {{ config.extra.copyright_holder }} · site code MIT</span>
       </p>
     </div>
   </footer>
