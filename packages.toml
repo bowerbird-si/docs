@@ -46,17 +46,14 @@ name = "laravel-rust-format"
 title = "Formatting"
 summary = "Laravel's Str, Number and Carbon formatting for Laravel for Rust, matching PHP output byte for byte."
 repo = "bowerbird-si/laravel-rust-format"
-ref = "cbc40ca2afe487e7e87dbe091896d9d2500003e5"
+ref = "ec875f625e931724943173837b1bbcedfc31a1e1"
 docs_dir = "docs"
 ecosystem = "laravel-rust"
 artifacts = ["laravel-rust-format", "laravel-rust-format-core"]
 status = "unreleased"
-maintenance = "active"
 license = "MIT"
 changelog = "CHANGELOG.md"
 notice = "NOTICE"
-used_in_bowerbird = false
-trust_line = false
 
 [[package.based_on]]
 name = "Laravel Str, Number and Pluralizer"

@@ -38,9 +38,9 @@ class ParityTest(unittest.TestCase):
         remote = self.kit.as_uri()
         with patch.dict("os.environ", BWB_OSS_KIT_REPO=remote):
             with self.assertRaisesRegex(sync.SyncError, "only accepts file://"):
-                sync.fetch_kit(self.ref, self.root / "cache", allow_local=False)
-            first = sync.fetch_kit(self.ref, self.root / "cache", allow_local=True)
-            second = sync.fetch_kit(newer, self.root / "cache", allow_local=True)
+                sync.fetch_kit(self.ref, self.root / "cache", allow_local=False, local_package=True)
+            first = sync.fetch_kit(self.ref, self.root / "cache", allow_local=True, local_package=True)
+            second = sync.fetch_kit(newer, self.root / "cache", allow_local=True, local_package=True)
         paths = sys.path[:]
         self.assertEqual(sync.import_kit_parity(first, self.ref).VERSION_MARKER, "first kit commit")
         self.assertEqual(sync.import_kit_parity(second, newer).VERSION_MARKER, "second kit commit")
@@ -54,7 +54,7 @@ class ParityTest(unittest.TestCase):
         unmerged = commit(self.kit, "Unmerged kit version")
         with patch.dict("os.environ", BWB_OSS_KIT_REPO=self.kit.as_uri()):
             with self.assertRaisesRegex(sync.SyncError, "is not an ancestor"):
-                sync.fetch_kit(unmerged, self.root / "cache", allow_local=True)
+                sync.fetch_kit(unmerged, self.root / "cache", allow_local=True, local_package=True)
 
     def test_port_summary_and_jsonld(self):
         package = sync.check_entry(self.port, "captcha", "rust", None)

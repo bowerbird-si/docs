@@ -124,7 +124,6 @@ for p in pathlib.Path("public/pagefind").rglob("*"):
 PY
 test ! -e public/zebraquokka
 test ! -e public/badges/zebraquokka
-test ! -e public/badges/format
 ! grep -q 'id="php-parity"' public/format/index.html
 
 echo "== the production check catches an unpublished badge"

@@ -280,8 +280,10 @@ def fetch(package: Package, cache: Path, anonymous: bool) -> Path:
     )
 
 
-def fetch_kit(ref: str, cache: Path, *, allow_local: bool) -> Path:
-    url = os.environ.get("BWB_OSS_KIT_REPO", KIT_REPO)
+def fetch_kit(ref: str, cache: Path, *, allow_local: bool, local_package: bool = False) -> Path:
+    # Tests point local file:// fixture packages at a stub kit. Packages from GitHub always use the real kit,
+    # so a test build with the real catalog still checks real kit pins against the real kit.
+    url = os.environ.get("BWB_OSS_KIT_REPO", KIT_REPO) if local_package else KIT_REPO
     if url != KIT_REPO and not (allow_local and url.startswith("file://")):
         raise SyncError("BWB_OSS_KIT_REPO only accepts file:// with --allow-local-repos")
     repo_key = hashlib.sha256(url.encode()).hexdigest()
@@ -990,7 +992,8 @@ def read_parity(package: Package, checkout: Path, ref: str, kit_dir: Path | None
         raise SyncError(f"{package.slug}: parity.toml must be a regular file")
     if local_check and kit_dir is None:
         raise SyncError(f"{package.slug}: pass --kit-dir to validate parity.toml without fetching the kit")
-    root = kit_dir if kit_dir is not None else fetch_kit(ref, ROOT / ".cache/kit", allow_local=allow_local)
+    root = kit_dir if kit_dir is not None else fetch_kit(ref, ROOT / ".cache/kit", allow_local=allow_local,
+                                                                  local_package=package.is_local)
     try:
         kit = import_kit_parity(root, ref)
         port = kit.load(checkout)
