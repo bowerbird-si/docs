@@ -712,6 +712,8 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
     home = load_home(package, checkout)
     port, badge = read_parity(package, checkout, kit_ref, kit_dir, local_check, allow_local)
     parity_summary = port_summary(port) if port else ""
+    # Findability (package standards §16): a port names the PHP package it ports in its title and description.
+    port_of = f"{facts.language} port of {port.package}" if port else ""
     pkg_dir = content_root / package.slug
     out_dir = pkg_dir / "docs"
     out_dir.mkdir(parents=True)
@@ -734,6 +736,8 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
     # The package's home page: its landing, separate from the docs overview.
     overview = docs_out[0]
     home_description = home["tagline"] or package.summary
+    if port_of:
+        home_description = f"{port_of}: {home_description}"
     meta = [
         f"name = {toml_str(package.name)}",
         f"short_title = {toml_str(package.title)}",
@@ -756,6 +760,7 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
         f"lead = {toml_str(home['lead'] or overview.description)}",
         f"install = {toml_str(home['install'])}",
         f"has_home = {str(home['present']).lower()}",
+        f"port_of = {toml_str(port_of)}",
         *facts_front(facts),
     ]
     if not home["features"]:
@@ -811,7 +816,7 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
         "trust_line": package.trust_line, "artifacts": package.artifacts, "updated": updated,
         "license": package.license, "facts": facts.summary(), "pages": manifest_pages,
         "status_label": STATUSES[package.status], "maintenance_label": facts.maintenance_label,
-        "version": facts.version, "released": facts.released, "parity_level": port.level if port else "",
+        "version": facts.version, "released": facts.released, "parity_level": port.level if port else "", "port_of": port_of,
         **({"parity_summary": parity_summary, "parity_badge": badge} if port else {}),
     }
 

@@ -74,6 +74,11 @@ class ParityTest(unittest.TestCase):
              "codeRepository": "https://github.com/mewebstudio/captcha"},
         ])
         self.assertNotIn("level", front["ld"])
+        # Findability: the port names the PHP package it ports in its title and description.
+        page = tomllib.loads((out / "captcha/_index.md").read_text().split("+++")[1])
+        self.assertEqual(front["port_of"], "Rust port of mews/captcha")
+        self.assertEqual(result["port_of"], "Rust port of mews/captcha")
+        self.assertTrue(page["description"].startswith("Rust port of mews/captcha: "))
 
     def check_package(self, *args):
         return subprocess.run([sys.executable, str(SCRIPTS / "sync.py"), "check-package", str(self.port),

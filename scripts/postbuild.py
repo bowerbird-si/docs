@@ -70,7 +70,7 @@ def write_llms(manifest: dict, base: str) -> None:
         credits = ", ".join(f"[{c['name']}]({c['url']})" for c in pkg["based_on"])
         disclaimer = " Community package, not affiliated with Laravel." if pkg["laravel"] else ""
         lines += [f"## {pkg['name']}: {pkg['title']} ({pkg['ecosystem_label']})", "",
-                  f"{pkg['summary']} Based on {credits}. Status: {pkg['status']}. {'. '.join(pkg['facts'])}. "
+                  f"{pkg['port_of'] + '. ' if pkg.get('port_of') else ''}{pkg['summary']} Based on {credits}. Status: {pkg['status']}. {'. '.join(pkg['facts'])}. "
                   f"Licence: {pkg['license']}. Install: {', '.join(pkg['artifacts'])}.{disclaimer}", ""]
         if pkg.get("parity_summary"):
             lines += [pkg["parity_summary"], ""]
