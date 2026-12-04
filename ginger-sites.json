@@ -1,0 +1,28 @@
+{
+  // Deployment contract for the shared Ginger site deploy tool (ginger-sites deploy/, run by scripts/release.sh).
+  // accountId and zoneId are placeholders: this repository is public, so scripts/release.sh fills in the account from
+  // the operator's token file in .ci/ginger-sites.json. The zone is never used, because live checks (and the purge
+  // that comes with them) are off.
+  "id": "bowerbird-oss",
+  "accountId": "00000000000000000000000000000000",
+  "project": "bowerbird-oss",
+  "pagesDevHost": "bowerbird-oss.pages.dev",
+  "canonicalOrigin": "https://oss.bowerbird.si",
+  "zoneId": "00000000000000000000000000000000",
+  "outputDir": "public",
+  "smoke": {
+    "pages": [
+      { "path": "/", "contentType": "text/html" },
+      { "path": "/about/", "contentType": "text/html" },
+      { "path": "/robots.txt", "contentType": "text/plain" },
+      { "path": "/llms.txt", "contentType": "text/plain" },
+      { "path": "/sitemap.xml", "contentType": "text/xml" }
+    ],
+    "requiredHeaders": ["content-security-policy", "x-content-type-options", "referrer-policy"],
+    "canonical": true
+  },
+  // bowerbird.si lives in the separate Bowerbird Cloudflare account, where the shared sites token cannot purge
+  // the zone. scripts/release.sh checks the custom domain itself after the deploy (as Roost does).
+  "live": { "enabled": false, "pagesDevRedirect": false, "redirectHosts": [] },
+  "browser": { "pages": ["/", "/about/"] }
+}
