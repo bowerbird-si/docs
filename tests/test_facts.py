@@ -169,6 +169,22 @@ class ReadFactsTest(unittest.TestCase):
         (self.root / "CHANGELOG.md").write_text("## [Unreleased]\n")
         self.assertEqual(self.read(package(status="unreleased", trust_line=True)).version, "")
 
+    def test_go_registry_falls_back_to_the_checksum_database(self):
+        def fake(answers):
+            seen = []
+            def status(url, what):
+                seen.append(url)
+                return answers["sum" if "sum.golang.org" in url else "proxy"]
+            return status, seen
+        status, seen = fake({"proxy": 200, "sum": 404})
+        self.assertTrue(facts.go_proxy_has("github.com/Bowerbird-SI/demo", "0.1.0", status))
+        self.assertEqual(seen, ["https://proxy.golang.org/github.com/!bowerbird-!s!i/demo/@v/v0.1.0.info"])
+        status, seen = fake({"proxy": 404, "sum": 200})  # a stale cached 404 at a proxy edge
+        self.assertTrue(facts.go_proxy_has("github.com/x/demo", "0.1.0", status))
+        self.assertEqual(seen[-1], "https://sum.golang.org/lookup/github.com/x/demo@v0.1.0")
+        status, _ = fake({"proxy": 404, "sum": 404})
+        self.assertFalse(facts.go_proxy_has("github.com/x/demo", "0.1.0", status))
+
     def test_release_missing_from_registry_fails(self):
         self.published.discard(("laravel-rust-demo-core", "0.2.0"))
         with self.assertRaisesRegex(facts.FactsError, "not on crates.io"):

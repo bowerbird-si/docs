@@ -199,18 +199,28 @@ def escape_go_module(module: str) -> str:
     return re.sub(r"[A-Z]", lambda match: "!" + match[0].lower(), module)
 
 
-def go_proxy_has(module: str, version: str) -> bool:
-    url = f"https://proxy.golang.org/{escape_go_module(module)}/@v/v{version}.info"
+def _http_status(url: str, what: str) -> int:
+    """The HTTP status of a GET, raising FactsError only when the service can't be reached or errors."""
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(request, timeout=20) as response:
-            return response.status == 200
+            return response.status
     except urllib.error.HTTPError as error:
         if error.code in (404, 410):
-            return False
-        raise FactsError(f"Go module proxy answered {error.code} for {module} {version}") from error
+            return error.code
+        raise FactsError(f"{what} answered {error.code} for {url}") from error
     except urllib.error.URLError as error:
-        raise FactsError(f"Go module proxy is unreachable: {error.reason}") from error
+        raise FactsError(f"{what} is unreachable: {error.reason}") from error
+
+
+def go_proxy_has(module: str, version: str, status: Callable[[str, str], int] = _http_status) -> bool:
+    """True when the version is published. The module proxy's edges cache a "not found" for up to half an hour
+    after a first publish, so a 404 or 410 there is checked against the checksum database: sum.golang.org has an
+    entry for a version only once the proxy has fetched it from its origin."""
+    escaped = escape_go_module(module)
+    if status(f"https://proxy.golang.org/{escaped}/@v/v{version}.info", "Go module proxy") == 200:
+        return True
+    return status(f"https://sum.golang.org/lookup/{escaped}@v{version}", "Go checksum database") == 200
 
 
 # ---------------------------------------------------------------------------------------------------------------
