@@ -17,7 +17,7 @@ The generator choice is recorded in [docs/decisions/0001-static-site-generator.m
 | `scripts/check.sh` | Everything a PR needs: unit tests, the publish-gate test, syntax, a strict production build |
 | `scripts/release.sh` | Releases `main` from an operator box (rz) |
 | `templates/`, `static/` | Tera 2 templates, CSS, the small JS (theme, search, copy buttons), fonts, the bird mark |
-| `content/_index.md`, `about.md`, `how-we-build.md`, `testing-against-php.md`, `versioning.md`, `security.md` | The site's own pages (`SITE_PAGES` in `sync.py`, un-ignored in `.gitignore`). They summarise the kit's `STANDARDS.md` and `SECURITY.md` at a pinned commit: say only what is true today, and bump the pin when those change. Everything else in `content/` is generated and ignored by git. |
+| `content/_index.md`, `about.md`, `how-we-build.md`, `testing-against-php.md`, `versioning.md`, `security.md` | The site's own pages (`SITE_PAGES` in `sync.py`, un-ignored in `.gitignore`). They summarise the package kit's (`bowerbird-si/package-kit`) `STANDARDS.md` and `SECURITY.md` at a pinned commit: say only what is true today, and bump the pin when those change. Everything else in `content/` is generated and ignored by git. |
 | `tests/` | `test_sync.py` (anchors, links, catalog) and `publish_gate.sh` (unapproved packages never reach production) |
 
 ## URLs

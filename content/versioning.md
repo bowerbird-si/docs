@@ -3,7 +3,7 @@ title = "Versioning and support"
 description = "What a version number promises, what counts as a breaking change, how deprecation works and which versions get fixes."
 +++
 
-One policy covers every package: Rust and Go, ports and original packages. The full text is section 15 of [`STANDARDS.md`](https://github.com/bowerbird-si/.github/blob/674f84d0e38bc4f94ba731b536f47d2c28e697cb/STANDARDS.md#15-versioning-and-breaking-changes).
+One policy covers every package: Rust and Go, ports and original packages. The full text is section 15 of [`STANDARDS.md`](https://github.com/bowerbird-si/package-kit/blob/674f84d0e38bc4f94ba731b536f47d2c28e697cb/STANDARDS.md#15-versioning-and-breaking-changes).
 
 ## Version numbers
 

@@ -16,7 +16,7 @@ Include what you can: the package and version, the impact, a reproduction or pro
 - We fix confirmed issues in every supported version and publish a GitHub security advisory. The advisory credits you, unless you prefer not to be named. We request a CVE where appropriate.
 - When a PHP package has both a Rust and a Go port here, we check both before publishing.
 
-The full policy is the organisation's [`SECURITY.md`](https://github.com/bowerbird-si/.github/blob/674f84d0e38bc4f94ba731b536f47d2c28e697cb/SECURITY.md). A package's own `SECURITY.md` takes precedence where it has one.
+The full policy is the package kit's [`SECURITY.md`](https://github.com/bowerbird-si/package-kit/blob/674f84d0e38bc4f94ba731b536f47d2c28e697cb/SECURITY.md). A package's own `SECURITY.md` takes precedence where it has one.
 
 ## Supported versions
 

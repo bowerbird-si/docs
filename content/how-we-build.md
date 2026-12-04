@@ -3,7 +3,7 @@ title = "How we build"
 description = "The rules every Bowerbird open-source package follows: licence and credit, docs, tests against the original, releases and security."
 +++
 
-Every package is built to the same written rules, published as [`STANDARDS.md`](https://github.com/bowerbird-si/.github/blob/674f84d0e38bc4f94ba731b536f47d2c28e697cb/STANDARDS.md) in the organisation's `.github` repository. This page is the short version.
+Every package is built to the same written rules, published as [`STANDARDS.md`](https://github.com/bowerbird-si/package-kit/blob/674f84d0e38bc4f94ba731b536f47d2c28e697cb/STANDARDS.md) in the package kit, `bowerbird-si/package-kit`. This page is the short version.
 
 Packages move onto these rules one at a time. Where a package doesn't meet one yet, its page on this site shows the facts as they are.
 
