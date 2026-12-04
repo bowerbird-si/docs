@@ -93,6 +93,7 @@ class ReadFactsTest(unittest.TestCase):
         (self.root / "crates/laravel/Cargo.toml").write_text(ADAPTER)
         (self.root / "LICENSE").write_text("MIT License\n")
         (self.root / "CHANGELOG.md").write_text(RELEASED)
+        self.go_published = {("github.com/bowerbird-si/laravel-go-demo", "0.2.0")}
         self.published: set[tuple[str, str]] = {("laravel-rust-demo", "0.2.0"), ("laravel-rust-demo-core", "0.2.0")}
 
     def tearDown(self):
@@ -101,7 +102,8 @@ class ReadFactsTest(unittest.TestCase):
     def read(self, pkg: sync.Package) -> facts.Facts:
         return facts.read_facts(pkg, self.root, "https://oss.example/demo/docs/changelog/",
                                 lambda path: f"https://github.com/{pkg.repo}/blob/{pkg.ref}/{path}",
-                                registry=lambda name, version: (name, version) in self.published)
+                                registry=lambda name, version: (name, version) in self.published,
+                                go_registry=lambda name, version: (name, version) in self.go_published)
 
     def test_released_rust_package(self):
         got = self.read(package())
@@ -164,6 +166,29 @@ class ReadFactsTest(unittest.TestCase):
         self.assertEqual((got.platform_label, got.platform), ("Go", "Go 1.23 or later"))
         self.assertIn("https://pkg.go.dev/github.com/bowerbird-si/laravel-go-demo@v0.2.0",
                       [link["url"] for link in got.links])
+
+    def test_go_module_mismatch(self):
+        (self.root / "go.mod").write_text("module github.com/example/other\n")
+        with self.assertRaisesRegex(facts.FactsError, "go.mod declares module"):
+            self.read(package(ecosystem="go", artifacts=["github.com/bowerbird-si/laravel-go-demo"]))
+
+    def test_laravel_go_requirements(self):
+        for requirement in ("require go.laravel.com v1.2.3",
+                            "require (\n\tgo.laravel.com v1.2.3 // indirect\n)"):
+            with self.subTest(requirement=requirement):
+                (self.root / "go.mod").write_text("module github.com/bowerbird-si/laravel-go-demo\n" + requirement)
+                got = self.read(package(ecosystem="laravel-go", artifacts=["github.com/bowerbird-si/laravel-go-demo"]))
+                self.assertEqual(got.language, "Go")
+                self.assertEqual(got.framework, "go.laravel.com v1.2.3 or later")
+
+    def test_go_release_missing_from_proxy(self):
+        (self.root / "go.mod").write_text("module github.com/bowerbird-si/laravel-go-demo\n")
+        self.go_published.clear()
+        with self.assertRaisesRegex(facts.FactsError, "not on the Go module proxy"):
+            self.read(package(ecosystem="go", artifacts=["github.com/bowerbird-si/laravel-go-demo"]))
+
+    def test_go_proxy_escaping(self):
+        self.assertEqual(facts.escape_go_module("github.com/Example/HTTP/v2"), "github.com/!example/!h!t!t!p/v2")
 
 
 if __name__ == "__main__":

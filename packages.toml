@@ -16,7 +16,7 @@
 # repo = "bowerbird-si/laravel-rust-format"
 # ref = "<full 40-character commit SHA>"            # pin a released tag's commit; bump it in its own PR
 # docs_dir = "docs"                                 # docs/index.md is the docs overview; its links set the navigation
-# ecosystem = "laravel-rust"                        # laravel-rust | laravel-php | rust | php | typescript | python | go | tool
+# ecosystem = "laravel-rust"                        # laravel-rust | laravel-php | laravel-go | rust | php | typescript | python | go | tool
 #                                                   # (laravel-* pages say "Community package, not affiliated with Laravel")
 # artifacts = ["laravel-rust-format", "laravel-rust-format-core"]   # what people install: crates, npm packages, …
 # status = "unreleased"                             # unreleased | alpha | beta | stable; must agree with the

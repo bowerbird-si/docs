@@ -1,0 +1,80 @@
+"""Tests for the package kit's local validator command."""
+
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SYNC = Path(__file__).resolve().parents[1] / "scripts/sync.py"
+
+
+class CheckPackageTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        (self.root / "Cargo.toml").write_text('[package]\nname = "demo"\nversion = "0.1.0"\nlicense = "MIT"\n')
+        (self.root / "LICENSE").write_text("MIT License\n")
+        (self.root / "CHANGELOG.md").write_text("# Changelog\n\n## [Unreleased]\n")
+        (self.root / "docs").mkdir()
+        (self.root / "docs/index.md").write_text("# Demo\n\n[Guide](guide.md#usage)\n")
+        (self.root / "docs/guide.md").write_text("# Guide\n\n## Usage\n")
+
+    def check(self, *args):
+        return subprocess.run([sys.executable, str(SYNC), "check-package", str(self.root),
+                               "--slug", "demo", "--ecosystem", "rust", *args],
+                              capture_output=True, text=True)
+
+    def test_success(self):
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "✓ demo: 4 pages")
+        result = self.check("--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["errors"], [])
+        self.assertEqual([page["page"] for page in data["pages"]], ["home", "overview", "guide", "changelog"])
+
+    def test_release_does_not_require_registry_by_default(self):
+        (self.root / "CHANGELOG.md").write_text("# Changelog\n\n## [0.1.0] - 2026-12-04\n")
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_bad_docs(self):
+        for file, text, message in [
+            ("docs/extra.md", "# Extra\n", "pages not linked"),
+            ("docs/index.md", "[Guide](guide.md#missing)\n", "missing anchor"),
+            ("CHANGELOG.md", "# Changelog\n\n## Version 0.1\n", "Keep a Changelog"),
+            ("docs/guide.md", "# Guide\n\n## Usage\n\nContact demo@example.invalid.\n", "contains an email address"),
+        ]:
+            with self.subTest(file=file, message=message):
+                target = self.root / file
+                previous = target.read_text() if target.exists() else None
+                target.write_text(text)
+                result = self.check()
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(message, result.stderr)
+                if previous is None:
+                    target.unlink()
+                else:
+                    target.write_text(previous)
+
+    def test_catalogue_licence_mismatch(self):
+        entry = self.root / "entry.toml"
+        for prefix in ("", "[[package]]\n"):
+            with self.subTest(prefix=prefix):
+                entry.write_text(prefix + 'license = "Apache-2.0"\n')
+                result = self.check("--entry", str(entry), "--json")
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stderr, "")
+                data = json.loads(result.stdout)
+                self.assertFalse(data["ok"])
+                self.assertEqual(data["pages"], [])
+                self.assertIn("declares licence 'MIT', the catalog 'Apache-2.0'", data["errors"][0])
+
+
+if __name__ == "__main__":
+    unittest.main()

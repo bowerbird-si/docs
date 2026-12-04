@@ -41,7 +41,7 @@ Files and folders in `docs/` whose name starts with `_` or `.` (drafts, notes) a
   on the box (mode 0600), never in this repository: its name, repository and commit would leak through git history.
 - **Pin commits.** `ref` is a full 40-character SHA, ideally a release tag's commit, so the site never shows install
   steps for a crate that isn't published.
-- **Ecosystem and wording.** Each package has an `ecosystem` (`laravel-rust`, `laravel-php`, `rust`, `php`,
+- **Ecosystem and wording.** Each package has an `ecosystem` (`laravel-rust`, `laravel-php`, `laravel-go`, `rust`, `php`,
   `typescript`, `python`, `go`, `tool`); the home page groups packages by it. Every page of a `laravel-*` package,
   and every site page while the site lists one, says "Community package, not affiliated with Laravel." Each package
   credits every project in `based_on` and shows "Used in production across multiple projects" only when
@@ -76,8 +76,13 @@ Files and folders in `docs/` whose name starts with `_` or `.` (drafts, notes) a
 scripts/build.sh --preview     # tailnet preview with the private overlay, at this checkout's dev URL
 scripts/build.sh               # production build (public catalog only, anonymous fetches, strict checks)
 scripts/check.sh               # what a PR must pass
+scripts/sync.py check-package <dir> --slug S --ecosystem E [--entry FILE] [--registry] [--json]
 scripts/release.sh             # release main (operator box only)
 ```
+
+The package kit's `oss-check` calls `check-package`. Its inferred defaults let the checks run on unpublished
+checkouts. Real values come from the catalogue and can be supplied with `--entry`. Registry checks require
+`--registry`.
 
 Preview: each checkout is served as a static site by `dev` (`dev.toml`: `stack = "static"`, `root = "public"`). Work
 in a worktree under `~/Projects/worktrees/docs/<name>` and run `dev wt up` first: it gets its own URL,

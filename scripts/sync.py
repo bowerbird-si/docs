@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Pull each package's docs into content/ from its repository at a pinned commit.
 
+    scripts/sync.py check-package <dir> --slug S --ecosystem E [--entry FILE] [--registry] [--json]
     scripts/sync.py --base-url https://oss.bowerbird.si             # production: public catalog only
     scripts/sync.py --base-url <url> --preview [--overlay <file>]   # tailnet preview: public catalog + private overlay
 
@@ -27,8 +28,12 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import tomllib
 import unicodedata
+from datetime import UTC, datetime
+from urllib.parse import unquote
+
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -52,6 +57,7 @@ STATUSES = {"unreleased": "Unreleased", "alpha": "Alpha", "beta": "Beta", "stabl
 # What a package is for. `laravel` marks the ecosystems whose pages carry "not affiliated with Laravel".
 ECOSYSTEMS = {
     "laravel-rust": {"label": "Laravel for Rust", "laravel": True, "artifacts": "Crates"},
+    "laravel-go": {"label": "Laravel for Go", "laravel": True, "artifacts": "Go modules"},
     "laravel-php": {"label": "Laravel", "laravel": True, "artifacts": "Composer packages"},
     "rust": {"label": "Rust", "laravel": False, "artifacts": "Crates"},
     "php": {"label": "PHP", "laravel": False, "artifacts": "Composer packages"},
@@ -137,6 +143,11 @@ def parse_package(entry: dict, where: str, source: str, allow_local: bool) -> Pa
     unknown = set(entry) - known
     if unknown:
         raise SyncError(f"{where}: unknown keys {sorted(unknown)}")
+    public_data = json.dumps(entry, ensure_ascii=False, default=str)
+    if names.contains(public_data):
+        raise SyncError(f"{where}: contains a personal name (public sites name no one)")
+    if EMAIL_RE.search(public_data) or "mailto:" in public_data.lower():
+        raise SyncError(f"{where}: contains an email address or mailto: link")
     slug = _req(entry, "slug", str, where)
     if not SLUG_RE.match(slug) or slug in RESERVED_SLUGS:
         raise SyncError(f"{where}: slug {slug!r} is invalid or reserved")
@@ -162,6 +173,8 @@ def parse_package(entry: dict, where: str, source: str, allow_local: bool) -> Pa
     if ecosystem not in ECOSYSTEMS:
         raise SyncError(f"{where}: ecosystem must be one of {sorted(ECOSYSTEMS)}")
     artifacts = _req(entry, "artifacts", list, where)
+    if not artifacts or not all(isinstance(artifact, str) and artifact.strip() for artifact in artifacts):
+        raise SyncError(f"{where}: artifacts must list at least one non-empty string")
     # Claims are opt-in: both default to false, and true must be stated (and true) in the entry.
     for flag in ("used_in_bowerbird", "trust_line"):
         if not isinstance(entry.get(flag, False), bool):
@@ -239,7 +252,9 @@ def fetch(package: Package, cache: Path, anonymous: bool) -> Path:
 
 
 def commit_date(checkout: Path) -> str:
-    return _git(["show", "-s", "--format=%cs", "HEAD"], checkout, anonymous=False).strip()
+    result = subprocess.run(["git", "show", "-s", "--format=%cs", "HEAD"], cwd=checkout,
+                            capture_output=True, text=True)
+    return result.stdout.strip() if result.returncode == 0 else datetime.now(UTC).date().isoformat()
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -356,6 +371,8 @@ class Rewriter:
         self.pages = pages  # repository path -> page slug ("" for the overview)
         self.assets: set[str] = set()
         self.errors: list[str] = []
+        self.anchors: dict[str, set[str]] = {}
+        self.fragments: set[tuple[str, str, str]] = set()
 
     def page_url(self, page: str, absolute: bool) -> str:
         path = docs_path(self.package.slug, page)
@@ -372,6 +389,8 @@ class Rewriter:
     def resolve(self, target: str, source: str, absolute: bool) -> str:
         wrapped = target.startswith("<") and target.endswith(">")
         raw = target[1:-1] if wrapped else target
+        if raw.startswith("#") and len(raw) > 1:
+            self.fragments.add((source, source, unquote(raw[1:])))
         if not raw or raw.startswith("#"):
             return target
         if raw.lower().startswith("mailto:"):
@@ -396,6 +415,8 @@ class Rewriter:
             self.errors.append(f"{source}: link {raw!r} points at a symlink")
             return target
         if resolved in self.pages:
+            if fragment:
+                self.fragments.add((source, resolved, unquote(fragment)))
             page = self.pages[resolved]
             if absolute:
                 out = self.page_url(page, True) + (f"#{fragment}" if fragment else "")
@@ -444,11 +465,14 @@ class Rewriter:
 
     def convert(self, text: str, doc: Doc) -> None:
         """Fill doc.title, description, zola_body (with heading IDs) and twin_body (absolute links)."""
+        if EMAIL_RE.search(text):
+            self.errors.append(f"{doc.rel}: contains an email address (public sites carry none)")
         if names.contains(text):
             self.errors.append(f"{doc.rel}: contains a personal name (public sites name no one)")
         zola, twin = [], []
         fence: tuple[str, int] | None = None
         seen_ids: dict[str, int] = {}
+        anchors = self.anchors.setdefault(doc.rel, set())
         title_found = False
         paragraph: list[str] = []
         description_done = False
@@ -493,12 +517,12 @@ class Rewriter:
                     content = content[: explicit.start()]
                 else:
                     anchor = github_slug(heading_text(content), seen_ids)
+                anchors.add(anchor)
                 rewritten = self.rewrite_line(content, doc.rel, False)
                 zola.append(f"{'#' * level} {rewritten} {{#{anchor}}}")
                 twin.append(f"{'#' * level} {self.rewrite_line(content, doc.rel, True)}")
                 continue
-            if EMAIL_RE.search(mask_code_spans(line)) or EMAIL_RE.search(line):
-                self.errors.append(f"{doc.rel}: contains an email address (public sites carry none)")
+            anchors.update(re.findall(r"""<[^<>]+\s+id=["']([^"']+)["']""", mask_code_spans(line)))
             zola.append(self.rewrite_line(line, doc.rel, False))
             twin.append(self.rewrite_line(line, doc.rel, True))
             if not description_done and title_found:
@@ -544,7 +568,8 @@ def nav_order(index_text: str, docs_dir: str, available: set[str]) -> list[str]:
     return order
 
 
-def build_package(package: Package, checkout: Path, base_url: str) -> dict:
+def build_package(package: Package, checkout: Path, base_url: str, *, content_root: Path = CONTENT,
+                  build_root: Path = BUILD, check_registry: bool = True) -> dict:
     docs = checkout / package.docs_dir
     if not docs.is_dir() or docs.is_symlink():
         raise SyncError(f"{package.slug}: {package.docs_dir}/ is missing at {package.ref[:12]}")
@@ -596,6 +621,9 @@ def build_package(package: Package, checkout: Path, base_url: str) -> dict:
             doc.title = "Changelog"
             doc.description = doc.description or f"Changes to {package.name}, release by release."
         docs_out.append(doc)
+    for source, target, fragment in sorted(rewriter.fragments):
+        if fragment not in rewriter.anchors[target]:
+            rewriter.errors.append(f"{source}: link to {target}#{fragment} points at a missing anchor")
     if rewriter.errors:
         raise SyncError(f"{package.slug}:\n  " + "\n  ".join(rewriter.errors))
 
@@ -603,11 +631,12 @@ def build_package(package: Package, checkout: Path, base_url: str) -> dict:
     try:
         facts = package_facts.read_facts(
             package, checkout, base_url + docs_path(package.slug, "changelog") if changelog_rel else "",
-            rewriter.github_url, registry=REGISTRY)
+            rewriter.github_url, registry=REGISTRY if check_registry else None,
+            go_registry=GO_REGISTRY if check_registry else None)
     except package_facts.FactsError as error:
         raise SyncError(str(error)) from error
     home = load_home(package, checkout)
-    pkg_dir = CONTENT / package.slug
+    pkg_dir = content_root / package.slug
     out_dir = pkg_dir / "docs"
     out_dir.mkdir(parents=True)
     for asset in sorted(rewriter.assets):
@@ -669,7 +698,7 @@ def build_package(package: Package, checkout: Path, base_url: str) -> dict:
                   f"source_url = {toml_str(rewriter.github_url(package.home) if home['present'] else package.web_url)}",
                   *meta, "+++"]
     (pkg_dir / "_index.md").write_text("\n".join(home_front) + "\n\n" + home["examples_md"])
-    write_home_twin(package, home, home_description, base_url, facts)
+    write_home_twin(package, home, home_description, base_url, facts, build_root)
 
     manifest_pages = [{
         "page": "home", "title": package.name, "description": summarise(home_description),
@@ -688,7 +717,7 @@ def build_package(package: Package, checkout: Path, base_url: str) -> dict:
                   f"twin = {toml_str(twin_path(package.slug, doc.page))}", "+++"]
         target = out_dir / ("_index.md" if doc.page == "" else f"{doc.page}.md")
         target.write_text("\n".join(front) + "\n\n" + doc.zola_body)
-        write_twin(package, doc, description, source_url, base_url, facts)
+        write_twin(package, doc, description, source_url, base_url, facts, build_root)
         manifest_pages.append({
             "page": doc.page or "overview", "title": doc.title, "description": description,
             "url": base_url + docs_path(package.slug, doc.page), "twin": base_url + twin_path(package.slug, doc.page),
@@ -803,6 +832,7 @@ def load_home(package: Package, checkout: Path) -> dict:
 
 # Checks that a released version is on its registry. Tests replace it.
 REGISTRY = package_facts.crates_io_has
+GO_REGISTRY = package_facts.go_proxy_has
 
 
 def facts_front(facts: package_facts.Facts) -> list[str]:
@@ -858,7 +888,7 @@ def twin_header(package: Package, facts: package_facts.Facts) -> list[str]:
 
 
 def write_home_twin(package: Package, home: dict, description: str, base_url: str,
-                    facts: package_facts.Facts) -> None:
+                    facts: package_facts.Facts, build_root: Path = BUILD) -> None:
     lines = [f"# {package.name}", "", f"> {description}", "", *twin_header(package, facts),
              f"- HTML version: {base_url}/{package.slug}/",
              f"- Documentation: {base_url}{twin_path(package.slug, '')}", ""]
@@ -871,13 +901,13 @@ def write_home_twin(package: Package, home: dict, description: str, base_url: st
     if home["features"]:
         lines.append("")
     lines.append(re.sub(r" \{#[^}]+\}$", "", home["examples_md"], flags=re.M))
-    target = BUILD / "twins" / f"{package.slug}.md"
+    target = build_root / "twins" / f"{package.slug}.md"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text("\n".join(lines))
 
 
 def write_twin(package: Package, doc: Doc, description: str, source_url: str, base_url: str,
-               facts: package_facts.Facts) -> None:
+               facts: package_facts.Facts, build_root: Path = BUILD) -> None:
     page_url = base_url + docs_path(package.slug, doc.page)
     heading = f"{doc.title} ({package.name})" if doc.page else f"{package.name} documentation"
     lines = [
@@ -891,7 +921,7 @@ def write_twin(package: Package, doc: Doc, description: str, source_url: str, ba
         "",
         doc.twin_body,
     ]
-    target = BUILD / "twins" / twin_path(package.slug, doc.page).lstrip("/")
+    target = build_root / "twins" / twin_path(package.slug, doc.page).lstrip("/")
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text("\n".join(lines))
 
@@ -911,7 +941,81 @@ def clean_content() -> None:
     BUILD.mkdir()
 
 
+def check_entry(checkout: Path, slug: str, ecosystem: str, entry_path: Path | None) -> Package:
+    """Supply enough catalogue metadata to validate an unpublished local checkout."""
+    overrides = tomllib.loads(entry_path.read_text()) if entry_path else {}
+    if "package" in overrides:
+        packages = overrides["package"]
+        if set(overrides) != {"package"} or not isinstance(packages, list) or len(packages) != 1:
+            raise SyncError(f"{entry_path}: expected a single [[package]] entry")
+        overrides = packages[0]
+    where = str(entry_path or checkout)
+    ecosystem = overrides.get("ecosystem", ecosystem)
+    name = checkout.name
+    license_ = "MIT"
+    artifacts = [name]
+    if ecosystem in package_facts.RUST:
+        root, crates = package_facts.cargo_manifests(checkout)
+        if crates:
+            names_in_manifest = list(crates)
+            name = names_in_manifest[0]
+            artifacts = names_in_manifest
+            license_ = package_facts.cargo_field(crates[name], root, "license") or license_
+    elif ecosystem in package_facts.GO:
+        module = package_facts.go_module(package_facts.go_mod_directives(checkout))
+        if module:
+            name = module.rsplit("/", 1)[-1]
+            artifacts = [module]
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=checkout, capture_output=True, text=True)
+    changelog = overrides.get("changelog", "CHANGELOG.md" if (checkout / "CHANGELOG.md").is_file() else None)
+    if changelog is not None and (not isinstance(changelog, str) or not changelog):
+        raise SyncError(f"{where}: changelog must be a non-empty string")
+    history = package_facts.releases((checkout / changelog).read_text(), changelog) if changelog else []
+    entry = {
+        "slug": slug, "ecosystem": ecosystem, "name": name, "artifacts": artifacts, "repo": f"bowerbird-si/{name}",
+        "ref": head.stdout.strip() if head.returncode == 0 else "0" * 40, "docs_dir": "docs",
+        "status": "alpha" if history else "unreleased", "license": license_, "changelog": changelog,
+        "notice": "NOTICE" if (checkout / "NOTICE").is_file() else None, "maintenance": "active",
+        "title": name, "summary": name,
+        "based_on": [{"name": "upstream", "url": "https://example.invalid/", "role": "check-package placeholder"}],
+    }
+    return parse_package(entry | overrides, where, "public", allow_local=False)
+
+
+def check_package(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="sync.py check-package", description="Validate a local package checkout.")
+    parser.add_argument("directory", type=Path)
+    parser.add_argument("--slug", required=True)
+    parser.add_argument("--ecosystem", required=True, choices=ECOSYSTEMS)
+    parser.add_argument("--entry", type=Path, help="override inferred values with real catalogue metadata")
+    parser.add_argument("--registry", action="store_true", help="check released versions on public registries")
+    parser.add_argument("--json", action="store_true", help="emit a JSON result")
+    args = parser.parse_args(argv)
+    errors, pages = [], []
+    try:
+        checkout = args.directory.resolve()
+        if not checkout.is_dir():
+            raise SyncError(f"{checkout}: package directory does not exist")
+        package = check_entry(checkout, args.slug, args.ecosystem, args.entry)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            built = build_package(package, checkout, "https://oss.bowerbird.si", content_root=root / "content",
+                                  build_root=root / "build", check_registry=args.registry)
+            pages = built["pages"]
+    except (SyncError, package_facts.FactsError, OSError, ValueError) as error:
+        errors = [line.strip() for line in str(error).splitlines() if line.strip()]
+    if args.json:
+        print(json.dumps({"ok": not errors, "errors": errors, "pages": pages}, ensure_ascii=False))
+    elif errors:
+        print("\n".join(errors), file=sys.stderr)
+    else:
+        print(f"✓ {package.slug}: {len(pages)} pages")
+    return int(bool(errors))
+
+
 def main(argv: list[str]) -> int:
+    if argv and argv[0] == "check-package":
+        return check_package(argv[1:])
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--base-url", required=True)
     parser.add_argument("--preview", action="store_true", help="include the private overlay (tailnet only)")

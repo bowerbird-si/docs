@@ -20,8 +20,9 @@ from typing import Callable
 
 MAINTENANCE = {"active": "Active", "maintenance": "Maintenance only", "unmaintained": "Unmaintained"}
 LANGUAGES = {"laravel-rust": "Rust", "rust": "Rust", "laravel-php": "PHP", "php": "PHP", "typescript": "TypeScript",
-             "python": "Python", "go": "Go", "tool": ""}
+             "python": "Python", "go": "Go", "laravel-go": "Go", "tool": ""}
 RUST = {"laravel-rust", "rust"}
+GO = {"laravel-go", "go"}
 # The framework crate a package of each ecosystem depends on, and how the site names it.
 FRAMEWORKS = {"laravel-rust": "laravel-rust"}
 LICENSE_FILES = ("LICENSE", "LICENSE.md", "LICENSE.txt", "LICENSE-MIT")
@@ -91,7 +92,7 @@ def releases(text: str, where: str) -> list[tuple[str, str]]:
 # Rust manifests
 
 
-def _cargo_manifests(checkout: Path) -> tuple[dict, dict[str, dict]]:
+def cargo_manifests(checkout: Path) -> tuple[dict, dict[str, dict]]:
     """The workspace root's data, and every crate manifest by crate name (root, one and two levels down)."""
     root_path = checkout / "Cargo.toml"
     root = tomllib.loads(root_path.read_text()) if root_path.is_file() else {}
@@ -108,7 +109,7 @@ def _cargo_manifests(checkout: Path) -> tuple[dict, dict[str, dict]]:
     return root, crates
 
 
-def _inherited(crate: dict, root: dict, key: str):
+def cargo_field(crate: dict, root: dict, key: str):
     value = crate.get("package", {}).get(key)
     if isinstance(value, dict) and value.get("workspace") is True:
         return root.get("workspace", {}).get("package", {}).get(key)
@@ -155,10 +156,62 @@ def crates_io_has(name: str, version: str) -> bool:
 
 
 # ---------------------------------------------------------------------------------------------------------------
+# Go manifests and registry
+
+
+def go_mod_directives(checkout: Path) -> dict[str, list[list[str]]]:
+    """Collect module, go and require directives, including entries in a require block."""
+    path = checkout / "go.mod"
+    directives = {"module": [], "go": [], "require": []}
+    in_require = False
+    if not path.is_file():
+        return directives
+    for line in path.read_text().splitlines():
+        fields = line.split("//", 1)[0].split()
+        if not fields:
+            continue
+        if in_require:
+            if fields == [")"]:
+                in_require = False
+            else:
+                directives["require"].append(fields)
+        elif fields == ["require", "("]:
+            in_require = True
+        elif fields[0] in directives and len(fields) > 1:
+            directives[fields[0]].append(fields[1:])
+    return directives
+
+
+def go_module(directives: dict[str, list[list[str]]]) -> str:
+    entries = directives["module"]
+    return entries[0][0].strip('"') if entries else ""
+
+
+def escape_go_module(module: str) -> str:
+    """Go's module proxy escapes uppercase ASCII letters to preserve case in paths."""
+    return re.sub(r"[A-Z]", lambda match: "!" + match[0].lower(), module)
+
+
+def go_proxy_has(module: str, version: str) -> bool:
+    url = f"https://proxy.golang.org/{escape_go_module(module)}/@v/v{version}.info"
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            return response.status == 200
+    except urllib.error.HTTPError as error:
+        if error.code in (404, 410):
+            return False
+        raise FactsError(f"Go module proxy answered {error.code} for {module} {version}") from error
+    except urllib.error.URLError as error:
+        raise FactsError(f"Go module proxy is unreachable: {error.reason}") from error
+
+
+# ---------------------------------------------------------------------------------------------------------------
 
 
 def read_facts(package, checkout: Path, changelog_url: str, blob_url: Callable[[str], str],
-               registry: Callable[[str, str], bool] = crates_io_has) -> Facts:
+               registry: Callable[[str, str], bool] | None = crates_io_has,
+               go_registry: Callable[[str, str], bool] | None = go_proxy_has) -> Facts:
     """Facts for `package` (a sync.Package) from its checkout at the pinned commit. Raises FactsError."""
     where = f"{package.slug} @ {package.ref[:12]}"
     facts = Facts(language=LANGUAGES[package.ecosystem], maintenance=package.maintenance,
@@ -181,16 +234,16 @@ def read_facts(package, checkout: Path, changelog_url: str, blob_url: Callable[[
     primary = package.artifacts[0]
     links = [{"label": "Repository", "url": package.web_url}]
     if package.ecosystem in RUST:
-        root, crates = _cargo_manifests(checkout)
+        root, crates = cargo_manifests(checkout)
         for artifact in package.artifacts:
             crate = crates.get(artifact)
             if crate is None:
                 raise FactsError(f"{where}: artifact {artifact!r} has no Cargo.toml")
-            license_ = _inherited(crate, root, "license")
+            license_ = cargo_field(crate, root, "license")
             if license_ != package.license:
                 raise FactsError(f"{where}: {artifact} declares licence {license_!r}, the catalog {package.license!r}")
         main = crates[primary]
-        msrv = _inherited(main, root, "rust-version")
+        msrv = cargo_field(main, root, "rust-version")
         if isinstance(msrv, str):
             facts.platform, facts.platform_label = f"Rust {msrv} or later", "MSRV"
         framework = FRAMEWORKS.get(package.ecosystem)
@@ -201,25 +254,33 @@ def read_facts(package, checkout: Path, changelog_url: str, blob_url: Callable[[
                     facts.framework = f"{framework} {describe_req(req)}"
                     break
         if released:
-            manifest_version = _inherited(main, root, "version")
+            manifest_version = cargo_field(main, root, "version")
             if manifest_version != facts.version:
                 raise FactsError(f"{where}: the changelog's latest release is {facts.version}, "
                                  f"but {primary} is version {manifest_version}")
             for artifact in package.artifacts:
-                if not registry(artifact, facts.version):
+                if registry is not None and not registry(artifact, facts.version):
                     raise FactsError(f"{where}: {artifact} {facts.version} is not on crates.io")
             links += [{"label": "crates.io", "url": f"https://crates.io/crates/{primary}/{facts.version}"},
                       {"label": "docs.rs", "url": f"https://docs.rs/{primary}/{facts.version}"}]
-    elif package.ecosystem == "go":
-        go_mod = checkout / "go.mod"
-        if go_mod.is_file():
-            text = go_mod.read_text()
-            go = re.search(r"^go\s+(\d+\.\d+(?:\.\d+)?)\s*$", text, re.M)
-            if go:
-                facts.platform, facts.platform_label = f"Go {go[1]} or later", "Go"
-            module = re.search(r"^module\s+(\S+)\s*$", text, re.M)
-            if released and module:
-                links.append({"label": "pkg.go.dev", "url": f"https://pkg.go.dev/{module[1]}@v{facts.version}"})
+    elif package.ecosystem in GO:
+        directives = go_mod_directives(checkout)
+        module = go_module(directives)
+        if not module:
+            raise FactsError(f"{where}: go.mod must declare module {primary!r}")
+        if module != primary:
+            raise FactsError(f"{where}: go.mod declares module {module!r}, the catalog {primary!r}")
+        if directives["go"]:
+            facts.platform, facts.platform_label = f"Go {directives['go'][0][0]} or later", "Go"
+        if package.ecosystem == "laravel-go":
+            for requirement in directives["require"]:
+                if len(requirement) == 2 and requirement[0].strip('"') == "go.laravel.com":
+                    facts.framework = f"go.laravel.com {requirement[1]} or later"
+                    break
+        if released:
+            if go_registry is not None and not go_registry(module, facts.version):
+                raise FactsError(f"{where}: {module} v{facts.version} is not on the Go module proxy")
+            links.append({"label": "pkg.go.dev", "url": f"https://pkg.go.dev/{module}@v{facts.version}"})
 
     if changelog_url:
         links.append({"label": "Changelog", "url": changelog_url})
