@@ -3,6 +3,8 @@ title = "Versioning and support"
 description = "What a version number promises, what counts as a breaking change, how deprecation works and which versions get fixes."
 +++
 
+In short: while a package's version starts with `0.`, only a new minor version (`0.2` to `0.3`) may break your code. Patch releases (`0.2.4` to `0.2.5`) never do, and the changelog marks every breaking change with a migration note.
+
 One policy covers every package: Rust and Go, ports and original packages. The full text is section 15 of [`STANDARDS.md`](https://github.com/bowerbird-si/package-kit/blob/674f84d0e38bc4f94ba731b536f47d2c28e697cb/STANDARDS.md#15-versioning-and-breaking-changes).
 
 ## Version numbers
