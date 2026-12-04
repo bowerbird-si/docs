@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block head %}
+<title>Page not found · {{ config.extra.site_name }}</title>
+<meta name="robots" content="noindex">
+{% endblock head %}
+
+{% block body %}
+<main id="content" class="page page--404" data-pagefind-ignore="all">
+  <article class="prose">
+    <h1>Page not found</h1>
+    <p>This page doesn't exist, or it moved. Start from the <a href="/">package list</a>, or open search with <kbd>/</kbd>.</p>
+  </article>
+</main>
+{% endblock body %}

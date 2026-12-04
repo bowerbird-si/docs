@@ -1,0 +1,56 @@
+{#- Body shared by a package overview (section) and its pages. The including template sets `meta` (the package
+    section's extra), `pkg` (the package section), `doc` (the page or section shown) and `is_overview`. -#}
+<div class="docs">
+  <nav class="docs-nav" aria-label="{{ meta.name }} pages">
+    <details class="docs-nav__details" data-docs-nav open>
+      <summary class="docs-nav__summary">{{ meta.short_title }}: pages</summary>
+      <ul class="docs-nav__list">
+        <li><a href="{{ pkg.permalink }}"{% if is_overview %} aria-current="page"{% endif %}>Overview</a></li>
+        {% for p in pkg.pages %}
+        <li><a href="{{ p.permalink }}"{% if not is_overview and p.permalink == doc.permalink %} aria-current="page"{% endif %}>{{ p.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </details>
+  </nav>
+
+  <main id="content" class="docs-main">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Packages</a><span aria-hidden="true">/</span><a href="{{ pkg.permalink }}">{{ meta.name }}</a>{% if not is_overview %}<span aria-hidden="true">/</span><span aria-current="page">{{ doc.title }}</span>{% endif %}
+    </nav>
+    <h1 class="doc-title" data-pagefind-meta="title">{% if is_overview %}{{ meta.name }}{% else %}{{ doc.title }}{% endif %}</h1>
+    {{ <package_header meta={meta} url={pkg.permalink} compact={not is_overview} /> }}
+    <article class="prose" data-pagefind-body data-pagefind-filter="package:{{ meta.name }}">
+      {{ doc.content | safe }}
+    </article>
+    <footer class="doc-foot">
+      <p class="doc-foot__source">
+        <a href="{{ doc.extra.source_url }}">Source of this page</a> at <code>{{ meta.ref[:12] }}</code>
+        · <a href="{{ doc.extra.twin }}">Markdown</a>
+        · Updated {{ doc.extra.updated }}
+      </p>
+      {% if not is_overview %}
+      <nav class="pager" aria-label="Previous and next page">
+        {% if doc.lower %}<a class="pager__prev" href="{{ doc.lower.permalink }}"><span>Previous</span>{{ doc.lower.title }}</a>{% else %}<a class="pager__prev" href="{{ pkg.permalink }}"><span>Previous</span>Overview</a>{% endif %}
+        {% if doc.higher %}<a class="pager__next" href="{{ doc.higher.permalink }}"><span>Next</span>{{ doc.higher.title }}</a>{% endif %}
+      </nav>
+      {% elif pkg.pages | length > 0 %}
+      <nav class="pager" aria-label="Next page">
+        <a class="pager__next" href="{{ pkg.pages[0].permalink }}"><span>Next</span>{{ pkg.pages[0].title }}</a>
+      </nav>
+      {% endif %}
+    </footer>
+  </main>
+
+  {% if doc.toc | length > 0 %}
+  <aside class="toc" aria-label="On this page">
+    <p class="toc__title">On this page</p>
+    <ul>
+      {% for h in doc.toc %}
+      <li><a href="#{{ h.id }}">{{ h.title }}</a>
+        {% if h.children | length > 0 %}<ul>{% for c in h.children %}<li><a href="#{{ c.id }}">{{ c.title }}</a></li>{% endfor %}</ul>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </aside>
+  {% endif %}
+</div>
