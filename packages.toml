@@ -35,3 +35,55 @@
 # name = "Laravel Str and Number"
 # url = "https://github.com/laravel/framework"
 # role = "What this package takes from it."
+
+[[package]]
+slug = "format"
+name = "laravel-rust-format"
+title = "Formatting"
+summary = "Laravel's Str, Number and Carbon formatting for Laravel for Rust, matching PHP output byte for byte."
+repo = "bowerbird-si/laravel-rust-format"
+ref = "0788512581ad1210589017d32a5525df82c29f64"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-format", "laravel-rust-format-core"]
+status = "unreleased"
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+used_in_bowerbird = false
+trust_line = true
+
+[[package.based_on]]
+name = "Laravel Str, Number and Pluralizer"
+url = "https://github.com/laravel/framework"
+role = "The behaviour of Illuminate\\Support\\Str, Number and Pluralizer, as typed Rust functions with English defaults."
+
+[[package.based_on]]
+name = "Carbon"
+url = "https://github.com/briannesbitt/Carbon"
+role = "The calendar, formats and relative-time translations, on Jiff with an explicit clock instant. The generated locale tables credit the authors of each language file."
+
+[[package.based_on]]
+name = "Doctrine Inflector"
+url = "https://github.com/doctrine/inflector"
+role = "English inflection rules, generated into Rust tables."
+
+[[package.based_on]]
+name = "Portable ASCII"
+url = "https://github.com/voku/portable-ascii"
+role = "Transliteration tables for Str::ascii and Str::slug, generated into Rust tables."
+
+[[package.based_on]]
+name = "League CommonMark"
+url = "https://github.com/thephpleague/commonmark"
+role = "Reference behaviour for Markdown in the PHP oracle; Comrak renders Markdown in Rust."
+
+[[package.based_on]]
+name = "Ramsey UUID"
+url = "https://github.com/ramsey/uuid"
+role = "Reference behaviour for identifiers in the PHP oracle; the core builds them in Rust."
+
+[[package.based_on]]
+name = "Symfony UID"
+url = "https://github.com/symfony/uid"
+role = "Reference behaviour for identifiers in the PHP oracle; the core builds them in Rust."
