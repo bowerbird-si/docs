@@ -59,7 +59,8 @@ if (tocEntries.length && "IntersectionObserver" in window) {
     const readingEdge = Math.max(headerHeight + 16, Math.round(window.innerHeight * 0.4));
     headingObserver = new IntersectionObserver(() => {
       // Keep the last heading above the reading edge active through its section.
-      const active = tocEntries.findLast(({ heading }) => heading.getBoundingClientRect().top <= readingEdge);
+      // Before the first heading reaches the reading edge, the first section is the current one.
+      const active = tocEntries.findLast(({ heading }) => heading.getBoundingClientRect().top <= readingEdge) ?? tocEntries[0];
       for (const { link } of tocEntries) {
         if (link === active?.link) link.setAttribute("aria-current", "true");
         else link.removeAttribute("aria-current");
@@ -68,7 +69,8 @@ if (tocEntries.length && "IntersectionObserver" in window) {
     for (const { heading } of tocEntries) headingObserver.observe(heading);
   }
   observeHeadings();
-  window.addEventListener("resize", observeHeadings);
+  let resizeTimer;
+  window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(observeHeadings, 150); });
 }
 
 // Copy buttons --------------------------------------------------------------------------------------------------
@@ -151,7 +153,7 @@ function select(index) {
   const links = [...results.querySelectorAll("a")];
   if (!links.length) return;
   selected = (index + links.length) % links.length;
-  links.forEach((link, i) => link.setAttribute("aria-selected", String(i === selected)));
+  links.forEach((link, i) => link.toggleAttribute("data-selected", i === selected));
   links[selected].scrollIntoView({ block: "nearest" });
 }
 
@@ -174,7 +176,7 @@ async function runSearch(query) {
     const li = document.createElement("li");
     const a = document.createElement("a");
     a.href = item.url;
-    a.setAttribute("aria-selected", "false");
+    a.removeAttribute("data-selected");
     const pkg = item.filters?.package?.[0];
     if (pkg) a.append(span("search__result-meta", pkg));
     a.append(span("search__result-title", item.meta?.title ?? item.url));

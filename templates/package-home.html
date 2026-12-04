@@ -131,10 +131,9 @@
         <div><dt>Security reports</dt><dd>{{ meta.lifecycle.security_reports }}</dd></div>
       </dl>
       {% endif %}
-      {% if meta.trust_line or meta.laravel %}
+      {% if meta.trust_line %}
       <p class="pkg-credits__trust">
-        {% if meta.trust_line %}{% if meta.used_in_bowerbird %}Used in production across multiple projects, including Bowerbird.{% else %}Used in production across multiple projects.{% endif %}{% endif %}
-        {% if meta.laravel %}Community package, not affiliated with Laravel.{% endif %}
+        {% if meta.used_in_bowerbird %}Used in production across multiple projects, including Bowerbird.{% else %}Used in production across multiple projects.{% endif %}
       </p>
       {% endif %}
     </div>
