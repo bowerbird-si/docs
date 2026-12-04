@@ -209,3 +209,22 @@ notice = "NOTICE"
 name = "mews/captcha"
 url = "https://github.com/mewebstudio/captcha"
 role = "The captcha package this ports: profiles, config keys, routes and validation, following version 3.5.1. Its backgrounds and fonts ship with their own licences."
+
+[[package]]
+slug = "go-captcha"
+name = "laravel-go-captcha"
+title = "Captcha"
+summary = "Self-hosted image captchas with one-time challenges in Go and Laravel for Go, ported from mews/captcha."
+repo = "bowerbird-si/laravel-go-captcha"
+ref = "7a10d1c56d2e1a3e3e6618d025657dda5d5385cf"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-captcha"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "mews/captcha"
+url = "https://github.com/mewebstudio/captcha"
+role = "The captcha package this ports: profiles, config keys, routes and validation, following version 3.5.1. Its bundled fonts ship with their own licences."
