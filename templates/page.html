@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block head %}
+{{ <seo title={page.title ~ " · " ~ config.extra.site_name} description={page.description} url={page.permalink} site_name={config.extra.site_name} /> }}
+{% set graph = [
+  {"@type": "Organization", "@id": config.extra.publisher_url ~ "/#organization", "name": config.extra.publisher_name, "url": config.extra.publisher_url, "logo": config.base_url ~ "/apple-touch-icon.png", "sameAs": [config.extra.org_url]},
+  {"@type": "WebPage", "@id": page.permalink, "name": page.title, "description": page.description, "url": page.permalink, "inLanguage": "en", "publisher": {"@id": config.extra.publisher_url ~ "/#organization"}}
+] %}
+{{ <jsonld graph={graph} /> }}
+{% endblock head %}
+
+{% block body %}
+<main id="content" class="page">
+  <article class="prose" data-pagefind-body>
+    <h1 data-pagefind-meta="title">{{ page.title }}</h1>
+    {{ page.content | safe }}
+  </article>
+</main>
+{% endblock body %}

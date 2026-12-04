@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block head %}
+{% set pkg = get_section(path=page.extra.package ~ "/_index.md") %}
+{% set meta = pkg.extra %}
+{{ <seo title={page.title ~ " · " ~ meta.name} description={page.description} url={page.permalink} site_name={config.extra.site_name} twin={config.base_url ~ page.extra.twin} og_type="article" modified={page.extra.updated} /> }}
+{% set graph = [
+  {"@type": "Organization", "@id": config.extra.publisher_url ~ "/#organization", "name": config.extra.publisher_name, "url": config.extra.publisher_url, "logo": config.base_url ~ "/apple-touch-icon.png", "sameAs": [config.extra.org_url]},
+  {"@type": "TechArticle", "@id": page.permalink ~ "#article", "headline": page.title, "description": page.description, "url": page.permalink, "about": {"@type": "SoftwareSourceCode", "@id": pkg.permalink ~ "#package", "name": meta.name, "codeRepository": meta.repo_url, "programmingLanguage": "Rust"}, "isPartOf": {"@id": pkg.permalink ~ "#article"}, "dateModified": page.extra.updated, "inLanguage": "en", "publisher": {"@id": config.extra.publisher_url ~ "/#organization"}},
+  {"@type": "BreadcrumbList", "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Packages", "item": config.base_url ~ "/"},
+    {"@type": "ListItem", "position": 2, "name": meta.name, "item": pkg.permalink},
+    {"@type": "ListItem", "position": 3, "name": page.title, "item": page.permalink}
+  ]}
+] %}
+{{ <jsonld graph={graph} /> }}
+{% endblock head %}
+
+{% block issues_url %}{% set owner = get_section(path=page.extra.package ~ "/_index.md") %}{{ owner.extra.issues_url }}{% endblock issues_url %}
+
+{% block body %}
+{% set pkg = get_section(path=page.extra.package ~ "/_index.md") %}
+{% set meta = pkg.extra %}
+{% set doc = page %}
+{% set is_overview = false %}
+{% include "partials/docs-body.html" %}
+{% endblock body %}

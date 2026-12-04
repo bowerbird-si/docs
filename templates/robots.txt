@@ -1,0 +1,5 @@
+# oss.bowerbird.si: documentation is open to every crawler, including AI assistants and their search tools.
+User-agent: *
+Allow: /
+
+Sitemap: {{ get_url(path="sitemap.xml") }}

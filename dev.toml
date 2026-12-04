@@ -1,0 +1,3 @@
+stack = "static"
+serve = "static"
+root = "public"
