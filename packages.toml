@@ -142,3 +142,32 @@ role = "The package this ports: parsing, validation rules, formatting and model 
 name = "phonenumbers"
 url = "https://github.com/nyaruka/phonenumbers"
 role = "Phone number parsing and the numbering-plan metadata."
+
+[[package]]
+slug = "phone"
+name = "laravel-rust-phone"
+title = "Phone numbers"
+summary = "Parse, validate, format and store phone numbers in Laravel for Rust, ported from Laravel-Phone."
+repo = "bowerbird-si/laravel-rust-phone"
+ref = "549711e07ccc44fd1dfffc261c28f9f9bb4ef2d1"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-phone", "laravel-rust-phone-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "Laravel-Phone"
+url = "https://github.com/Propaganistas/Laravel-Phone"
+role = "The package this ports: parsing, validation rules, formatting and model casts, following version 6.1.0."
+
+[[package.based_on]]
+name = "phonenumbers-rs"
+url = "https://github.com/MasonLyons/phonenumbers-rs"
+role = "Phone number parsing and formatting in Rust (version 0.1.2)."
+
+[[package.based_on]]
+name = "Google libphonenumber"
+url = "https://github.com/google/libphonenumber"
+role = "The numbering-plan data (version 9.0.44)."
