@@ -19,6 +19,10 @@ Several packages bring pieces of the PHP and Laravel ecosystem to [Laravel for R
 
 Each package's documentation lives in that package's own repository, next to its code. This site builds every package from a pinned commit of its repository. Each page links to its exact source and has a Markdown version for tools and AI assistants. [`llms.txt`](/llms.txt) lists every page.
 
+## How the packages are made
+
+[How we build](/how-we-build/) summarises the rules every package follows. [Testing against PHP](/testing-against-php/) explains how ports prove they match the original, [Versioning and support](/versioning/) what a version number promises, and [Security](/security/) how to report a vulnerability.
+
 ## Questions, bugs and contributions
 
 Open an issue in the package's repository on GitHub; every package page links to it. For the site itself, use the [docs repository](https://github.com/bowerbird-si/docs/issues). Each repository's contributing guide explains how to add a test or a fix.

@@ -10,6 +10,10 @@
 /content/*
 !/content/_index.md
 !/content/about.md
+!/content/how-we-build.md
+!/content/testing-against-php.md
+!/content/versioning.md
+!/content/security.md
 
 # Browser and tool scratch
 /.playwright-cli/
