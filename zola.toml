@@ -38,6 +38,7 @@ docs_repo = "https://github.com/bowerbird-si/docs"
 issues_url = "https://github.com/bowerbird-si/docs/issues"
 publisher_name = "Bowerbird"
 publisher_url = "https://bowerbird.si"
+copyright_holder = "Bowerbird SI"
 
 # The Bowerbird Cloud slot. Both stay off, with no copy, until the owner approves wording and placement.
 [extra.bowerbird]

@@ -24,5 +24,17 @@ class MailtoTest(unittest.TestCase):
                 self.assertFalse(postbuild.MAILTO_LINK.search(text))
 
 
+class PersonalNameTest(unittest.TestCase):
+    def test_names_are_caught(self):
+        for text in ["Copyright Rutger", "by rutger", "De Maeyer", "de  maeyer"]:
+            with self.subTest(text=text):
+                self.assertTrue(postbuild.PERSONAL_NAME.search(text))
+
+    def test_other_words_pass(self):
+        for text in ["Bowerbird SI", "rutgers-style", "demaeyerx", "Rutgerson"]:
+            with self.subTest(text=text):
+                self.assertFalse(postbuild.PERSONAL_NAME.search(text))
+
+
 if __name__ == "__main__":
     unittest.main()
