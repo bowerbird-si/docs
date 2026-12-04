@@ -158,8 +158,9 @@ def parse_package(entry: dict, where: str, source: str, allow_local: bool) -> Pa
     if ecosystem not in ECOSYSTEMS:
         raise SyncError(f"{where}: ecosystem must be one of {sorted(ECOSYSTEMS)}")
     artifacts = _req(entry, "artifacts", list, where)
+    # Claims are opt-in: both default to false, and true must be stated (and true) in the entry.
     for flag in ("used_in_bowerbird", "trust_line"):
-        if not isinstance(entry.get(flag), bool):
+        if not isinstance(entry.get(flag, False), bool):
             raise SyncError(f"{where}: `{flag}` must be true or false")
     docs_dir = _req(entry, "docs_dir", str, where).strip("/")
     if ".." in docs_dir.split("/"):
@@ -169,7 +170,7 @@ def parse_package(entry: dict, where: str, source: str, allow_local: bool) -> Pa
         summary=_req(entry, "summary", str, where), repo=repo, ref=ref, docs_dir=docs_dir, ecosystem=ecosystem,
         artifacts=artifacts,
         status=status, license=_req(entry, "license", str, where), based_on=based_on,
-        used_in_bowerbird=entry["used_in_bowerbird"], trust_line=entry["trust_line"],
+        used_in_bowerbird=entry.get("used_in_bowerbird", False), trust_line=entry.get("trust_line", False),
         changelog=entry.get("changelog"), notice=entry.get("notice"),
         extra_pages=list(entry.get("extra_pages", [])), exclude=list(entry.get("exclude", [])),
         home=entry.get("home") or f"{docs_dir}/home.toml", source=source,

@@ -43,8 +43,9 @@ Files and folders in `docs/` whose name starts with `_` or `.` (drafts, notes) a
 - **Ecosystem and wording.** Each package has an `ecosystem` (`laravel-rust`, `laravel-php`, `rust`, `php`,
   `typescript`, `python`, `go`, `tool`); the home page groups packages by it. Every page of a `laravel-*` package,
   and every site page while the site lists one, says "Community package, not affiliated with Laravel." Each package
-  credits every project in `based_on` and shows "Used in production across multiple projects" when
-  `trust_line = true`. Name Bowerbird (`used_in_bowerbird = true`) only for packages Bowerbird actually runs. Never
+  credits every project in `based_on` and shows "Used in production across multiple projects" only when
+  `trust_line = true`, an explicit opt-in (the default is false) set only once the released package runs in
+  production in at least two projects. Name Bowerbird (`used_in_bowerbird = true`) only for packages Bowerbird actually runs. Never
   name other projects.
 - **Home pages stay factual.** `docs/home.toml` lives in the package repository and follows its README: every claim
   and example must be true there. No marketing copy for Bowerbird Cloud on package pages.

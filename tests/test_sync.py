@@ -156,6 +156,17 @@ class NavAndCatalogTest(unittest.TestCase):
         with self.assertRaises(sync.SyncError):
             sync.parse_package({**good, "repo": "file:///tmp/x"}, "t", "public", False)
 
+    def test_claims_are_opt_in(self):
+        entry = {
+            "slug": "demo", "name": "n", "title": "t", "summary": "s", "repo": "bowerbird-si/demo", "ref": SHA,
+            "docs_dir": "docs", "ecosystem": "rust", "artifacts": ["c"], "status": "alpha", "license": "MIT",
+            "based_on": [{"name": "n", "url": "https://x", "role": "r"}],
+        }
+        package = sync.parse_package(entry, "t", "public", False)
+        self.assertFalse(package.trust_line)
+        self.assertFalse(package.used_in_bowerbird)
+        self.assertTrue(sync.parse_package({**entry, "trust_line": True}, "t", "public", False).trust_line)
+
 
 class HomeTest(unittest.TestCase):
     def load(self, text: str | None) -> dict:
