@@ -1,0 +1,315 @@
+#!/usr/bin/env python3
+"""Finish and check the built site in public/.
+
+    scripts/postbuild.py write --base-url <url>      # Markdown twins, llms.txt, _headers
+    scripts/postbuild.py check --base-url <url> [--production]
+
+`check` fails the build when a page lacks the "not affiliated with Laravel" line, the output carries an email
+address or mailto: link, a page misses its title, description, canonical URL or single H1, a same-site link or
+#fragment does not resolve, or (with --production) anything from the private preview overlay appears anywhere in
+the output, including the compressed Pagefind index.
+
+Standard library only (Python 3.11+).
+"""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import html
+import json
+import re
+import shutil
+import sys
+import tomllib
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+ROOT = Path(__file__).resolve().parent.parent
+PUBLIC = ROOT / "public"
+BUILD = ROOT / ".build"
+DEFAULT_OVERLAY = Path.home() / ".config/bowerbird-oss/packages.preview.toml"
+DISCLAIMER = "Community package, not affiliated with Laravel."
+EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+TEXT_SUFFIXES = {".html", ".md", ".txt", ".xml", ".json", ".css", ".js", ".svg", ".webmanifest", ""}
+# Top-level output entries the site itself produces; anything else must be a published package.
+SITE_ENTRIES = {
+    "404.html", "index.html", "about", "css", "js", "fonts", "pagefind", "favicon.ico", "favicon.svg", "bird.svg",
+    "apple-touch-icon.png", "robots.txt", "sitemap.xml", "llms.txt", "_headers", "version.json",
+}
+
+
+def load_manifest() -> dict:
+    return json.loads((BUILD / "manifest.json").read_text())
+
+
+def site_config() -> dict:
+    return json.loads(re.sub(r"^\s*//.*$", "", (ROOT / "ginger-sites.json").read_text(), flags=re.M))
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# write
+
+
+def write_llms(manifest: dict, base: str) -> None:
+    lines = [
+        "# Bowerbird open source",
+        "",
+        "> Documentation for Bowerbird's open-source packages for Laravel for Rust. Each package follows a PHP "
+        "original and credits it. Community packages, not affiliated with Laravel. Every page below is the "
+        "Markdown version of an HTML page at the same path without `.md`.",
+        "",
+    ]
+    if not manifest["packages"]:
+        lines += ["No package is published yet.", ""]
+    for pkg in manifest["packages"]:
+        credits = ", ".join(f"[{c['name']}]({c['url']})" for c in pkg["based_on"])
+        lines += [f"## {pkg['name']}: {pkg['title']}", "", f"{pkg['summary']} Based on {credits}. "
+                  f"Status: {pkg['status']}. Crates: {', '.join(pkg['crates'])}.", ""]
+        for page in pkg["pages"]:
+            label = "Overview" if page["page"] == "" else page["title"]
+            lines.append(f"- [{label}]({page['twin']}): {page['description']}")
+        lines.append("")
+    lines += [
+        "## Optional",
+        "",
+        f"- [About these packages]({base}/about/): how the packages follow their PHP originals, and how to "
+        "report a bug or contribute",
+        f"- [Sitemap]({base}/sitemap.xml)",
+        "",
+    ]
+    (PUBLIC / "llms.txt").write_text("\n".join(lines))
+
+
+def write_headers(manifest: dict, base: str) -> None:
+    project = site_config()["project"]
+    csp = ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; "
+           "img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; "
+           "form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests")
+    rules = [
+        "/*",
+        f"  Content-Security-Policy: {csp}",
+        "  X-Content-Type-Options: nosniff",
+        "  Referrer-Policy: strict-origin-when-cross-origin",
+        "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "  Cross-Origin-Opener-Policy: same-origin",
+        "",
+        "/fonts/*",
+        "  Cache-Control: public, max-age=31536000, immutable",
+        "",
+        "/pagefind/*",
+        "  Cache-Control: public, max-age=600",
+        "",
+        "/version.json",
+        "  Cache-Control: no-store",
+        "",
+        "/*.md",
+        "  Content-Type: text/markdown; charset=utf-8",
+        "",
+        "/:package/:page.md",
+        f"  Link: <{base}/:package/:page/>; rel=\"canonical\"",
+        "",
+        "/llms.txt",
+        "  Content-Type: text/plain; charset=utf-8",
+        "",
+    ]
+    for pkg in manifest["packages"]:
+        rules += [f"/{pkg['slug']}.md", f"  Link: <{base}/{pkg['slug']}/>; rel=\"canonical\"", ""]
+    # The project's pages.dev hosts are copies of the site: keep them out of search indexes.
+    rules += [
+        f"https://{project}.pages.dev/*",
+        "  X-Robots-Tag: noindex",
+        "",
+        f"https://:deployment.{project}.pages.dev/*",
+        "  X-Robots-Tag: noindex",
+        "",
+    ]
+    (PUBLIC / "_headers").write_text("\n".join(rules))
+
+
+def cmd_write(args: argparse.Namespace) -> int:
+    base = args.base_url.rstrip("/")
+    manifest = load_manifest()
+    twins = BUILD / "twins"
+    if twins.is_dir():
+        for src in twins.rglob("*.md"):
+            dest = PUBLIC / src.relative_to(twins)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dest)
+    write_llms(manifest, base)
+    write_headers(manifest, base)
+    print(f"wrote twins, llms.txt and _headers for {len(manifest['packages'])} package(s)")
+    return 0
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# check
+
+
+def text_files() -> list[Path]:
+    return [p for p in PUBLIC.rglob("*") if p.is_file() and p.suffix in TEXT_SUFFIXES
+            and "pagefind" not in p.relative_to(PUBLIC).parts]
+
+
+def pagefind_texts() -> list[tuple[Path, str]]:
+    out = []
+    for p in (PUBLIC / "pagefind").rglob("*") if (PUBLIC / "pagefind").is_dir() else []:
+        if not p.is_file():
+            continue
+        data = p.read_bytes()
+        try:
+            data = gzip.decompress(data)
+        except (OSError, EOFError):
+            pass
+        out.append((p, data.decode("utf-8", "replace")))
+    return out
+
+
+def page_url_to_file(path: str) -> Path | None:
+    path = unquote(path)
+    candidate = PUBLIC / path.lstrip("/")
+    for option in (candidate / "index.html", candidate, Path(str(candidate) + ".html")):
+        if option.is_file():
+            return option
+    return None
+
+
+def forbidden_from_overlay(overlay: Path, published: set[str]) -> list[str]:
+    if not overlay.exists():
+        return []
+    data = tomllib.loads(overlay.read_text())
+    words: list[str] = []
+    for entry in data.get("package", []):
+        if entry.get("slug") in published:
+            continue
+        words += [entry.get("name", ""), entry.get("repo", ""), *entry.get("crates", [])]
+        words.append(f"/{entry.get('slug', '')}/")
+    return sorted({w for w in words if w and len(w) > 3})
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    base = args.base_url.rstrip("/")
+    host = urlsplit(base).netloc
+    manifest = load_manifest()
+    findings: list[str] = []
+    published = {p["slug"] for p in manifest["packages"]}
+
+    if args.production and manifest.get("preview"):
+        findings.append("the manifest comes from a preview sync; production must be synced without --preview")
+
+    html_files = [p for p in PUBLIC.rglob("*.html") if "pagefind" not in p.relative_to(PUBLIC).parts]
+    ids_cache: dict[Path, set[str]] = {}
+
+    def ids_of(path: Path) -> set[str]:
+        if path not in ids_cache:
+            ids_cache[path] = set(re.findall(r'\sid="([^"]+)"', path.read_text()))
+        return ids_cache[path]
+
+    for page in html_files:
+        rel = page.relative_to(PUBLIC).as_posix()
+        text = page.read_text()
+        if DISCLAIMER not in html.unescape(text):
+            findings.append(f"{rel}: missing “{DISCLAIMER}”")
+        if rel == "404.html":
+            continue
+        if len(re.findall(r"<h1[\s>]", text)) != 1:
+            findings.append(f"{rel}: needs exactly one <h1>")
+        title = re.search(r"<title>([^<]+)</title>", text)
+        if not title or len(html.unescape(title.group(1))) > 80:
+            findings.append(f"{rel}: <title> missing or longer than 80 characters")
+        desc = re.search(r'<meta name="description" content="([^"]*)"', text)
+        if not desc or not 40 <= len(html.unescape(desc.group(1))) <= 200:
+            findings.append(f"{rel}: meta description missing or outside 40–200 characters")
+        canonical = re.findall(r'<link rel="canonical" href="([^"]+)"', text)
+        expected = base + "/" + (rel[: -len("index.html")] if rel.endswith("index.html") else rel)
+        if canonical != [expected]:
+            findings.append(f"{rel}: canonical {canonical} should be [{expected}]")
+        if "application/ld+json" in text:
+            for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', text, re.S):
+                try:
+                    json.loads(block)
+                except json.JSONDecodeError as error:
+                    findings.append(f"{rel}: invalid JSON-LD ({error})")
+        for href in re.findall(r'\shref="([^"]+)"', text):
+            href = html.unescape(href)
+            parts = urlsplit(href)
+            if parts.scheme in ("http", "https") and parts.netloc != host:
+                continue
+            if parts.scheme not in ("", "http", "https") or href.startswith("//"):
+                continue
+            path = parts.path or "/" + rel
+            if not parts.path:
+                target = page
+            else:
+                target = page_url_to_file(path)
+            if target is None:
+                if not (PUBLIC / unquote(path).lstrip("/")).exists():
+                    findings.append(f"{rel}: broken link {href}")
+                continue
+            if parts.fragment and target.suffix == ".html" and unquote(parts.fragment) not in ids_of(target):
+                findings.append(f"{rel}: link {href} points at a missing anchor")
+
+    for path in text_files():
+        rel = path.relative_to(PUBLIC).as_posix()
+        text = path.read_text(errors="replace")
+        if "mailto:" in text.lower():
+            findings.append(f"{rel}: contains a mailto: link")
+        for match in EMAIL_RE.findall(text):
+            if not match.endswith((".png", ".svg", ".woff2", ".js", ".css")):
+                findings.append(f"{rel}: contains an email address")
+                break
+
+    for twin in [PUBLIC / p["twin"].replace(base, "").lstrip("/") for pkg in manifest["packages"] for p in pkg["pages"]]:
+        if not twin.is_file():
+            findings.append(f"missing Markdown twin {twin.relative_to(PUBLIC)}")
+        elif DISCLAIMER not in twin.read_text():
+            findings.append(f"{twin.relative_to(PUBLIC)}: missing “{DISCLAIMER}”")
+
+    for required in ("llms.txt", "sitemap.xml", "robots.txt", "_headers", "404.html", "index.html"):
+        if not (PUBLIC / required).is_file():
+            findings.append(f"missing {required}")
+
+    if args.production:
+        for entry in PUBLIC.iterdir():
+            name = entry.name
+            if name in SITE_ENTRIES or name in published or (name.endswith(".md") and name[:-3] in published):
+                continue
+            findings.append(f"unexpected top-level output entry {name!r} (not a published package)")
+        forbidden = forbidden_from_overlay(args.overlay, published)
+        if forbidden:
+            sources = [(p, p.read_text(errors="replace")) for p in text_files()] + pagefind_texts()
+            for path, text in sources:
+                for word in forbidden:
+                    if word in text:
+                        findings.append(f"{path.relative_to(PUBLIC)}: mentions unpublished {word!r}")
+        sitemap = (PUBLIC / "sitemap.xml").read_text()
+        for loc in re.findall(r"<loc>([^<]+)</loc>", sitemap):
+            segment = urlsplit(loc).path.strip("/").split("/")[0]
+            if segment and segment not in published and segment not in SITE_ENTRIES:
+                findings.append(f"sitemap.xml lists {loc}, outside the published packages")
+
+    if findings:
+        for finding in findings[:200]:
+            print(f"✗ {finding}", file=sys.stderr)
+        if len(findings) > 200:
+            print(f"✗ …and {len(findings) - 200} more", file=sys.stderr)
+        return 1
+    print(f"✓ checked {len(html_files)} pages ({'production' if args.production else 'preview'})")
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="command", required=True)
+    write = sub.add_parser("write")
+    write.add_argument("--base-url", required=True)
+    check = sub.add_parser("check")
+    check.add_argument("--base-url", required=True)
+    check.add_argument("--production", action="store_true")
+    check.add_argument("--overlay", type=Path, default=DEFAULT_OVERLAY)
+    args = parser.parse_args(argv)
+    return cmd_write(args) if args.command == "write" else cmd_check(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

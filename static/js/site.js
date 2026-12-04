@@ -1,0 +1,150 @@
+// oss.bowerbird.si: theme toggle, search (Pagefind, loaded on first use), copy buttons and the mobile page list.
+// Everything here is progressive: the site reads fine without JavaScript.
+
+const root = document.documentElement;
+
+// Theme -----------------------------------------------------------------------------------------------------------
+function currentTheme() {
+  if (root.dataset.theme) return root.dataset.theme;
+  return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
+  const next = currentTheme() === "dark" ? "light" : "dark";
+  root.dataset.theme = next;
+  try { localStorage.setItem("theme", next); } catch {}
+});
+
+// Mobile page list starts closed --------------------------------------------------------------------------------
+const pageList = document.querySelector("[data-docs-nav]");
+if (pageList && matchMedia("(max-width: 860px)").matches) pageList.open = false;
+
+// Copy buttons --------------------------------------------------------------------------------------------------
+for (const pre of document.querySelectorAll(".prose pre")) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "copy-button";
+  button.textContent = "Copy";
+  button.addEventListener("click", async () => {
+    const code = pre.querySelector("code") ?? pre;
+    try {
+      await navigator.clipboard.writeText(code.innerText.replace(/\n$/, ""));
+      button.textContent = "Copied";
+    } catch {
+      button.textContent = "Press Ctrl+C";
+    }
+    setTimeout(() => { button.textContent = "Copy"; }, 1600);
+  });
+  pre.append(button);
+}
+
+// Search ---------------------------------------------------------------------------------------------------------
+const dialog = document.querySelector("[data-search]");
+const input = document.querySelector("[data-search-input]");
+const results = document.querySelector("[data-search-results]");
+const status = document.querySelector("[data-search-status]");
+let pagefind = null;
+let selected = -1;
+let lastQuery = "";
+
+async function loadPagefind() {
+  if (pagefind) return pagefind;
+  try {
+    pagefind = await import("/pagefind/pagefind.js");
+    await pagefind.options({ excerptLength: 22 });
+    pagefind.init();
+  } catch {
+    pagefind = null;
+    status.textContent = "Search isn't available on this copy of the site.";
+  }
+  return pagefind;
+}
+
+function openSearch() {
+  if (!dialog || dialog.open) return;
+  dialog.showModal();
+  input.focus();
+  input.select();
+  loadPagefind();
+}
+
+function span(className, text) {
+  const el = document.createElement("span");
+  el.className = className;
+  el.textContent = text;
+  return el;
+}
+
+// Pagefind's excerpt is text with <mark> highlights. Parse it inertly and keep only text and <mark>.
+function excerptNode(html) {
+  const out = span("search__result-excerpt", "");
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  for (const node of template.content.childNodes) {
+    if (node.nodeName === "MARK") {
+      const mark = document.createElement("mark");
+      mark.textContent = node.textContent;
+      out.append(mark);
+    } else {
+      out.append(document.createTextNode(node.textContent ?? ""));
+    }
+  }
+  return out;
+}
+
+function select(index) {
+  const links = [...results.querySelectorAll("a")];
+  if (!links.length) return;
+  selected = (index + links.length) % links.length;
+  links.forEach((link, i) => link.setAttribute("aria-selected", String(i === selected)));
+  links[selected].scrollIntoView({ block: "nearest" });
+}
+
+async function runSearch(query) {
+  lastQuery = query;
+  if (!query.trim()) {
+    results.replaceChildren();
+    status.textContent = "";
+    return;
+  }
+  const pf = await loadPagefind();
+  if (!pf) return;
+  const search = await pf.debouncedSearch(query, {}, 120);
+  if (search === null || query !== lastQuery) return;
+  const top = await Promise.all(search.results.slice(0, 8).map((r) => r.data()));
+  if (query !== lastQuery) return;
+  selected = -1;
+  status.textContent = top.length ? "" : `No results for “${query}”.`;
+  results.replaceChildren(...top.map((item) => {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = item.url;
+    a.setAttribute("aria-selected", "false");
+    const pkg = item.filters?.package?.[0];
+    if (pkg) a.append(span("search__result-meta", pkg));
+    a.append(span("search__result-title", item.meta?.title ?? item.url));
+    a.append(excerptNode(item.excerpt));
+    li.append(a);
+    return li;
+  }));
+}
+
+if (dialog) {
+  document.querySelectorAll("[data-search-open]").forEach((b) => b.addEventListener("click", openSearch));
+  document.addEventListener("keydown", (event) => {
+    const typing = event.target instanceof HTMLElement && event.target.closest("input, textarea, [contenteditable]");
+    if (!typing && (event.key === "/" || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k"))) {
+      event.preventDefault();
+      openSearch();
+    }
+  });
+  input.addEventListener("input", () => runSearch(input.value));
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown") { event.preventDefault(); select(selected + 1); }
+    else if (event.key === "ArrowUp") { event.preventDefault(); select(selected - 1); }
+    else if (event.key === "Enter") {
+      const link = results.querySelectorAll("a")[selected < 0 ? 0 : selected];
+      if (link) { event.preventDefault(); location.href = link.href; }
+    }
+  });
+  dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+}

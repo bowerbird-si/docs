@@ -1,0 +1,74 @@
+# bowerbird-si/docs: agent instructions
+
+The documentation site for the `bowerbird-si` open-source packages, served at <https://oss.bowerbird.si>.
+Zola 0.23 builds it, Pagefind adds search, and the ginger-sites deploy tool uploads it to Cloudflare Pages (project
+`bowerbird-oss`). The plan is the Linear project document "Docs site: plan" (project P-GIN-20, issue GIN-3065).
+The generator choice is recorded in [docs/decisions/0001-static-site-generator.md](docs/decisions/0001-static-site-generator.md).
+
+## Layout
+
+| Path | What |
+| --- | --- |
+| `packages.toml` | The public package catalog: the only source of package metadata. Approved, public packages only. |
+| `scripts/sync.py` | Fetches each package's docs at its pinned commit, rewrites links and anchors, writes `content/<slug>/` and the Markdown twins |
+| `scripts/build.sh` | sync → Zola → twins, `llms.txt`, `_headers` → Pagefind → strict checks (`scripts/postbuild.py`) |
+| `scripts/check.sh` | Everything a PR needs: unit tests, the publish-gate test, syntax, a strict production build |
+| `scripts/release.sh` | Releases `main` from an operator box (rz) |
+| `templates/`, `static/` | Tera 2 templates, CSS, the small JS (theme, search, copy buttons), fonts, the bird mark |
+| `content/_index.md`, `content/about.md` | The site's own pages. Everything else in `content/` is generated and ignored by git. |
+| `tests/` | `test_sync.py` (anchors, links, catalog) and `publish_gate.sh` (unapproved packages never reach production) |
+
+## Rules
+
+- **Each package's docs live in its own repository.** Never copy or edit package docs here. Change them in the
+  package repository, then bump that package's `ref` in `packages.toml` in its own PR.
+- **The public catalog lists only approved, public packages.** A package is approved when its approval-gate issue in
+  P-GIN-20 is done. Until then it goes in the private preview overlay, `~/.config/bowerbird-oss/packages.preview.toml`
+  on the box (mode 0600), never in this repository: its name, repository and commit would leak through git history.
+- **Pin commits.** `ref` is a full 40-character SHA, ideally a release tag's commit, so the site never shows install
+  steps for a crate that isn't published.
+- **Wording on every page:** "Community package, not affiliated with Laravel." Each package page credits every PHP
+  original in `based_on` and shows "Used in production across multiple projects" when `trust_line = true`. Name
+  Bowerbird (`used_in_bowerbird = true`) only for packages Bowerbird actually runs. Never name other projects.
+- **Public-site rules:** no email address, no `mailto:`, no personal names. Contact goes through GitHub issues (the
+  Ginger contact form may come later). The checks fail the build on an email address or `mailto:`.
+- **Bowerbird Cloud slot:** `[extra.bowerbird]` in `zola.toml` (byline and CTA) stays off and empty until the owner
+  approves the wording and placement.
+- **Package docs stay literal.** `skip_content_templating` keeps `{{ … }}` and `{% … %}` examples as written. Don't
+  turn it off.
+- **No heavy JavaScript.** The pages work without JS; JS only adds the theme toggle, search and copy buttons.
+
+## Commands
+
+```sh
+scripts/build.sh --preview     # tailnet preview with the private overlay, at this checkout's dev URL
+scripts/build.sh               # production build (public catalog only, anonymous fetches, strict checks)
+scripts/check.sh               # what a PR must pass
+scripts/release.sh             # release main (operator box only)
+```
+
+Preview: each checkout is served as a static site by `dev` (`dev.toml`: `stack = "static"`, `root = "public"`). Work
+in a worktree under `~/Projects/worktrees/docs/<name>` and run `dev wt up` first: it gets its own URL,
+`https://docs-<name>.rz.afai.cc`. Rebuild with `scripts/build.sh --preview` and reload. Don't start a dev server.
+
+## Releases
+
+GitHub Actions doesn't run on the `bowerbird-si` organisation yet (the Jog GitHub app isn't installed there), so
+PR checks run locally (`scripts/check.sh`) and releases run from rz with `scripts/release.sh`:
+
+- it releases only a clean `main` equal to `origin/main`, one release at a time (a lock);
+- it uses the private ginger-sites deploy tool at a pinned commit, exported into `.cache/`, never vendored here;
+- the Cloudflare token comes from `ginger-infra/.secrets/cloudflare-ginger-sites.env` (`CF_SITES_DEPLOY_TOKEN`,
+  Pages Write on the Ginger account); never print it;
+- the deploy smoke-tests the immutable deployment URL and rolls back on failure; `scripts/live-smoke.ts` then checks
+  `https://oss.bowerbird.si`, because the deploy tool's live checks need a zone purge the sites token can't do on
+  bowerbird.si (a separate Cloudflare account);
+- each release is recorded in `.ci/releases.jsonl` (commit, package refs, tool commit, deployment ID, artifact hash).
+
+DNS: `oss.bowerbird.si` is a DNS-only CNAME to `bowerbird-oss.pages.dev` in the bowerbird.si zone, which lives in the
+Bowerbird Cloudflare account and is managed with OpenTofu in bwb-cloud (`infra/live/cloudflare`).
+
+## Git
+
+Branches `docs/gin-<id>-<slug>`; every PR carries a `Linear: GIN-<id>` line (never an epic). Merge your own PR once
+`scripts/check.sh` passes and the preview is verified at 1440 and 390 px in both themes.

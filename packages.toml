@@ -1,0 +1,31 @@
+# The package catalog: the single source of package metadata for oss.bowerbird.si.
+#
+# List a package here only once it is approved for publication (its approval-gate issue in Linear project
+# P-GIN-20 is done) and its repository is public. Production builds fetch every entry anonymously, so an entry
+# that is not publicly fetchable fails the release. Packages that are still private belong in the private
+# preview overlay (~/.config/bowerbird-oss/packages.preview.toml on the box), never in this public file.
+#
+# One entry per package:
+#
+# [[package]]
+# slug = "format"                                   # URL segment: /format/
+# name = "laravel-rust-format"                      # the repository and main crate
+# title = "Formatting"                              # short name
+# summary = "One sentence: what it does."
+# repo = "bowerbird-si/laravel-rust-format"
+# ref = "<full 40-character commit SHA>"            # pin a released tag's commit; bump it in its own PR
+# docs_dir = "docs"                                 # docs/index.md is the overview; its links set the navigation
+# crates = ["laravel-rust-format", "laravel-rust-format-core"]
+# status = "unreleased"                             # unreleased | alpha | beta | stable
+# license = "MIT"
+# changelog = "CHANGELOG.md"                        # optional
+# notice = "NOTICE"                                 # optional: upstream notices, linked at the pinned commit
+# used_in_bowerbird = false                         # true only when Bowerbird runs this package
+# trust_line = true                                 # "Used in production across multiple projects"
+# extra_pages = []                                  # docs pages not linked from docs/index.md
+# exclude = []                                      # docs files to leave out
+#
+# [[package.based_on]]                              # every upstream project the package follows
+# name = "Laravel Str and Number"
+# url = "https://github.com/laravel/framework"
+# role = "What this package takes from it."
