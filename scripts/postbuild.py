@@ -26,12 +26,13 @@ import tomllib
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+import names  # personal names, checked by hash (rule, 2026-12-04)
+
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "public"
 BUILD = ROOT / ".build"
 DEFAULT_OVERLAY = Path.home() / ".config/bowerbird-oss/packages.preview.toml"
 DISCLAIMER = "Community package, not affiliated with Laravel."
-PERSONAL_NAME = re.compile(r"\b(?:owner|de\s+owner)\b", re.IGNORECASE)  # no personal names (rule, 2026-12-04)
 MAILTO_LINK = re.compile(r"""href\s*=\s*["']?\s*mailto:|\]\(\s*<?mailto:|<mailto:""", re.IGNORECASE)
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 TEXT_SUFFIXES = {".html", ".md", ".txt", ".xml", ".json", ".css", ".js", ".svg", ".webmanifest", ""}
@@ -270,11 +271,11 @@ def cmd_check(args: argparse.Namespace) -> int:
             if not match.endswith((".png", ".svg", ".woff2", ".js", ".css")):
                 findings.append(f"{rel}: contains an email address")
                 break
-        if PERSONAL_NAME.search(text):
+        if names.contains(text):
             findings.append(f"{rel}: contains a personal name")
 
     for path, text in pagefind_texts():
-        if PERSONAL_NAME.search(text):
+        if names.contains(text):
             findings.append(f"{path.relative_to(PUBLIC)}: the search index contains a personal name")
 
     for pkg in manifest["packages"]:
