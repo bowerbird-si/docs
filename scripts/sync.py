@@ -428,6 +428,7 @@ class Doc:
     page: str           # "" for the package overview, else the page slug
     title: str = ""
     description: str = ""
+    lead: str = ""      # the whole first paragraph as plain text; description is its search-length summary
     zola_body: str = ""
     twin_body: str = ""
     weight: int = 0
@@ -611,7 +612,8 @@ class Rewriter:
             self.errors.append(f"{doc.rel}: unclosed code fence")
         if not title_found:
             self.errors.append(f"{doc.rel}: no '# Title' heading")
-        doc.description = summarise(plain_text(" ".join(paragraph))) if paragraph else ""
+        doc.lead = plain_text(" ".join(paragraph)) if paragraph else ""
+        doc.description = summarise(doc.lead)
         doc.zola_body = "\n".join(zola).strip() + "\n"
         doc.twin_body = "\n".join(twin).strip() + "\n"
 
@@ -763,7 +765,7 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
         f"trust_line = {str(package.trust_line).lower()}",
         f"notice_url = {toml_str(notice_url or '')}",
         f"tagline = {toml_str(home['tagline'])}",
-        f"lead = {toml_str(home['lead'] or overview.description)}",
+        f"lead = {toml_str(home['lead'] or overview.lead)}",
         f"install = {toml_str(home['install'])}",
         f"has_home = {str(home['present']).lower()}",
         f"port_of = {toml_str(port_of)}",
