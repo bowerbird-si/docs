@@ -44,7 +44,7 @@
       {% endif %}{% endfor %}
     </ul>
     {% endfor %}
-    <h3 id="catalogue-title" class="packages__group">Catalogue overview</h3>
+    <h3 id="catalogue-title" class="packages__group">All packages at a glance</h3>
     <div class="catalogue-scroll" role="region" aria-labelledby="catalogue-title" tabindex="0">
       <table class="catalogue" aria-labelledby="catalogue-title">
         <thead>
@@ -64,7 +64,7 @@
             <td>{{ pkg.ecosystem_label }}</td>
             <td>{{ pkg.status_label }}</td>
             <td>{{ pkg.maintenance_label }}</td>
-            <td>{% if pkg.parity_level %}<a href="/{{ pkg.slug }}/#php-parity">{{ pkg.parity_level }}</a>{% else %}—{% endif %}</td>
+            <td>{% if pkg.parity_level %}<a href="/{{ pkg.slug }}/#php-parity">{{ pkg.parity_level | capitalize }}</a>{% else %}—{% endif %}</td>
             <td>{% if pkg.version %}{{ pkg.version }} (<time datetime="{{ pkg.released }}">{{ pkg.released }}</time>){% else %}None yet{% endif %}</td>
           </tr>
           {% endfor %}

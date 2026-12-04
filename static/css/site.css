@@ -542,6 +542,7 @@ kbd {
 pre.giallo { color-scheme: inherit !important; }
 
 .pkg-parity { overflow-wrap: anywhere; scroll-margin-top: 64px; }
+.pkg-head__parity { margin: 0 0 14px; font-size: 0.92rem; color: var(--ink-muted); }
 .pkg-parity .pkg-stats { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px 20px; }
 
 .catalogue-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
@@ -549,7 +550,7 @@ pre.giallo { color-scheme: inherit !important; }
 .catalogue th, .catalogue td { padding: 10px 12px; text-align: left; vertical-align: top; }
 .catalogue thead { background: var(--canvas); }
 .catalogue tbody tr { border-top: 1px solid var(--line); }
-.catalogue time { white-space: nowrap; }
+.catalogue time, .catalogue th[scope="row"] a { white-space: nowrap; }
 .parity-coverage { margin: 18px 0; }
 .parity-coverage summary { cursor: pointer; font-weight: 600; }
 .parity-coverage ul { padding-inline-start: 20px; }

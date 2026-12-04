@@ -63,7 +63,7 @@
       <h2 id="php-parity-title" class="pkg-section__title">PHP parity</h2>
       <p>Follows <a href="{{ port.url }}">{{ port.package }}</a> {{ port.version }} (commit <code>{{ port.commit }}</code>).</p>
       <dl class="pkg-stats">
-        <div><dt>Parity level</dt><dd>{{ port.level }}</dd></div>
+        <div><dt>Parity level</dt><dd>{{ port.level | capitalize }}</dd></div>
         <div><dt>Abilities</dt><dd>{{ port.abilities }}</dd></div>
         <div><dt>Covered</dt><dd>{{ port.covered }}</dd></div>
         <div><dt>Diverged</dt><dd>{{ port.diverged }}</dd></div>
@@ -79,7 +79,7 @@
         <ul>
           {% for row in port.coverage %}
           <li>
-            <code>{{ row.id }}</code> · {{ row.status }}{% if row.core %} · <strong>Core</strong>{% endif %} · {{ row.tests }} {% if row.tests == 1 %}test{% else %}tests{% endif %}
+            <code>{{ row.id }}</code> · {{ row.status | capitalize }}{% if row.core %} · <strong>Core</strong>{% endif %}{% if row.status == "covered" %} · {{ row.tests }} {% if row.tests == 1 %}test{% else %}tests{% endif %}{% endif %}
             <div class="feature__text"><code>{{ row.upstream }}</code></div>
           </li>
           {% endfor %}

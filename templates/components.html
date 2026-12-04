@@ -43,7 +43,7 @@
   {% if not compact %}
   <p class="pkg-head__summary">{{ meta.summary }}</p>
   {% if meta.parity is defined %}
-  <p><a href="{{ url }}#php-parity">PHP parity</a> · {{ meta.parity.level }}</p>
+  <p class="pkg-head__parity"><a href="{{ url }}#php-parity">PHP parity: {{ meta.parity.level | capitalize }}</a> · {{ meta.parity.covered }} of {{ meta.parity.abilities }} abilities covered · {{ meta.parity.fixtures }} PHP fixtures</p>
   {% endif %}
   <dl class="pkg-facts">
     <div><dt>{{ meta.artifacts_label }}</dt><dd>{% for artifact in meta.artifacts %}<code>{{ artifact }}</code>{% if not loop.last %} · {% endif %}{% endfor %}</dd></div>
