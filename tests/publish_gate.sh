@@ -54,7 +54,6 @@ ref = "$sha"
 docs_dir = "docs"
 ecosystem = "rust"
 artifacts = ["$NAME"]
-status = "unreleased"
 license = "MIT"
 [[package.based_on]]
 name = "Example"

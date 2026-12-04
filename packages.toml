@@ -1,6 +1,7 @@
-# The package catalog: the single source of package metadata for oss.bowerbird.si. Packages for any ecosystem
+# The package catalog for oss.bowerbird.si. Packages for any ecosystem
 # (Laravel for Rust, plain Rust, PHP, TypeScript, …) live here.
-# Packages with kit.toml set maintenance, trust_line and used_in_bowerbird in [package] there.
+# Packages with kit.toml set status, maintenance, trust_line and used_in_bowerbird in its [package] table.
+# The commented examples of those fields below apply only to packages without kit.toml.
 #
 # List a package here only once it is approved for publication (its approval-gate issue in Linear project
 # P-GIN-20 is done) and its repository is public. Production builds fetch every entry anonymously, so an entry
@@ -50,7 +51,6 @@ ref = "cb51ee738f85bbed608c3d9416f2fb40c14e3034"
 docs_dir = "docs"
 ecosystem = "laravel-rust"
 artifacts = ["laravel-rust-format", "laravel-rust-format-core"]
-status = "unreleased"
 license = "MIT"
 changelog = "CHANGELOG.md"
 notice = "NOTICE"

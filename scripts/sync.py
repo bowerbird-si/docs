@@ -57,6 +57,7 @@ RESERVED_SLUGS = {
     "404", "index", "packages", "api", "version", "badges",
 }
 STATUSES = {"unreleased": "Unreleased", "alpha": "Alpha", "beta": "Beta", "stable": "Stable"}
+KIT_STATUSES = {"pre-release": "unreleased", "alpha": "alpha", "beta": "beta", "stable": "stable"}
 # What a package is for. `laravel` marks the ecosystems whose pages carry "not affiliated with Laravel".
 ECOSYSTEMS = {
     "laravel-rust": {"label": "Laravel for Rust", "laravel": True, "artifacts": "Crates"},
@@ -164,8 +165,8 @@ def parse_package(entry: dict, where: str, source: str, allow_local: bool) -> Pa
     ref = _req(entry, "ref", str, where)
     if not SHA_RE.match(ref):
         raise SyncError(f"{where}: ref must be a full 40-character commit SHA")
-    status = _req(entry, "status", str, where)
-    if status not in STATUSES:
+    status = _req(entry, "status", str, where) if "status" in entry else ""
+    if status and status not in STATUSES:
         raise SyncError(f"{where}: status must be one of {sorted(STATUSES)}")
     based_on = _req(entry, "based_on", list, where)
     if not based_on:
@@ -202,7 +203,7 @@ def parse_package(entry: dict, where: str, source: str, allow_local: bool) -> Pa
         changelog=entry.get("changelog"), notice=entry.get("notice"),
         extra_pages=list(entry.get("extra_pages", [])), exclude=list(entry.get("exclude", [])),
         home=entry.get("home") or f"{docs_dir}/home.toml", source=source,
-        catalog_claims={key: entry[key] for key in CLAIMS if key in entry},
+        catalog_claims={key: entry[key] for key in (*CLAIMS, "status") if key in entry},
     )
 
 
@@ -939,8 +940,9 @@ def package_kit_metadata(package: Package, checkout: Path, local_check: bool) ->
     if not path.exists() and not path.is_symlink():
         if has_parity:
             raise SyncError(f"{where} with a valid [kit] commit is required for parity.toml")
-        if not package.maintenance:
-            raise SyncError(f"{package.slug}: the catalogue must set maintenance for a package without kit.toml")
+        for key in ("maintenance", "status"):
+            if not getattr(package, key):
+                raise SyncError(f"{package.slug}: the catalogue must set {key} for a package without kit.toml")
         return package, "", {}
     if path.is_symlink() or not path.is_file():
         raise SyncError(f"{where} must be a regular file")
@@ -965,6 +967,10 @@ def package_kit_metadata(package: Package, checkout: Path, local_check: bool) ->
     if (kind == "port") != has_parity:
         raise SyncError(f"{where}: ports require parity.toml and original packages cannot have one")
     claims = {key: _req(meta, key, str if key == "maintenance" else bool, where) for key in CLAIMS}
+    status = meta.get("status", "pre-release")
+    if not isinstance(status, str) or status not in KIT_STATUSES:
+        raise SyncError(f"{where}: [package] status must be one of {', '.join(KIT_STATUSES)}")
+    claims["status"] = KIT_STATUSES[status]
     for key, value in package.catalog_claims.items():
         if not local_check:
             raise SyncError(f"{where}: remove {key} from the catalogue; kit.toml supplies it")
@@ -1176,17 +1182,20 @@ def check_entry(checkout: Path, slug: str, ecosystem: str, entry_path: Path | No
     changelog = overrides.get("changelog", "CHANGELOG.md" if (checkout / "CHANGELOG.md").is_file() else None)
     if changelog is not None and (not isinstance(changelog, str) or not changelog):
         raise SyncError(f"{where}: changelog must be a non-empty string")
-    history = package_facts.releases((checkout / changelog).read_text(), changelog) if changelog else []
     entry = {
         "slug": slug, "ecosystem": ecosystem, "name": name, "artifacts": artifacts, "repo": f"bowerbird-si/{name}",
         "ref": head.stdout.strip() if head.returncode == 0 else "0" * 40, "docs_dir": "docs",
-        "status": "alpha" if history else "unreleased", "license": license_, "changelog": changelog,
+        "license": license_, "changelog": changelog,
         "notice": "NOTICE" if (checkout / "NOTICE").is_file() else None,
         "title": name, "summary": name,
         "based_on": [{"name": "upstream", "url": "https://example.invalid/", "role": "check-package placeholder"}],
     }
     if not (checkout / "kit.toml").exists():
         entry["maintenance"] = "active"
+        history = package_facts.releases((checkout / changelog).read_text(), changelog) if changelog else []
+        entry["status"] = "alpha" if history else "unreleased"
+    elif overrides.get("status") == "pre-release":
+        overrides["status"] = KIT_STATUSES["pre-release"]
     return parse_package(entry | overrides, where, "public", allow_local=False)
 
 

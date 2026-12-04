@@ -8,6 +8,7 @@ import sys
 import tempfile
 import tomllib
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -146,6 +147,78 @@ class ParityTest(unittest.TestCase):
         result = self.check_package("--entry", str(entry))
         self.assertEqual(result.returncode, 1)
         self.assertIn("--entry used_in_bowerbird differs", result.stdout)
+
+    def test_kit_status_mapping(self):
+        path = self.port / "kit.toml"
+        config = path.read_text()
+        package = sync.check_entry(self.port, "captcha", "rust", None)
+        self.assertNotIn("status", package.catalog_claims)
+        for line, expected in [
+            ("", "unreleased"),
+            ('status = "pre-release"\n', "unreleased"),
+            ('status = "alpha"\n', "alpha"),
+            ('status = "beta"\n', "beta"),
+            ('status = "stable"\n', "stable"),
+        ]:
+            with self.subTest(line=line):
+                path.write_text(config + line)
+                effective, _, _ = sync.package_kit_metadata(package, self.port, local_check=False)
+                self.assertEqual(effective.status, expected)
+
+    def test_kit_status_rejects_unknown_values(self):
+        path = self.port / "kit.toml"
+        config = path.read_text()
+        package = sync.check_entry(self.port, "captcha", "rust", None)
+        for value in ('"unreleased"', '"preview"', '["alpha"]'):
+            with self.subTest(value=value):
+                path.write_text(config + f"status = {value}\n")
+                with self.assertRaisesRegex(sync.SyncError, "status must be one of pre-release, alpha, beta, stable"):
+                    sync.package_kit_metadata(package, self.port, local_check=False)
+
+    def test_entry_status_must_agree_with_kit(self):
+        entry = self.root / "entry.toml"
+        for value in ("unreleased", "pre-release"):
+            with self.subTest(value=value):
+                entry.write_text(f'status = "{value}"\n')
+                result = self.check_package("--entry", str(entry))
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        entry.write_text('status = "alpha"\n')
+        result = self.check_package("--entry", str(entry))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("--entry status differs from [package] status", result.stdout)
+
+    def test_catalogue_status_is_rejected_even_when_it_matches_kit(self):
+        entry = self.root / "entry.toml"
+        entry.write_text('status = "unreleased"\n')
+        package = sync.check_entry(self.port, "captcha", "rust", entry)
+        with self.assertRaisesRegex(sync.SyncError, "remove status from the catalogue; kit.toml supplies it"):
+            sync.package_kit_metadata(package, self.port, local_check=False)
+
+    def test_kit_alpha_requires_a_changelog_release(self):
+        path = self.port / "kit.toml"
+        path.write_text(path.read_text() + 'status = "alpha"\n')
+        (self.port / "CHANGELOG.md").write_text("# Changelog\n\n## [Unreleased]\n")
+        result = self.check_package()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("says alpha, but the changelog has no release", result.stdout)
+
+    def test_status_without_kit(self):
+        (self.port / "kit.toml").unlink()
+        (self.port / "parity.toml").unlink()
+        package = sync.check_entry(self.port, "captcha", "rust", None)
+        self.assertEqual(package.status, "unreleased")
+        effective, _, _ = sync.package_kit_metadata(package, self.port, local_check=False)
+        self.assertEqual(effective.status, "unreleased")
+        with self.assertRaisesRegex(sync.SyncError, "the catalogue must set status for a package without kit.toml"):
+            sync.package_kit_metadata(replace(package, status=""), self.port, local_check=False)
+
+        (self.port / "CHANGELOG.md").write_text("# Changelog\n\n## [0.1.0] - 2026-12-04\n")
+        self.assertEqual(sync.check_entry(self.port, "captcha", "rust", None).status, "alpha")
+        entry = self.root / "entry.toml"
+        entry.write_text('status = "stable"\n')
+        package = sync.check_entry(self.port, "captcha", "rust", entry)
+        effective, _, _ = sync.package_kit_metadata(package, self.port, local_check=False)
+        self.assertEqual(effective.status, "stable")
 
 
 if __name__ == "__main__":
