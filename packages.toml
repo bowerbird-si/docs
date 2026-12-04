@@ -27,9 +27,8 @@
 # changelog = "CHANGELOG.md"                        # optional
 # notice = "NOTICE"                                 # optional: upstream notices, linked at the pinned commit
 # used_in_bowerbird = false                         # default false; true only when Bowerbird runs this package
-# trust_line = false                                # default false. Opt in with true only when it is true: the
-#                                                   # released package runs in production in at least two projects.
-#                                                   # It shows "Used in production across multiple projects".
+# trust_line = false                                # default false; true shows "Used in production across
+#                                                   # multiple projects" (the owner's decision)
 # extra_pages = []                                  # docs pages not linked from docs/index.md
 # exclude = []                                      # docs files to leave out
 # home = "docs/home.toml"                           # optional; the default. The package's home (landing) page:

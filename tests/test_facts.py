@@ -141,7 +141,6 @@ class ReadFactsTest(unittest.TestCase):
         cases = [
             ("unreleased with a release", package(status="unreleased"), None),
             ("released without one", package(), "## [Unreleased]\n"),
-            ("trust line before a release", package(status="unreleased", trust_line=True), "## [Unreleased]\n"),
             ("licence", package(license="Apache-2.0"), None),
             ("missing artifact", package(artifacts=["laravel-rust-demo", "laravel-rust-demo-extra"]), None),
             ("manifest version", package(), "## [0.3.0] - 2026-12-05\n"),
@@ -164,6 +163,11 @@ class ReadFactsTest(unittest.TestCase):
         (self.root / "crates/core/Cargo.toml").write_text(CORE + "publish = false\n")
         with self.assertRaisesRegex(facts.FactsError, "publish = false"):
             self.read(package())
+
+    def test_trust_line_is_the_owners_call(self):
+        # trust_line is shown whenever it is set; the site applies no conditions of its own.
+        (self.root / "CHANGELOG.md").write_text("## [Unreleased]\n")
+        self.assertEqual(self.read(package(status="unreleased", trust_line=True)).version, "")
 
     def test_release_missing_from_registry_fails(self):
         self.published.discard(("laravel-rust-demo-core", "0.2.0"))

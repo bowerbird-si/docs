@@ -116,7 +116,6 @@ class ParityTest(unittest.TestCase):
             ('laravel = false', 'laravel = true', "ecosystem must be 'laravel-rust'"),
             ('kind = "port"', 'kind = "original"', "original packages cannot have one"),
             ('maintenance = "active"', 'maintenance = "unmaintained"', "lifecycle"),
-            ('trust_line = false', 'trust_line = true', "package has no release"),
         ]:
             with self.subTest(message=message):
                 path.write_text(config.replace(original, changed))

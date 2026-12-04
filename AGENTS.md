@@ -44,15 +44,13 @@ Files and folders in `docs/` whose name starts with `_` or `.` (drafts, notes) a
 - **Ecosystem and wording.** Each package has an `ecosystem` (`laravel-rust`, `laravel-php`, `laravel-go`, `rust`, `php`,
   `typescript`, `python`, `go`, `tool`); the home page groups packages by it. Every page of a `laravel-*` package,
   and every site page while the site lists one, says "Community package, not affiliated with Laravel." Each package
-  credits every project in `based_on` and shows "Used in production across multiple projects" only when
-  `trust_line = true`, an explicit opt-in (the default is false) set only once the released package runs in
-  production in at least two projects. Name Bowerbird (`used_in_bowerbird = true`) only for packages Bowerbird actually runs. Never
-  name other projects.
+  credits every project in `based_on`. It shows "Used in production across multiple projects" when `trust_line`
+  is true and names Bowerbird when `used_in_bowerbird` is true; both default to false, and setting either is the
+  owner's decision, which the site shows as given. Never name other projects.
 - **Facts come from the package, never from this repository.** The version and its date come from the changelog
   (Keep a Changelog headings), the licence, MSRV and framework range from the manifests, the links from the files
   that exist. The build fails when the catalog contradicts them: licence, `status` against the changelog, the
-  version against `Cargo.toml`, a released version missing from crates.io or the Go module proxy, or `trust_line`
-  before a release. Packages with `kit.toml` supply maintenance, the trust line and Bowerbird usage in their
+  version against `Cargo.toml`, or a released version missing from crates.io or the Go module proxy. Packages with `kit.toml` supply maintenance, the trust line and Bowerbird usage in their
   `[package]` table. Older packages supply them in the catalogue. The docs site validates a port with its pinned
   kit commit on the kit's main branch.
 - **Home pages stay factual.** `docs/home.toml` lives in the package repository and follows its README: every claim

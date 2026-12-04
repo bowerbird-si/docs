@@ -3,7 +3,7 @@
 sync.py calls `read_facts` for every package. Nothing here is hand-written: the version and its date come from
 the changelog, the licence, MSRV and framework range from the manifests, the links from the files that exist. A
 fact that the package's files don't state is left out. When the catalog contradicts the files (licence, status,
-version, a release missing from the registry, the trust line on an unreleased package), the build fails.
+version, a release missing from the registry), the build fails.
 
 Standard library only (Python 3.11+).
 """
@@ -235,8 +235,6 @@ def read_facts(package, checkout: Path, changelog_url: str, blob_url: Callable[[
         raise FactsError(f"{where}: the changelog has release {facts.version}, but the catalog says unreleased")
     if package.status != "unreleased" and not released:
         raise FactsError(f"{where}: the catalog says {package.status}, but the changelog has no release")
-    if package.trust_line and not released:
-        raise FactsError(f"{where}: trust_line is set, but the package has no release")
 
     primary = package.artifacts[0]
     links = [{"label": "Repository", "url": package.web_url}]
