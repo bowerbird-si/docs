@@ -10,9 +10,11 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
+import names  # noqa: E402
 import sync  # noqa: E402
 
 SHA = "a" * 40
@@ -125,9 +127,10 @@ class ConvertTest(unittest.TestCase):
 
 class PersonalNameSyncTest(unittest.TestCase):
     def test_a_personal_name_in_package_docs_fails(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        test_list = frozenset({names.digest("placeholder")})
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(names, "blocked", lambda: test_list):
             rewriter = sync.Rewriter(package(), Path(tmp), "https://oss.example", {})
-            rewriter.convert("# Title\n\n```text\nThanks to the owner\n```\n", sync.Doc(rel="docs/x.md", page="x"))
+            rewriter.convert("# Title\n\n```text\nThanks to Jane Placeholder\n```\n", sync.Doc(rel="docs/x.md", page="x"))
             self.assertTrue(any("personal name" in e for e in rewriter.errors), rewriter.errors)
 
 
