@@ -228,3 +228,21 @@ notice = "NOTICE"
 name = "mews/captcha"
 url = "https://github.com/mewebstudio/captcha"
 role = "The captcha package this ports: profiles, config keys, routes and validation, following version 3.5.1. Its bundled fonts ship with their own licences."
+
+[[package]]
+slug = "oxblade"
+name = "oxblade"
+title = "Blade templates"
+summary = "Laravel's Blade templates for Rust: Blade's markup and directives, Rust-style expressions, and the same HTML as Laravel renders."
+repo = "bowerbird-si/oxblade"
+ref = "ee68896e245b9553cc7d4ce5b7ed26df7041d8b9"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["oxblade", "oxblade-laravel", "oxblade-macros", "oxblade-mail", "oxblade-cli"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+
+[[package.based_on]]
+name = "Laravel Blade"
+url = "https://github.com/illuminate/view"
+role = "The template language this package implements: Blade's markup, directives and rendered HTML (illuminate/view, MIT)."
