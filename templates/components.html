@@ -21,11 +21,12 @@
   <p class="pkg-head__eyebrow">
     <a href="{{ url }}">{{ meta.name }}</a>
     <span class="badge badge--{{ meta.status }}">{{ meta.status_label }}</span>
+    <span class="pkg-head__eco">{{ meta.ecosystem_label }}</span>
   </p>
   {% if not compact %}
   <p class="pkg-head__summary">{{ meta.summary }}</p>
   <dl class="pkg-facts">
-    <div><dt>Crates</dt><dd>{% for crate in meta.crates %}<code>{{ crate }}</code>{% if not loop.last %} · {% endif %}{% endfor %}</dd></div>
+    <div><dt>{{ meta.artifacts_label }}</dt><dd>{% for artifact in meta.artifacts %}<code>{{ artifact }}</code>{% if not loop.last %} · {% endif %}{% endfor %}</dd></div>
     <div><dt>Based on</dt><dd>
       <ul class="credits">
       {% for credit in meta.based_on %}
@@ -40,7 +41,7 @@
   {% endif %}
   <p class="pkg-head__trust">
     {% if meta.trust_line %}{% if meta.used_in_bowerbird %}Used in production across multiple projects, including Bowerbird.{% else %}Used in production across multiple projects.{% endif %}{% endif %}
-    <span class="pkg-head__community">Community package, not affiliated with Laravel.</span>
+    {% if meta.laravel %}<span class="pkg-head__community">Community package, not affiliated with Laravel.</span>{% endif %}
   </p>
 </div>
 {% endcomponent package_header %}

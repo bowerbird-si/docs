@@ -1,6 +1,7 @@
 # bowerbird-si/docs: agent instructions
 
-The documentation site for the `bowerbird-si` open-source packages, served at <https://oss.bowerbird.si>.
+The documentation site for Bowerbird's open-source packages (the `bowerbird-si` organisation), served at
+<https://oss.bowerbird.si>. Packages can be for any ecosystem: Laravel for Rust, plain Rust, PHP, TypeScript and more.
 Zola 0.23 builds it, Pagefind adds search, and the ginger-sites deploy tool uploads it to Cloudflare Pages (project
 `bowerbird-oss`). The plan is the Linear project document "Docs site: plan" (project P-GIN-20, issue GIN-3065).
 The generator choice is recorded in [docs/decisions/0001-static-site-generator.md](docs/decisions/0001-static-site-generator.md).
@@ -10,13 +11,25 @@ The generator choice is recorded in [docs/decisions/0001-static-site-generator.m
 | Path | What |
 | --- | --- |
 | `packages.toml` | The public package catalog: the only source of package metadata. Approved, public packages only. |
-| `scripts/sync.py` | Fetches each package's docs at its pinned commit, rewrites links and anchors, writes `content/<slug>/` and the Markdown twins |
+| `scripts/sync.py` | Fetches each package at its pinned commit and writes its home page (`content/<slug>/_index.md`, from the package's `docs/home.toml`), its docs (`content/<slug>/docs/`, from `docs/*.md`) and the Markdown twins |
 | `scripts/build.sh` | sync → Zola → twins, `llms.txt`, `_headers` → Pagefind → strict checks (`scripts/postbuild.py`) |
 | `scripts/check.sh` | Everything a PR needs: unit tests, the publish-gate test, syntax, a strict production build |
 | `scripts/release.sh` | Releases `main` from an operator box (rz) |
 | `templates/`, `static/` | Tera 2 templates, CSS, the small JS (theme, search, copy buttons), fonts, the bird mark |
 | `content/_index.md`, `content/about.md` | The site's own pages. Everything else in `content/` is generated and ignored by git. |
 | `tests/` | `test_sync.py` (anchors, links, catalog) and `publish_gate.sh` (unapproved packages never reach production) |
+
+## URLs
+
+| URL | What | Source in the package repository |
+| --- | --- | --- |
+| `/<slug>/` | The package's home page: tagline, install, features, examples, credits, the docs index | `docs/home.toml` (optional; without it the catalog entry) |
+| `/<slug>/docs/` | The docs overview, the entry point of the docs | `docs/index.md`; its links set the navigation order |
+| `/<slug>/docs/<page>/` | One docs page | `docs/<page>.md` |
+| `/<slug>/docs/changelog/` | The changelog | `CHANGELOG.md` (when `changelog` is set) |
+| `/<slug>.md`, `/<slug>/docs.md`, `/<slug>/docs/<page>.md` | Markdown twins, linked from `llms.txt` | |
+
+Files and folders in `docs/` whose name starts with `_` or `.` (drafts, notes) are never published.
 
 ## Rules
 
@@ -27,9 +40,14 @@ The generator choice is recorded in [docs/decisions/0001-static-site-generator.m
   on the box (mode 0600), never in this repository: its name, repository and commit would leak through git history.
 - **Pin commits.** `ref` is a full 40-character SHA, ideally a release tag's commit, so the site never shows install
   steps for a crate that isn't published.
-- **Wording on every page:** "Community package, not affiliated with Laravel." Each package page credits every PHP
-  original in `based_on` and shows "Used in production across multiple projects" when `trust_line = true`. Name
-  Bowerbird (`used_in_bowerbird = true`) only for packages Bowerbird actually runs. Never name other projects.
+- **Ecosystem and wording.** Each package has an `ecosystem` (`laravel-rust`, `laravel-php`, `rust`, `php`,
+  `typescript`, `python`, `go`, `tool`); the home page groups packages by it. Every page of a `laravel-*` package,
+  and every site page while the site lists one, says "Community package, not affiliated with Laravel." Each package
+  credits every project in `based_on` and shows "Used in production across multiple projects" when
+  `trust_line = true`. Name Bowerbird (`used_in_bowerbird = true`) only for packages Bowerbird actually runs. Never
+  name other projects.
+- **Home pages stay factual.** `docs/home.toml` lives in the package repository and follows its README: every claim
+  and example must be true there. No marketing copy for Bowerbird Cloud on package pages.
 - **Public-site rules:** no email address, no `mailto:`, no personal names. Contact goes through GitHub issues (the
   Ginger contact form may come later). The checks fail the build on an email address or `mailto:`.
 - **Bowerbird Cloud slot:** `[extra.bowerbird]` in `zola.toml` (byline and CTA) stays off and empty until the owner
@@ -53,8 +71,9 @@ in a worktree under `~/Projects/worktrees/docs/<name>` and run `dev wt up` first
 
 ## Releases
 
-GitHub Actions doesn't run on the `bowerbird-si` organisation yet (the Jog GitHub app isn't installed there), so
-PR checks run locally (`scripts/check.sh`) and releases run from rz with `scripts/release.sh`:
+PR checks run in GitHub Actions (`.github/workflows/check.yml`, `scripts/check.sh` on `ubuntu-24.04`, no credentials):
+`bowerbird-si` repositories use GitHub-hosted runners, not Jog (owner decision, 2026-12-04), so the Ginger
+workflow policy's Jog-only runner rule does not apply here. Releases run from rz with `scripts/release.sh`:
 
 - it releases only a clean `main` equal to `origin/main`, one release at a time (a lock);
 - it uses the private ginger-sites deploy tool at a pinned commit, exported into `.cache/`, never vendored here;
@@ -71,4 +90,4 @@ Bowerbird Cloudflare account and is managed with OpenTofu in bwb-cloud (`infra/l
 ## Git
 
 Branches `docs/gin-<id>-<slug>`; every PR carries a `Linear: GIN-<id>` line (never an epic). Merge your own PR once
-`scripts/check.sh` passes and the preview is verified at 1440 and 390 px in both themes.
+the `check` workflow passes and the preview is verified at 1440 and 390 px in both themes.

@@ -1,10 +1,12 @@
-{#- Body shared by a package overview (section) and its pages. The including template sets `meta` (the package
-    section's extra), `pkg` (the package section), `doc` (the page or section shown) and `is_overview`. -#}
+{#- Body shared by a package's docs overview (section) and its docs pages. The including template sets `meta` (the
+    package home section's extra), `home` (the package home section), `pkg` (the docs section), `doc` (the page or
+    section shown) and `is_overview`. -#}
 <div class="docs">
-  <nav class="docs-nav" aria-label="{{ meta.name }} pages">
+  <nav class="docs-nav" aria-label="{{ meta.name }} documentation">
     <details class="docs-nav__details" data-docs-nav open>
-      <summary class="docs-nav__summary">{{ meta.short_title }}: pages</summary>
+      <summary class="docs-nav__summary">{{ meta.short_title }}: docs</summary>
       <ul class="docs-nav__list">
+        <li><a class="docs-nav__home" href="{{ home.permalink }}">← {{ meta.name }}</a></li>
         <li><a href="{{ pkg.permalink }}"{% if is_overview %} aria-current="page"{% endif %}>Overview</a></li>
         {% for p in pkg.pages %}
         <li><a href="{{ p.permalink }}"{% if not is_overview and p.permalink == doc.permalink %} aria-current="page"{% endif %}>{{ p.title }}</a></li>
@@ -15,10 +17,10 @@
 
   <main id="content" class="docs-main">
     <nav class="crumbs" aria-label="Breadcrumb">
-      <a href="/">Packages</a><span aria-hidden="true">/</span><a href="{{ pkg.permalink }}">{{ meta.name }}</a>{% if not is_overview %}<span aria-hidden="true">/</span><span aria-current="page">{{ doc.title }}</span>{% endif %}
+      <a href="/">Packages</a><span aria-hidden="true">/</span><a href="{{ home.permalink }}">{{ meta.name }}</a><span aria-hidden="true">/</span>{% if is_overview %}<span aria-current="page">Docs</span>{% else %}<a href="{{ pkg.permalink }}">Docs</a><span aria-hidden="true">/</span><span aria-current="page">{{ doc.title }}</span>{% endif %}
     </nav>
-    <h1 class="doc-title" data-pagefind-meta="title">{% if is_overview %}{{ meta.name }}{% else %}{{ doc.title }}{% endif %}</h1>
-    {{ <package_header meta={meta} url={pkg.permalink} compact={not is_overview} /> }}
+    <h1 class="doc-title" data-pagefind-meta="title">{{ doc.title }}</h1>
+    {{ <package_header meta={meta} url={home.permalink} compact={not is_overview} /> }}
     <article class="prose" data-pagefind-body data-pagefind-filter="package:{{ meta.name }}">
       {{ doc.content | safe }}
     </article>
