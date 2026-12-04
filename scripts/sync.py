@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pull each package's docs into content/ from its repository at a pinned commit.
 
-    scripts/sync.py check-package <dir> --slug S --ecosystem E [--entry FILE] [--registry] [--json]
+    scripts/sync.py check-package <dir> --slug S --ecosystem E [--entry FILE] [--kit-dir DIR] [--registry] [--json]
     scripts/sync.py --base-url https://oss.bowerbird.si             # production: public catalog only
     scripts/sync.py --base-url <url> --preview [--overlay <file>]   # tailnet preview: public catalog + private overlay
 
@@ -21,6 +21,8 @@ Standard library only (Python 3.11+).
 from __future__ import annotations
 
 import argparse
+import hashlib
+import importlib
 import json
 import os
 import posixpath
@@ -34,7 +36,7 @@ import unicodedata
 from datetime import UTC, datetime
 from urllib.parse import unquote
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import facts as package_facts
@@ -46,6 +48,7 @@ BUILD = ROOT / ".build"
 # The site's own pages; everything else in content/ is generated.
 SITE_PAGES = ("about", "how-we-build", "testing-against-php", "versioning", "security")
 TRACKED_CONTENT = {"_index.md", *(f"{page}.md" for page in SITE_PAGES)}
+KIT_REPO = "https://github.com/bowerbird-si/.github.git"
 DEFAULT_OVERLAY = Path.home() / ".config/bowerbird-oss/packages.preview.toml"
 
 # Top-level URL segments the site itself uses; a package slug may not take one.
@@ -115,6 +118,7 @@ class Package:
     exclude: list[str] = field(default_factory=list)
     home: str = ""          # repository path of the home page data; default <docs_dir>/home.toml
     source: str = "public"  # public | overlay
+    catalog_claims: dict = field(default_factory=dict)
 
     @property
     def eco(self) -> dict:
@@ -134,6 +138,9 @@ def _req(entry: dict, key: str, kind: type, where: str):
     if not isinstance(value, kind) or (kind is str and not value):
         raise SyncError(f"{where}: `{key}` must be a non-empty {kind.__name__}")
     return value
+
+
+CLAIMS = ("maintenance", "trust_line", "used_in_bowerbird")
 
 
 def parse_package(entry: dict, where: str, source: str, allow_local: bool) -> Package:
@@ -179,8 +186,8 @@ def parse_package(entry: dict, where: str, source: str, allow_local: bool) -> Pa
     for flag in ("used_in_bowerbird", "trust_line"):
         if not isinstance(entry.get(flag, False), bool):
             raise SyncError(f"{where}: `{flag}` must be true or false")
-    maintenance = _req(entry, "maintenance", str, where)
-    if maintenance not in package_facts.MAINTENANCE:
+    maintenance = _req(entry, "maintenance", str, where) if "maintenance" in entry else ""
+    if maintenance and maintenance not in package_facts.MAINTENANCE:
         raise SyncError(f"{where}: maintenance must be one of {sorted(package_facts.MAINTENANCE)}")
     docs_dir = _req(entry, "docs_dir", str, where).strip("/")
     if ".." in docs_dir.split("/"):
@@ -195,6 +202,7 @@ def parse_package(entry: dict, where: str, source: str, allow_local: bool) -> Pa
         changelog=entry.get("changelog"), notice=entry.get("notice"),
         extra_pages=list(entry.get("extra_pages", [])), exclude=list(entry.get("exclude", [])),
         home=entry.get("home") or f"{docs_dir}/home.toml", source=source,
+        catalog_claims={key: entry[key] for key in CLAIMS if key in entry},
     )
 
 
@@ -249,6 +257,62 @@ def fetch(package: Package, cache: Path, anonymous: bool) -> Path:
     if head != package.ref:
         raise SyncError(f"{package.repo}: fetched {head}, expected {package.ref}")
     return dest
+
+
+def fetch_kit(ref: str, cache: Path, *, allow_local: bool) -> Path:
+    url = os.environ.get("BWB_OSS_KIT_REPO", KIT_REPO)
+    if url != KIT_REPO and not (allow_local and url.startswith("file://")):
+        raise SyncError("BWB_OSS_KIT_REPO only accepts file:// with --allow-local-repos")
+    repo_key = hashlib.sha256(url.encode()).hexdigest()
+    dest = cache / repo_key / ref
+    dest.mkdir(parents=True, exist_ok=True)
+    main = "refs/remotes/origin/main"
+    fetch_main = ["fetch", "-q", "--no-tags", url, f"+refs/heads/main:{main}"]
+    if not (dest / ".git").is_dir():
+        _git(["init", "-q"], dest, anonymous=True)
+        _git([*fetch_main, "--depth=1"], dest, anonymous=True)
+    else:
+        _git(fetch_main, dest, anonymous=True)
+    # Fetch only main. A shallow boundary cannot prove ancestry, so deepen until
+    # Git proves the pin is reachable or main's history is exhausted.
+    depth = 1
+    while subprocess.run(["git", "merge-base", "--is-ancestor", ref, main], cwd=dest,
+                         capture_output=True).returncode:
+        if _git(["rev-parse", "--is-shallow-repository"], dest, anonymous=True).strip() != "true":
+            raise SyncError(f"kit commit {ref} is not an ancestor of the kit's main")
+        _git([*fetch_main, f"--deepen={depth}"], dest, anonymous=True)
+        depth *= 2
+    _git(["checkout", "-q", "--detach", ref], dest, anonymous=True)
+    return dest
+
+
+def import_kit_parity(root: Path, ref: str):
+    key = (root, ref)
+    if key in KIT_PARITY:
+        return KIT_PARITY[key]
+    if not all((root / "kit" / file).is_file() for file in ("__init__.py", "parity.py")):
+        raise SyncError(f"kit {ref[:12]} has no kit.parity package")
+    previous_path = sys.path[:]
+    sys.path.insert(0, str(root))
+    try:
+        # kit.parity imports .util. Evict both before and after the import so
+        # each pin resolves against its own checkout.
+        clear_kit_modules()
+        module = importlib.import_module("kit.parity")
+    finally:
+        sys.path[:] = previous_path
+        clear_kit_modules()
+    KIT_PARITY[key] = module
+    return module
+
+
+def clear_kit_modules() -> None:
+    for name in tuple(sys.modules):
+        if name == "kit" or name.startswith("kit."):
+            del sys.modules[name]
+
+
+KIT_PARITY: dict = {}
 
 
 def commit_date(checkout: Path) -> str:
@@ -569,7 +633,9 @@ def nav_order(index_text: str, docs_dir: str, available: set[str]) -> list[str]:
 
 
 def build_package(package: Package, checkout: Path, base_url: str, *, content_root: Path = CONTENT,
-                  build_root: Path = BUILD, check_registry: bool = True) -> dict:
+                  build_root: Path = BUILD, check_registry: bool = True, kit_dir: Path | None = None,
+                  local_check: bool = False, allow_local: bool = False) -> dict:
+    package, kit_ref, lifecycle = package_kit_metadata(package, checkout, local_check)
     docs = checkout / package.docs_dir
     if not docs.is_dir() or docs.is_symlink():
         raise SyncError(f"{package.slug}: {package.docs_dir}/ is missing at {package.ref[:12]}")
@@ -636,6 +702,8 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
     except package_facts.FactsError as error:
         raise SyncError(str(error)) from error
     home = load_home(package, checkout)
+    port, badge = read_parity(package, checkout, kit_ref, kit_dir, local_check, allow_local)
+    parity_summary = port_summary(port) if port else ""
     pkg_dir = content_root / package.slug
     out_dir = pkg_dir / "docs"
     out_dir.mkdir(parents=True)
@@ -686,7 +754,11 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
         meta.append("features = []")
     for link in facts.links:
         meta += ["[[extra.links]]", f"label = {toml_str(link['label'])}", f"url = {toml_str(link['url'])}"]
-    meta += jsonld_front(facts, package)
+    meta += jsonld_front(facts, package, port)
+    if port:
+        meta += parity_front(port, rewriter)
+    if lifecycle:
+        meta += ["[extra.lifecycle]", *(f"{key} = {toml_str(value)}" for key, value in lifecycle.items())]
     for credit in package.based_on:
         meta += ["[[extra.based_on]]", f"name = {toml_str(credit['name'])}", f"url = {toml_str(credit['url'])}",
                  f"role = {toml_str(credit['role'])}"]
@@ -698,7 +770,7 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
                   f"source_url = {toml_str(rewriter.github_url(package.home) if home['present'] else package.web_url)}",
                   *meta, "+++"]
     (pkg_dir / "_index.md").write_text("\n".join(home_front) + "\n\n" + home["examples_md"])
-    write_home_twin(package, home, home_description, base_url, facts, build_root)
+    write_home_twin(package, home, home_description, base_url, facts, build_root, parity_summary)
 
     manifest_pages = [{
         "page": "home", "title": package.name, "description": summarise(home_description),
@@ -717,7 +789,7 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
                   f"twin = {toml_str(twin_path(package.slug, doc.page))}", "+++"]
         target = out_dir / ("_index.md" if doc.page == "" else f"{doc.page}.md")
         target.write_text("\n".join(front) + "\n\n" + doc.zola_body)
-        write_twin(package, doc, description, source_url, base_url, facts, build_root)
+        write_twin(package, doc, description, source_url, base_url, facts, build_root, parity_summary)
         manifest_pages.append({
             "page": doc.page or "overview", "title": doc.title, "description": description,
             "url": base_url + docs_path(package.slug, doc.page), "twin": base_url + twin_path(package.slug, doc.page),
@@ -730,6 +802,9 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
         "based_on": package.based_on, "used_in_bowerbird": package.used_in_bowerbird,
         "trust_line": package.trust_line, "artifacts": package.artifacts, "updated": updated,
         "license": package.license, "facts": facts.summary(), "pages": manifest_pages,
+        "status_label": STATUSES[package.status], "maintenance_label": facts.maintenance_label,
+        "version": facts.version, "released": facts.released, "parity_level": port.level if port else "",
+        **({"parity_summary": parity_summary, "parity_badge": badge} if port else {}),
     }
 
 
@@ -849,10 +924,130 @@ def facts_front(facts: package_facts.Facts) -> list[str]:
     ]
 
 
-def jsonld_front(facts: package_facts.Facts, package: Package) -> list[str]:
+def package_kit_metadata(package: Package, checkout: Path, local_check: bool) -> tuple[Package, str, dict]:
+    path = checkout / "kit.toml"
+    parity_path = checkout / "parity.toml"
+    has_parity = parity_path.exists() or parity_path.is_symlink()
+    where = f"{package.slug}: kit.toml"
+    if not path.exists() and not path.is_symlink():
+        if has_parity:
+            raise SyncError(f"{where} with a valid [kit] commit is required for parity.toml")
+        if not package.maintenance:
+            raise SyncError(f"{package.slug}: the catalogue must set maintenance for a package without kit.toml")
+        return package, "", {}
+    if path.is_symlink() or not path.is_file():
+        raise SyncError(f"{where} must be a regular file")
+    data = tomllib.loads(path.read_text())
+    pin = _req(_req(data, "kit", dict, where), "commit", str, where)
+    if not SHA_RE.fullmatch(pin):
+        raise SyncError(f"{where}: [kit] commit must be a full 40-character commit SHA")
+    meta = _req(data, "package", dict, where)
+    for key in ("slug", "name"):
+        if meta.get(key) != getattr(package, key):
+            raise SyncError(f"{where}: [package] {key} must match the catalogue")
+    language = _req(meta, "language", str, where)
+    if language not in {"rust", "go"}:
+        raise SyncError(f"{where}: [package] language must be rust or go")
+    laravel = _req(meta, "laravel", bool, where)
+    ecosystem = f"laravel-{language}" if laravel else language
+    if package.ecosystem != ecosystem:
+        raise SyncError(f"{where}: catalogue ecosystem must be {ecosystem!r}")
+    kind = meta.get("kind")
+    if kind not in ("port", "original"):
+        raise SyncError(f"{where}: [package] kind must be port or original")
+    if (kind == "port") != has_parity:
+        raise SyncError(f"{where}: ports require parity.toml and original packages cannot have one")
+    claims = {key: _req(meta, key, str if key == "maintenance" else bool, where) for key in CLAIMS}
+    for key, value in package.catalog_claims.items():
+        if not local_check:
+            raise SyncError(f"{where}: remove {key} from the catalogue; kit.toml supplies it")
+        if value != claims[key]:
+            raise SyncError(f"{where}: --entry {key} differs from [package] {key}")
+    maintenance = claims["maintenance"]
+    if maintenance not in package_facts.MAINTENANCE:
+        raise SyncError(f"{where}: maintenance must be one of {sorted(package_facts.MAINTENANCE)}")
+    lifecycle = {}
+    if maintenance == "unmaintained":
+        info = _req(data, "lifecycle", dict, where)
+        lifecycle = {key: _plain(info.get(key), f"{where} [lifecycle] {key}", 500, required=True)
+                     for key in ("last_supported_framework", "successor", "security_reports")}
+        if names.contains(" ".join(lifecycle.values())):
+            raise SyncError(f"{where}: [lifecycle] contains a personal name")
+    return replace(package, **claims), pin if has_parity else "", lifecycle
+
+
+def read_parity(package: Package, checkout: Path, ref: str, kit_dir: Path | None, local_check: bool,
+                allow_local: bool):
+    if not ref:
+        return None, ""
+    path = checkout / "parity.toml"
+    if path.is_symlink() or not path.is_file():
+        raise SyncError(f"{package.slug}: parity.toml must be a regular file")
+    if local_check and kit_dir is None:
+        raise SyncError(f"{package.slug}: pass --kit-dir to validate parity.toml without fetching the kit")
+    root = kit_dir if kit_dir is not None else fetch_kit(ref, ROOT / ".cache/kit", allow_local=allow_local)
+    try:
+        kit = import_kit_parity(root, ref)
+        port = kit.load(checkout)
+        problems = kit.validate(port)
+        badge = kit.badge(port) if not problems else {}
+    except Exception as error:
+        raise SyncError(f"{package.slug}: {error}") from error
+    if problems:
+        raise SyncError(f"{package.slug}:\n  " + "\n  ".join(problems))
+    if (not isinstance(badge, dict) or type(badge.get("schemaVersion")) is not int or badge["schemaVersion"] != 1
+            or badge.get("label") != "PHP parity" or badge.get("color") not in ("brightgreen", "green", "yellow")
+            or not isinstance(badge.get("message"), str)):
+        raise SyncError(f"{package.slug}: the kit returned an invalid PHP parity badge")
+    public_text = " ".join((path.read_text(), json.dumps(badge, ensure_ascii=False), port_environment(port)))
+    if names.contains(public_text):
+        raise SyncError(f"{package.slug}: parity data contains a personal name")
+    # Fixture source pins and image digests use @, but are not email addresses.
+    published = [port.package, port.version, port.url, badge["message"], port_environment(port)]
+    published.extend(f"{row.id} {row.upstream} {row.reason}" for row in port.abilities)
+    if any(EMAIL_RE.search(text) or "mailto:" in text.lower() for text in published):
+        raise SyncError(f"{package.slug}: parity data contains an email address or mailto: link")
+    return port, json.dumps(badge, ensure_ascii=False)
+
+
+def port_summary(port) -> str:
+    c = port.counts()
+    return (f"PHP parity: {port.level} ({c['covered']} covered, {c['diverged']} diverged, "
+            f"{c['planned']} planned of {len(port.abilities)} abilities; {port.fixture_count:,} fixtures; "
+            f"follows {port.package} {port.version}; verified {port.verified.isoformat()})")
+
+
+def port_environment(port) -> str:
+    env = [f"PHP {port.php}"] if port.php else []
+    env += [f"{name} {version}" for name, version in sorted(port.packages.items())]
+    return ", ".join(env)
+
+
+def parity_front(port, rewriter: Rewriter) -> list[str]:
+    fields = {
+        "package": port.package, "version": port.version, "commit": port.commit[:12], "url": port.url,
+        "level": port.level, "fixtures": f"{port.fixture_count:,}", "verified": port.verified.isoformat(),
+        "environment": port_environment(port), "source": rewriter.github_url("parity.toml"),
+        "abilities": len(port.abilities), **port.counts(),
+    }
+    out = ["[extra.parity]", *(f"{key} = {json.dumps(value, ensure_ascii=False)}" for key, value in fields.items())]
+    for row in port.abilities:
+        out += ["[[extra.parity.coverage]]", f"id = {toml_str(row.id)}", f"upstream = {toml_str(row.upstream)}",
+                f"status = {toml_str(row.status)}", f"core = {str(row.core).lower()}",
+                f"tests = {len(row.tests)}", f"reason = {toml_str(row.reason)}"]
+    return out
+
+
+def jsonld_front(facts: package_facts.Facts, package: Package, port=None) -> list[str]:
     """Extra SoftwareSourceCode properties, only those the package's files state. The template spreads them in.
     schema.org has softwareRequirements on SoftwareApplication only, so it goes on the targetProduct."""
     ld = ["[extra.ld]"]
+    if port:
+        upstream = {"@type": "SoftwareSourceCode", "name": port.package, "version": port.version,
+                    "codeRepository": port.url}
+        sources = [toml_str(credit["url"]) for credit in package.based_on]
+        sources.append("{ " + ", ".join(f"{toml_str(key)} = {toml_str(value)}" for key, value in upstream.items()) + " }")
+        ld.append("isBasedOn = [" + ", ".join(sources) + "]")
     if facts.language:
         ld.append(f"programmingLanguage = {toml_str(facts.language)}")
     if facts.version:
@@ -869,7 +1064,7 @@ def jsonld_front(facts: package_facts.Facts, package: Package) -> list[str]:
     return ld
 
 
-def twin_header(package: Package, facts: package_facts.Facts) -> list[str]:
+def twin_header(package: Package, facts: package_facts.Facts, parity_summary: str = "") -> list[str]:
     credits = "; ".join(f"[{c['name']}]({c['url']}): {c['role']}" for c in package.based_on)
     links = ", ".join(f"[{link['label']}]({link['url']})" for link in facts.links)
     lines = [
@@ -879,6 +1074,8 @@ def twin_header(package: Package, facts: package_facts.Facts) -> list[str]:
         f"- Links: {links}",
         f"- Based on: {credits}",
     ]
+    if parity_summary:
+        lines.append(f"- {parity_summary}")
     trust = trust_text(package)
     if trust:
         lines.append(f"- {trust}")
@@ -888,8 +1085,8 @@ def twin_header(package: Package, facts: package_facts.Facts) -> list[str]:
 
 
 def write_home_twin(package: Package, home: dict, description: str, base_url: str,
-                    facts: package_facts.Facts, build_root: Path = BUILD) -> None:
-    lines = [f"# {package.name}", "", f"> {description}", "", *twin_header(package, facts),
+                    facts: package_facts.Facts, build_root: Path = BUILD, parity_summary: str = "") -> None:
+    lines = [f"# {package.name}", "", f"> {description}", "", *twin_header(package, facts, parity_summary),
              f"- HTML version: {base_url}/{package.slug}/",
              f"- Documentation: {base_url}{twin_path(package.slug, '')}", ""]
     if home["lead"]:
@@ -907,7 +1104,7 @@ def write_home_twin(package: Package, home: dict, description: str, base_url: st
 
 
 def write_twin(package: Package, doc: Doc, description: str, source_url: str, base_url: str,
-               facts: package_facts.Facts, build_root: Path = BUILD) -> None:
+               facts: package_facts.Facts, build_root: Path = BUILD, parity_summary: str = "") -> None:
     page_url = base_url + docs_path(package.slug, doc.page)
     heading = f"{doc.title} ({package.name})" if doc.page else f"{package.name} documentation"
     lines = [
@@ -915,7 +1112,7 @@ def write_twin(package: Package, doc: Doc, description: str, source_url: str, ba
         "",
         f"> {description}",
         "",
-        *twin_header(package, facts),
+        *twin_header(package, facts, parity_summary),
         f"- HTML version: {page_url}",
         f"- Source: {source_url}",
         "",
@@ -975,10 +1172,12 @@ def check_entry(checkout: Path, slug: str, ecosystem: str, entry_path: Path | No
         "slug": slug, "ecosystem": ecosystem, "name": name, "artifacts": artifacts, "repo": f"bowerbird-si/{name}",
         "ref": head.stdout.strip() if head.returncode == 0 else "0" * 40, "docs_dir": "docs",
         "status": "alpha" if history else "unreleased", "license": license_, "changelog": changelog,
-        "notice": "NOTICE" if (checkout / "NOTICE").is_file() else None, "maintenance": "active",
+        "notice": "NOTICE" if (checkout / "NOTICE").is_file() else None,
         "title": name, "summary": name,
         "based_on": [{"name": "upstream", "url": "https://example.invalid/", "role": "check-package placeholder"}],
     }
+    if not (checkout / "kit.toml").exists():
+        entry["maintenance"] = "active"
     return parse_package(entry | overrides, where, "public", allow_local=False)
 
 
@@ -988,6 +1187,7 @@ def check_package(argv: list[str]) -> int:
     parser.add_argument("--slug", required=True)
     parser.add_argument("--ecosystem", required=True, choices=ECOSYSTEMS)
     parser.add_argument("--entry", type=Path, help="override inferred values with real catalogue metadata")
+    parser.add_argument("--kit-dir", type=Path, help="local kit checkout for validating a port offline")
     parser.add_argument("--registry", action="store_true", help="check released versions on public registries")
     parser.add_argument("--json", action="store_true", help="emit a JSON result")
     args = parser.parse_args(argv)
@@ -1000,7 +1200,8 @@ def check_package(argv: list[str]) -> int:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             built = build_package(package, checkout, "https://oss.bowerbird.si", content_root=root / "content",
-                                  build_root=root / "build", check_registry=args.registry)
+                                  build_root=root / "build", check_registry=args.registry, local_check=True,
+                                  kit_dir=args.kit_dir.resolve() if args.kit_dir else None)
             pages = built["pages"]
     except (SyncError, package_facts.FactsError, OSError, ValueError) as error:
         errors = [line.strip() for line in str(error).splitlines() if line.strip()]
@@ -1032,14 +1233,14 @@ def main(argv: list[str]) -> int:
             anonymous = not args.preview or package.source == "public"
             cache = ROOT / ".cache" / ("public-repos" if anonymous else "preview-repos")
             checkout = fetch(package, cache, anonymous=anonymous and not package.is_local)
-            built = build_package(package, checkout, base_url)
+            built = build_package(package, checkout, base_url, allow_local=args.allow_local_repos)
             manifest["packages"].append(built)
             manifest["has_laravel"] = manifest["has_laravel"] or built["laravel"]
             print(f"synced {package.slug} ({package.repo} @ {package.ref[:12]}, {package.source})")
         (BUILD / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
         if not packages:
             print("synced 0 packages")
-    except SyncError as error:
+    except (SyncError, ValueError, OSError) as error:
         print(f"sync: {error}", file=sys.stderr)
         return 1
     return 0

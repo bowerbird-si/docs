@@ -51,9 +51,10 @@ Files and folders in `docs/` whose name starts with `_` or `.` (drafts, notes) a
 - **Facts come from the package, never from this repository.** The version and its date come from the changelog
   (Keep a Changelog headings), the licence, MSRV and framework range from the manifests, the links from the files
   that exist. The build fails when the catalog contradicts them: licence, `status` against the changelog, the
-  version against `Cargo.toml`, a released version missing from crates.io, `trust_line` before a release. Only
-  `maintenance` (`active`, `maintenance`, `unmaintained`) is stated in the catalog, until the package kit gives
-  it a home in the package repository.
+  version against `Cargo.toml`, a released version missing from crates.io or the Go module proxy, or `trust_line`
+  before a release. Packages with `kit.toml` supply maintenance, the trust line and Bowerbird usage in their
+  `[package]` table. Older packages supply them in the catalogue. The docs site validates a port with its pinned
+  kit commit on the kit's main branch.
 - **Home pages stay factual.** `docs/home.toml` lives in the package repository and follows its README: every claim
   and example must be true there. No marketing copy for Bowerbird Cloud on package pages.
 - **Public-site rules:** no email address, no `mailto:`, no personal names. Contact goes through GitHub issues (the
@@ -76,13 +77,13 @@ Files and folders in `docs/` whose name starts with `_` or `.` (drafts, notes) a
 scripts/build.sh --preview     # tailnet preview with the private overlay, at this checkout's dev URL
 scripts/build.sh               # production build (public catalog only, anonymous fetches, strict checks)
 scripts/check.sh               # what a PR must pass
-scripts/sync.py check-package <dir> --slug S --ecosystem E [--entry FILE] [--registry] [--json]
+scripts/sync.py check-package <dir> --slug S --ecosystem E [--entry FILE] [--kit-dir DIR] [--registry] [--json]
 scripts/release.sh             # release main (operator box only)
 ```
 
 The package kit's `oss-check` calls `check-package`. Its inferred defaults let the checks run on unpublished
 checkouts. Real values come from the catalogue and can be supplied with `--entry`. Registry checks require
-`--registry`.
+`--registry`. For a port, pass the local kit checkout with `--kit-dir`.
 
 Preview: each checkout is served as a static site by `dev` (`dev.toml`: `stack = "static"`, `root = "public"`). Work
 in a worktree under `~/Projects/worktrees/docs/<name>` and run `dev wt up` first: it gets its own URL,

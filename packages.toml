@@ -1,5 +1,6 @@
 # The package catalog: the single source of package metadata for oss.bowerbird.si. Packages for any ecosystem
 # (Laravel for Rust, plain Rust, PHP, TypeScript, …) live here.
+# Packages with kit.toml set maintenance, trust_line and used_in_bowerbird in [package] there.
 #
 # List a package here only once it is approved for publication (its approval-gate issue in Linear project
 # P-GIN-20 is done) and its repository is public. Production builds fetch every entry anonymously, so an entry

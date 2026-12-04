@@ -1,0 +1,153 @@
+"""Verify parity imports, kit metadata and rendered package facts.
+Copyright (c) Bowerbird SI.
+"""
+
+import json
+import subprocess
+import sys
+import tempfile
+import tomllib
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from parity_fixture import KIT_CONFIG, PARITY, STUB, commit, git, make_kit, make_port
+
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+import sync
+
+
+class ParityTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.kit = self.root / "upstream-kit"
+        self.ref = make_kit(self.kit)
+        self.port = self.root / "port"
+        (self.port / "docs").mkdir(parents=True)
+        (self.port / "docs/index.md").write_text("# Captcha\n\nA port for the parity checks.\n")
+        (self.port / "LICENSE").write_text("MIT License\n")
+        (self.port / "Cargo.toml").write_text('[package]\nname = "captcha"\nversion = "0.1.0"\nlicense = "MIT"\n')
+        make_port(self.port, self.ref, "captcha", "captcha")
+
+    def test_imports_each_reachable_pin_as_its_own_package(self):
+        (self.kit / "kit/util.py").write_text('VERSION_MARKER = "second kit commit"\n')
+        newer = commit(self.kit, "Second kit version")
+        remote = self.kit.as_uri()
+        with patch.dict("os.environ", BWB_OSS_KIT_REPO=remote):
+            with self.assertRaisesRegex(sync.SyncError, "only accepts file://"):
+                sync.fetch_kit(self.ref, self.root / "cache", allow_local=False)
+            first = sync.fetch_kit(self.ref, self.root / "cache", allow_local=True)
+            second = sync.fetch_kit(newer, self.root / "cache", allow_local=True)
+        paths = sys.path[:]
+        self.assertEqual(sync.import_kit_parity(first, self.ref).VERSION_MARKER, "first kit commit")
+        self.assertEqual(sync.import_kit_parity(second, newer).VERSION_MARKER, "second kit commit")
+        self.assertIs(sync.import_kit_parity(first, self.ref), sync.import_kit_parity(first, self.ref))
+        self.assertEqual(sys.path, paths)
+        self.assertFalse(any(name == "kit" or name.startswith("kit.") for name in sys.modules))
+
+    def test_rejects_pin_outside_main(self):
+        git(self.kit, "switch", "-qc", "unmerged")
+        (self.kit / "kit/parity.py").write_text('raise RuntimeError("unmerged code ran")\n')
+        unmerged = commit(self.kit, "Unmerged kit version")
+        with patch.dict("os.environ", BWB_OSS_KIT_REPO=self.kit.as_uri()):
+            with self.assertRaisesRegex(sync.SyncError, "is not an ancestor"):
+                sync.fetch_kit(unmerged, self.root / "cache", allow_local=True)
+
+    def test_port_summary_and_jsonld(self):
+        package = sync.check_entry(self.port, "captcha", "rust", None)
+        out = self.root / "out"
+        result = sync.build_package(package, self.port, "https://oss.bowerbird.si", content_root=out,
+                                    build_root=self.root / "build", kit_dir=self.kit, local_check=True)
+        self.assertEqual(result["parity_summary"], "PHP parity: core (1 covered, 1 diverged, 1 planned of 3 abilities; "
+                         "1,204 fixtures; follows mews/captcha 3.5.1; verified 2026-12-04)")
+        self.assertEqual(result["maintenance_label"], "Active")
+        front = tomllib.loads((out / "captcha/_index.md").read_text().split("+++")[1])["extra"]
+        self.assertEqual(front["parity"]["environment"], "PHP 8.3, mews/captcha 3.5.1")
+        self.assertEqual(front["parity"]["coverage"][0]["tests"], 2)
+        self.assertEqual(front["ld"]["isBasedOn"], [
+            "https://example.invalid/",
+            {"@type": "SoftwareSourceCode", "name": "mews/captcha", "version": "3.5.1",
+             "codeRepository": "https://github.com/mewebstudio/captcha"},
+        ])
+        self.assertNotIn("level", front["ld"])
+
+    def check_package(self, *args):
+        return subprocess.run([sys.executable, str(SCRIPTS / "sync.py"), "check-package", str(self.port),
+                               "--slug", "captcha", "--ecosystem", "rust", "--kit-dir", str(self.kit), "--json", *args],
+                              capture_output=True, text=True)
+
+    def test_validation_errors_and_bad_badges_fail(self):
+        path = self.port / "parity.toml"
+        path.write_text(PARITY.replace("schema = 1", "schema = 2"))
+        result = self.check_package()
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("stub validator rejected schema", json.loads(result.stdout)["errors"])
+        path.write_text(PARITY)
+        (self.kit / "kit/parity.py").write_text(STUB.replace('"PHP parity"', '"Unexpected label"'))
+        result = self.check_package()
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("invalid PHP parity badge", result.stdout)
+
+    def test_followers_do_not_need_regeneration_or_environment_tables(self):
+        head, rest = PARITY.split("[environment]", 1)
+        _, tail = rest.split("[fixtures]\n", 1)
+        (self.port / "parity.toml").write_text(head + "[fixtures]\n" + tail.replace(
+            'source = "self"', f'source = "github.com/bowerbird-si/demo@{self.ref}:conformance/cases"\n'
+            'path = "conformance/cases"'))
+        result = self.check_package()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_port_requires_kit_and_pin(self):
+        path = self.port / "kit.toml"
+        path.unlink()
+        self.assertIn("valid [kit] commit is required", self.check_package().stdout)
+        path.write_text(KIT_CONFIG.format(ref="invalid", name="captcha", slug="captcha"))
+        self.assertIn("must be a full 40-character commit SHA", self.check_package().stdout)
+
+    def test_kit_identity_kind_and_lifecycle_are_checked(self):
+        config = KIT_CONFIG.format(ref=self.ref, name="captcha", slug="captcha")
+        path = self.port / "kit.toml"
+        for original, changed, message in [
+            ('name = "captcha"', 'name = "other"', "name must match"),
+            ('slug = "captcha"', 'slug = "other"', "slug must match"),
+            ('laravel = false', 'laravel = true', "ecosystem must be 'laravel-rust'"),
+            ('kind = "port"', 'kind = "original"', "original packages cannot have one"),
+            ('maintenance = "active"', 'maintenance = "unmaintained"', "lifecycle"),
+            ('trust_line = false', 'trust_line = true', "package has no release"),
+        ]:
+            with self.subTest(message=message):
+                path.write_text(config.replace(original, changed))
+                result = self.check_package()
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(message, " ".join(json.loads(result.stdout)["errors"]))
+        path.write_text(config.replace('maintenance = "active"', 'maintenance = "unmaintained"') +
+                        '\n[lifecycle]\nlast_supported_framework = "0.2.x"\nsuccessor = "None"\n'
+                        'security_reports = "Use private vulnerability reporting."\n')
+        package = sync.check_entry(self.port, "captcha", "rust", None)
+        effective, _, lifecycle = sync.package_kit_metadata(package, self.port, local_check=True)
+        self.assertEqual(effective.maintenance, "unmaintained")
+        self.assertEqual(lifecycle["last_supported_framework"], "0.2.x")
+        (self.port / "parity.toml").unlink()
+        result = self.check_package()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("ports require parity.toml", result.stdout)
+
+    def test_entry_claims_must_agree_with_kit(self):
+        entry = self.root / "entry.toml"
+        entry.write_text('maintenance = "active"\ntrust_line = false\nused_in_bowerbird = false\n')
+        result = self.check_package("--entry", str(entry))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        package = sync.check_entry(self.port, "captcha", "rust", entry)
+        with self.assertRaisesRegex(sync.SyncError, "remove maintenance from the catalogue"):
+            sync.package_kit_metadata(package, self.port, local_check=False)
+        entry.write_text('used_in_bowerbird = true\n')
+        result = self.check_package("--entry", str(entry))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("--entry used_in_bowerbird differs", result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

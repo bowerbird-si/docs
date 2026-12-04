@@ -506,7 +506,7 @@ kbd {
 .button:hover { border-color: var(--brand); color: var(--ink); }
 .button--primary { background: var(--brand); border-color: var(--brand); color: var(--paper); }
 .button--primary:hover { background: var(--brand-deep); border-color: var(--brand-deep); color: var(--paper); }
-.pkg-features, .pkg-examples, .pkg-docs { max-width: 960px; margin: 0 auto; padding: 48px 20px 0; }
+.pkg-features, .pkg-parity, .pkg-examples, .pkg-docs { max-width: 960px; margin: 0 auto; padding: 48px 20px 0; }
 .feature-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); }
 .feature { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
 .feature__title { margin: 0 0 6px; font-size: 1.05rem; letter-spacing: -0.01em; }
@@ -533,10 +533,26 @@ kbd {
 .docs-nav__home { font-weight: 600; color: var(--ink) !important; }
 @media (max-width: 860px) {
   .pkg-hero__inner { padding: 40px 16px 36px; }
-  .pkg-features, .pkg-examples, .pkg-docs { padding: 36px 16px 0; }
+  .pkg-features, .pkg-parity, .pkg-examples, .pkg-docs { padding: 36px 16px 0; }
   .pkg-docs { padding-bottom: 56px; }
   .pkg-credits__inner { padding: 32px 16px; }
 }
 /* giallo writes `color-scheme: light dark` on each block, which would make its light-dark() colours follow the
    system setting instead of the theme toggle. Code follows the page's scheme. */
 pre.giallo { color-scheme: inherit !important; }
+
+.pkg-parity { overflow-wrap: anywhere; scroll-margin-top: 64px; }
+.pkg-parity .pkg-stats { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px 20px; }
+
+.catalogue-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+.catalogue { width: 100%; border-collapse: collapse; background: var(--paper); font-size: 0.9rem; }
+.catalogue th, .catalogue td { padding: 10px 12px; text-align: left; vertical-align: top; }
+.catalogue thead { background: var(--canvas); }
+.catalogue tbody tr { border-top: 1px solid var(--line); }
+.catalogue time { white-space: nowrap; }
+.parity-coverage { margin: 18px 0; }
+.parity-coverage summary { cursor: pointer; font-weight: 600; }
+.parity-coverage ul { padding-inline-start: 20px; }
+.parity-coverage li + li, .parity-differences div + div { margin-top: 8px; }
+.parity-differences { margin: 8px 0 0; }
+.parity-differences dd { margin: 0; color: var(--ink-muted); }

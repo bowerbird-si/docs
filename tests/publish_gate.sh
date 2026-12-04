@@ -37,6 +37,7 @@ TOML
 echo "MIT License" >"$fixture/LICENSE"
 mkdir "$fixture/docs/_notes"
 echo "# Internal notes" >"$fixture/docs/_notes/plan.md"   # _ folders are never published
+python3 "$repo/tests/parity_fixture.py" "$work/kit" "$fixture" "$NAME" zebraquokka
 git -C "$fixture" init -q
 git -C "$fixture" add -A
 git -C "$fixture" -c user.name=test -c user.email=test@example.invalid commit -qm fixture
@@ -54,9 +55,7 @@ docs_dir = "docs"
 ecosystem = "rust"
 artifacts = ["$NAME"]
 status = "unreleased"
-maintenance = "active"
 license = "MIT"
-used_in_bowerbird = false
 [[package.based_on]]
 name = "Example"
 url = "https://example.com/"
@@ -69,6 +68,7 @@ mkdir "$site"
 cp -R "$repo/.tools" "$site/.tools" 2>/dev/null || true
 cd "$site"
 export BWB_OSS_TEST_LOCAL_REPOS=1
+export BWB_OSS_KIT_REPO="file://$work/kit"
 
 echo "== preview build includes the overlay package"
 scripts/build.sh --preview --base-url http://preview.invalid --overlay "$work/overlay.toml" >/dev/null
@@ -77,6 +77,30 @@ grep -q "zebraquokka/docs/guide/" public/sitemap.xml
 grep -q "$NAME" public/llms.txt
 test -f public/zebraquokka.md
 test -f public/zebraquokka/index.html
+test -f public/badges/zebraquokka/parity.json
+printf '%s' '{"schemaVersion": 1, "label": "PHP parity", "message": "core · 1,204 fixtures · mews/captcha 3.5", "color": "green"}' | cmp - public/badges/zebraquokka/parity.json
+grep -q 'id="php-parity"' public/zebraquokka/index.html
+grep -q 'Coverage by ability' public/zebraquokka/index.html
+grep -q 'Differences from PHP' public/zebraquokka/index.html
+python3 - <<'PY2'
+import json
+import re
+from pathlib import Path
+html = Path("public/zebraquokka/index.html").read_text()
+graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)[1])["@graph"]
+package = next(item for item in graph if item["@type"] == "SoftwareSourceCode")
+assert package["isBasedOn"] == [
+    "https://example.com/",
+    {"@type": "SoftwareSourceCode", "name": "mews/captcha", "version": "3.5.1",
+     "codeRepository": "https://github.com/mewebstudio/captcha"},
+], package
+assert "level" not in package
+PY2
+grep -q 'PHP parity: core (1 covered, 1 diverged, 1 planned of 3 abilities; 1,204 fixtures;' public/llms.txt
+grep -q 'PHP parity: core' public/zebraquokka.md
+grep -q 'PHP parity: core' public/zebraquokka/docs.md
+grep -q 'PHP parity: core' public/zebraquokka/docs/guide.md
+grep -q '^/badges/\*$' public/_headers
 test -f public/zebraquokka/docs/guide.md
 grep -q '{{ $user->name }}' public/zebraquokka/docs/guide.md
 grep -q 'id="usage-with-zebraquokka-fixture-pkg"' public/zebraquokka/docs/guide/index.html
@@ -99,6 +123,19 @@ for p in pathlib.Path("public/pagefind").rglob("*"):
             sys.exit(f"leak in search index {p}")
 PY
 test ! -e public/zebraquokka
+test ! -e public/badges/zebraquokka
+test ! -e public/badges/format
+! grep -q 'id="php-parity"' public/format/index.html
+
+echo "== the production check catches an unpublished badge"
+mkdir -p public/badges/zebraquokka
+printf '{}' > public/badges/zebraquokka/parity.json
+if python3 scripts/postbuild.py check --base-url https://oss.bowerbird.si --production --overlay "$work/overlay.toml" 2>"$work/badge-errors"; then
+  echo "postbuild check missed an unpublished badge" >&2
+  exit 1
+fi
+grep -q 'unexpected badge folder badges/zebraquokka' "$work/badge-errors"
+rm -r public/badges/zebraquokka
 
 echo "== the production check catches a planted leak"
 echo "<!-- $NAME -->" >>public/about/index.html

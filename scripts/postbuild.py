@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Finish and check the built site in public/.
 
-    scripts/postbuild.py write --base-url <url>      # Markdown twins, llms.txt, _headers
+    scripts/postbuild.py write --base-url <url>      # Markdown twins, llms.txt, _headers, parity badges
     scripts/postbuild.py check --base-url <url> [--production]
 
 `check` fails the build on a personal name anywhere in the output (search index included), and when a page of a Laravel package (or a site page while the site has one) lacks the "not
@@ -39,7 +39,7 @@ TEXT_SUFFIXES = {".html", ".md", ".txt", ".xml", ".json", ".css", ".js", ".svg",
 # Top-level output entries the site itself produces; anything else must be a published package.
 SITE_ENTRIES = {
     "404.html", "index.html", "about", "how-we-build", "testing-against-php", "versioning", "security", "css", "js", "fonts", "pagefind", "favicon.ico", "favicon.svg", "bird.svg",
-    "apple-touch-icon.png", "robots.txt", "sitemap.xml", "llms.txt", "_headers", "version.json",
+    "apple-touch-icon.png", "badges", "robots.txt", "sitemap.xml", "llms.txt", "_headers", "version.json",
 }
 
 
@@ -72,6 +72,8 @@ def write_llms(manifest: dict, base: str) -> None:
         lines += [f"## {pkg['name']}: {pkg['title']} ({pkg['ecosystem_label']})", "",
                   f"{pkg['summary']} Based on {credits}. Status: {pkg['status']}. {'. '.join(pkg['facts'])}. "
                   f"Licence: {pkg['license']}. Install: {', '.join(pkg['artifacts'])}.{disclaimer}", ""]
+        if pkg.get("parity_summary"):
+            lines += [pkg["parity_summary"], ""]
         for page in pkg["pages"]:
             label = {"home": "Home", "overview": "Docs overview"}.get(page["page"], page["title"])
             lines.append(f"- [{label}]({page['twin']}): {page['description']}")
@@ -109,6 +111,11 @@ def write_headers(manifest: dict, base: str) -> None:
         "",
         "/pagefind/*",
         "  Cache-Control: public, max-age=600",
+        "",
+        "/badges/*",
+        "  Content-Type: application/json; charset=utf-8",
+        "  Access-Control-Allow-Origin: *",
+        "  Cache-Control: public, max-age=3600",
         "",
         "/version.json",
         "  Cache-Control: no-store",
@@ -149,9 +156,14 @@ def cmd_write(args: argparse.Namespace) -> int:
             dest = PUBLIC / src.relative_to(twins)
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, dest)
+    for pkg in manifest["packages"]:
+        if badge := pkg.get("parity_badge"):
+            dest = PUBLIC / "badges" / pkg["slug"] / "parity.json"
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(badge, encoding="utf-8")
     write_llms(manifest, base)
     write_headers(manifest, base)
-    print(f"wrote twins, llms.txt and _headers for {len(manifest['packages'])} package(s)")
+    print(f"wrote twins, llms.txt, _headers and parity badges for {len(manifest['packages'])} package(s)")
     return 0
 
 
@@ -209,6 +221,12 @@ def cmd_check(args: argparse.Namespace) -> int:
 
     if args.production and manifest.get("preview"):
         findings.append("the manifest comes from a preview sync; production must be synced without --preview")
+
+    badges = PUBLIC / "badges"
+    if badges.is_dir():
+        for entry in sorted(badges.iterdir()):
+            if entry.name not in published:
+                findings.append(f"unexpected badge folder {entry.relative_to(PUBLIC)} (not a published package)")
 
     html_files = [p for p in PUBLIC.rglob("*.html") if "pagefind" not in p.relative_to(PUBLIC).parts]
     laravel = {p["slug"]: p["laravel"] for p in manifest["packages"]}
