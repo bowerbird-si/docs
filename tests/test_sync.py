@@ -27,7 +27,7 @@ def package(**overrides) -> sync.Package:
         artifacts=["laravel-rust-demo"],
         status="unreleased", license="MIT",
         based_on=[{"name": "Demo", "url": "https://github.com/example/demo", "role": "Everything."}],
-        used_in_bowerbird=False, trust_line=True,
+        used_in_bowerbird=False, trust_line=False, maintenance="active",
     )
     fields.update(overrides)
     return sync.Package(**fields)
@@ -145,12 +145,12 @@ class NavAndCatalogTest(unittest.TestCase):
             "slug": "demo", "name": "n", "title": "t", "summary": "s", "repo": "bowerbird-si/demo", "ref": SHA,
             "docs_dir": "docs", "ecosystem": "rust", "artifacts": ["c"], "status": "alpha", "license": "MIT",
             "based_on": [{"name": "n", "url": "https://x", "role": "r"}], "used_in_bowerbird": False,
-            "trust_line": True,
+            "trust_line": True, "maintenance": "active",
         }
         sync.parse_package(good, "t", "public", False)
         for key, value in [("slug", "about"), ("repo", "someone/else"), ("ref", "main"), ("status", "done"),
                            ("based_on", []), ("used_in_bowerbird", "no"), ("docs_dir", "../x"),
-                           ("ecosystem", "cobol")]:
+                           ("ecosystem", "cobol"), ("maintenance", "abandoned"), ("maintenance", None)]:
             with self.subTest(key=key), self.assertRaises(sync.SyncError):
                 sync.parse_package({**good, key: value}, "t", "public", False)
         with self.assertRaises(sync.SyncError):
@@ -160,7 +160,7 @@ class NavAndCatalogTest(unittest.TestCase):
         entry = {
             "slug": "demo", "name": "n", "title": "t", "summary": "s", "repo": "bowerbird-si/demo", "ref": SHA,
             "docs_dir": "docs", "ecosystem": "rust", "artifacts": ["c"], "status": "alpha", "license": "MIT",
-            "based_on": [{"name": "n", "url": "https://x", "role": "r"}],
+            "based_on": [{"name": "n", "url": "https://x", "role": "r"}], "maintenance": "active",
         }
         package = sync.parse_package(entry, "t", "public", False)
         self.assertFalse(package.trust_line)

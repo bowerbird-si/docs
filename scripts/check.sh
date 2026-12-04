@@ -8,6 +8,6 @@ python3 -m unittest discover -s tests
 tests/publish_gate.sh
 for f in static/js/*.js; do node --check "$f"; done
 bash -n scripts/*.sh tests/*.sh
-python3 -m py_compile scripts/sync.py scripts/postbuild.py scripts/names.py
+python3 -m py_compile scripts/sync.py scripts/postbuild.py scripts/names.py scripts/facts.py
 scripts/build.sh
 echo "✓ all checks passed"

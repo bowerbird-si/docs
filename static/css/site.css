@@ -467,6 +467,7 @@ kbd {
   .docs-main { padding-top: 16px; }
   .pkg-head { padding: 16px; }
   .pkg-facts > div { grid-template-columns: 1fr; gap: 2px; }
+  .pkg-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero__inner { padding: 48px 16px 40px; }
   .packages { padding: 36px 16px 56px; }
   .page { padding: 32px 16px 56px; }
@@ -491,6 +492,12 @@ kbd {
 .pkg-hero__install { margin-top: 20px; max-width: 760px; }
 .pkg-hero__install pre { margin: 0; }
 .pkg-hero__note { margin: 18px 0 0; font-size: 0.95rem; color: var(--ink-muted); }
+/* Package facts, read from the package's files at the pinned commit */
+.pkg-hero__facts { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+.pkg-stats { margin: 0; display: grid; gap: 16px 28px; grid-template-columns: repeat(auto-fit, minmax(150px, max-content)); }
+.pkg-stats dt { margin: 0 0 2px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-muted); }
+.pkg-stats dd { margin: 0; font-size: 0.98rem; }
+.pkg-links { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.95rem; }
 .button {
   display: inline-flex; align-items: center; height: 42px; padding: 0 18px; border-radius: 9px;
   border: 1px solid var(--line-strong); background: var(--canvas); color: var(--ink);

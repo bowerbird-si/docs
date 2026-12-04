@@ -1,0 +1,170 @@
+"""Unit tests for scripts/facts.py: facts read from a package's files, and contradictions that fail the build.
+
+    python3 -m unittest discover -s tests
+"""
+
+from __future__ import annotations
+
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+
+import facts  # noqa: E402
+import sync  # noqa: E402
+
+SHA = "b" * 40
+WORKSPACE = """[workspace]
+members = ["crates/core", "crates/laravel"]
+[workspace.package]
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+[workspace.dependencies]
+laravel-rust = { version = "0.2", default-features = false }
+"""
+CORE = """[package]
+name = "laravel-rust-demo-core"
+version.workspace = true
+license.workspace = true
+rust-version.workspace = true
+"""
+ADAPTER = """[package]
+name = "laravel-rust-demo"
+version.workspace = true
+license.workspace = true
+rust-version.workspace = true
+[dependencies]
+laravel-rust = { workspace = true }
+"""
+RELEASED = "# Changelog\n\n## [Unreleased]\n\n## [0.2.0] - 2026-12-04\n\n### Added\n\n## [0.1.0] - 2026-11-20\n"
+
+
+def package(**overrides) -> sync.Package:
+    fields = dict(
+        slug="demo", name="laravel-rust-demo", title="Demo", summary="A demo package.",
+        repo="bowerbird-si/laravel-rust-demo", ref=SHA, docs_dir="docs", ecosystem="laravel-rust",
+        artifacts=["laravel-rust-demo", "laravel-rust-demo-core"], status="alpha", license="MIT",
+        based_on=[{"name": "Demo", "url": "https://github.com/example/demo", "role": "Everything."}],
+        used_in_bowerbird=False, trust_line=False, maintenance="active", changelog="CHANGELOG.md",
+    )
+    fields.update(overrides)
+    return sync.Package(**fields)
+
+
+class ChangelogTest(unittest.TestCase):
+    def test_releases_newest_first(self):
+        self.assertEqual(facts.releases(RELEASED, "x"), [("0.2.0", "2026-12-04"), ("0.1.0", "2026-11-20")])
+
+    def test_unreleased_only_and_fenced_headings(self):
+        text = "## Unreleased\n\n```md\n## not a heading\n```\n"
+        self.assertEqual(facts.releases(text, "x"), [])
+
+    def test_other_headings_fail(self):
+        for heading in ["## 0.2.0", "## [0.2.0]", "## Version 2", "## [0.2.0] 2026-12-04"]:
+            with self.subTest(heading=heading), self.assertRaises(facts.FactsError):
+                facts.releases(heading + "\n", "x")
+
+    def test_yanked_and_prerelease(self):
+        text = "## [1.0.0-rc.1] - 2026-12-01 [YANKED]\n"
+        self.assertEqual(facts.releases(text, "x"), [("1.0.0-rc.1", "2026-12-01")])
+
+
+class RequirementTest(unittest.TestCase):
+    def test_caret_series(self):
+        cases = {"0.1.6": "0.1.x (0.1.6 or later)", "0.2": "0.2.x", "0.2.0": "0.2.x", "^0.2.1": "0.2.x (0.2.1 or later)",
+                 "1": "1.x", "1.4": "1.x (1.4 or later)", "0": "0.x", ">=0.1, <0.3": ">=0.1, <0.3"}
+        for req, words in cases.items():
+            with self.subTest(req=req):
+                self.assertEqual(facts.describe_req(req), words)
+
+
+class ReadFactsTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        (self.root / "crates/core").mkdir(parents=True)
+        (self.root / "crates/laravel").mkdir(parents=True)
+        (self.root / "Cargo.toml").write_text(WORKSPACE)
+        (self.root / "crates/core/Cargo.toml").write_text(CORE)
+        (self.root / "crates/laravel/Cargo.toml").write_text(ADAPTER)
+        (self.root / "LICENSE").write_text("MIT License\n")
+        (self.root / "CHANGELOG.md").write_text(RELEASED)
+        self.published: set[tuple[str, str]] = {("laravel-rust-demo", "0.2.0"), ("laravel-rust-demo-core", "0.2.0")}
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def read(self, pkg: sync.Package) -> facts.Facts:
+        return facts.read_facts(pkg, self.root, "https://oss.example/demo/docs/changelog/",
+                                lambda path: f"https://github.com/{pkg.repo}/blob/{pkg.ref}/{path}",
+                                registry=lambda name, version: (name, version) in self.published)
+
+    def test_released_rust_package(self):
+        got = self.read(package())
+        self.assertEqual((got.version, got.released), ("0.2.0", "2026-12-04"))
+        self.assertEqual(got.framework, "laravel-rust 0.2.x")
+        self.assertEqual((got.platform_label, got.platform), ("MSRV", "Rust 1.99 or later"))
+        self.assertEqual(got.language, "Rust")
+        labels = [link["label"] for link in got.links]
+        self.assertEqual(labels, ["Repository", "crates.io", "docs.rs", "Changelog", "Report a vulnerability"])
+        self.assertIn("https://docs.rs/laravel-rust-demo/0.2.0", [link["url"] for link in got.links])
+        self.assertIn("Latest release: 0.2.0 (2026-12-04)", got.summary())
+
+    def test_security_policy_is_linked_when_present(self):
+        (self.root / ".github").mkdir()
+        (self.root / ".github/SECURITY.md").write_text("# Security\n")
+        got = self.read(package())
+        self.assertEqual(got.links[-1], {"label": "Security policy",
+                                         "url": f"https://github.com/bowerbird-si/laravel-rust-demo/blob/{SHA}/.github/SECURITY.md"})
+
+    def test_unreleased_package_has_no_registry_links(self):
+        (self.root / "CHANGELOG.md").write_text("## [Unreleased]\n")
+        got = self.read(package(status="unreleased"))
+        self.assertEqual(got.version, "")
+        self.assertNotIn("crates.io", [link["label"] for link in got.links])
+        self.assertIn("Latest release: none yet", got.summary())
+
+    def test_contradictions_fail(self):
+        cases = [
+            ("unreleased with a release", package(status="unreleased"), None),
+            ("released without one", package(), "## [Unreleased]\n"),
+            ("trust line before a release", package(status="unreleased", trust_line=True), "## [Unreleased]\n"),
+            ("licence", package(license="Apache-2.0"), None),
+            ("missing artifact", package(artifacts=["laravel-rust-demo", "laravel-rust-demo-extra"]), None),
+            ("manifest version", package(), "## [0.3.0] - 2026-12-05\n"),
+        ]
+        for name, pkg, changelog in cases:
+            with self.subTest(name=name):
+                (self.root / "CHANGELOG.md").write_text(changelog or RELEASED)
+                with self.assertRaises(facts.FactsError):
+                    self.read(pkg)
+
+    def test_release_missing_from_registry_fails(self):
+        self.published.discard(("laravel-rust-demo-core", "0.2.0"))
+        with self.assertRaisesRegex(facts.FactsError, "not on crates.io"):
+            self.read(package())
+
+    def test_missing_licence_file_fails(self):
+        (self.root / "LICENSE").unlink()
+        with self.assertRaisesRegex(facts.FactsError, "LICENSE"):
+            self.read(package())
+
+    def test_exact_framework_pin_in_a_crate(self):
+        (self.root / "crates/laravel/Cargo.toml").write_text(ADAPTER.replace(
+            "laravel-rust = { workspace = true }", 'laravel-rust = { version = "0.1.6", default-features = false }'))
+        self.assertEqual(self.read(package()).framework, "laravel-rust 0.1.x (0.1.6 or later)")
+
+    def test_go_module(self):
+        (self.root / "go.mod").write_text("module github.com/bowerbird-si/laravel-go-demo\n\ngo 1.23\n")
+        got = self.read(package(ecosystem="go", artifacts=["github.com/bowerbird-si/laravel-go-demo"]))
+        self.assertEqual((got.platform_label, got.platform), ("Go", "Go 1.23 or later"))
+        self.assertIn("https://pkg.go.dev/github.com/bowerbird-si/laravel-go-demo@v0.2.0",
+                      [link["url"] for link in got.links])
+
+
+if __name__ == "__main__":
+    unittest.main()

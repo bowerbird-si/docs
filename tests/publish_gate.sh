@@ -27,6 +27,14 @@ How $NAME works, with a template: \`{{ value|filter(2) }}\`.
 {{ \$user->name }}
 \`\`\`
 MD
+cat >"$fixture/Cargo.toml" <<TOML
+[package]
+name = "$NAME"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+TOML
+echo "MIT License" >"$fixture/LICENSE"
 mkdir "$fixture/docs/_notes"
 echo "# Internal notes" >"$fixture/docs/_notes/plan.md"   # _ folders are never published
 git -C "$fixture" init -q
@@ -45,10 +53,10 @@ ref = "$sha"
 docs_dir = "docs"
 ecosystem = "rust"
 artifacts = ["$NAME"]
-status = "alpha"
+status = "unreleased"
+maintenance = "active"
 license = "MIT"
 used_in_bowerbird = false
-trust_line = true
 [[package.based_on]]
 name = "Example"
 url = "https://example.com/"

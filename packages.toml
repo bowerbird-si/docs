@@ -19,8 +19,10 @@
 # ecosystem = "laravel-rust"                        # laravel-rust | laravel-php | rust | php | typescript | python | go | tool
 #                                                   # (laravel-* pages say "Community package, not affiliated with Laravel")
 # artifacts = ["laravel-rust-format", "laravel-rust-format-core"]   # what people install: crates, npm packages, …
-# status = "unreleased"                             # unreleased | alpha | beta | stable
-# license = "MIT"
+# status = "unreleased"                             # unreleased | alpha | beta | stable; must agree with the
+#                                                   # changelog: a release heading means it is no longer unreleased
+# maintenance = "active"                            # active | maintenance | unmaintained
+# license = "MIT"                                  # SPDX; must match the package manifests
 # changelog = "CHANGELOG.md"                        # optional
 # notice = "NOTICE"                                 # optional: upstream notices, linked at the pinned commit
 # used_in_bowerbird = false                         # default false; true only when Bowerbird runs this package
@@ -49,6 +51,7 @@ docs_dir = "docs"
 ecosystem = "laravel-rust"
 artifacts = ["laravel-rust-format", "laravel-rust-format-core"]
 status = "unreleased"
+maintenance = "active"
 license = "MIT"
 changelog = "CHANGELOG.md"
 notice = "NOTICE"

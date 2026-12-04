@@ -12,6 +12,7 @@ The generator choice is recorded in [docs/decisions/0001-static-site-generator.m
 | --- | --- |
 | `packages.toml` | The public package catalog: the only source of package metadata. Approved, public packages only. |
 | `scripts/sync.py` | Fetches each package at its pinned commit and writes its home page (`content/<slug>/_index.md`, from the package's `docs/home.toml`), its docs (`content/<slug>/docs/`, from `docs/*.md`) and the Markdown twins |
+| `scripts/facts.py` | Each package's facts (latest release, maintenance, framework range, MSRV, licence, links), read from its files at the pinned commit and checked against the catalog |
 | `scripts/build.sh` | sync → Zola → twins, `llms.txt`, `_headers` → Pagefind → strict checks (`scripts/postbuild.py`) |
 | `scripts/check.sh` | Everything a PR needs: unit tests, the publish-gate test, syntax, a strict production build |
 | `scripts/release.sh` | Releases `main` from an operator box (rz) |
@@ -47,6 +48,12 @@ Files and folders in `docs/` whose name starts with `_` or `.` (drafts, notes) a
   `trust_line = true`, an explicit opt-in (the default is false) set only once the released package runs in
   production in at least two projects. Name Bowerbird (`used_in_bowerbird = true`) only for packages Bowerbird actually runs. Never
   name other projects.
+- **Facts come from the package, never from this repository.** The version and its date come from the changelog
+  (Keep a Changelog headings), the licence, MSRV and framework range from the manifests, the links from the files
+  that exist. The build fails when the catalog contradicts them: licence, `status` against the changelog, the
+  version against `Cargo.toml`, a released version missing from crates.io, `trust_line` before a release. Only
+  `maintenance` (`active`, `maintenance`, `unmaintained`) is stated in the catalog, until the package kit gives
+  it a home in the package repository.
 - **Home pages stay factual.** `docs/home.toml` lives in the package repository and follows its README: every claim
   and example must be true there. No marketing copy for Bowerbird Cloud on package pages.
 - **Public-site rules:** no email address, no `mailto:`, no personal names. Contact goes through GitHub issues (the

@@ -8,7 +8,7 @@
 {{ <seo title={meta.name ~ ": " ~ meta.short_title ~ " for " ~ meta.ecosystem_label} description={section.description} url={section.permalink} site_name={config.extra.site_name} twin={config.base_url ~ meta.twin} modified={meta.updated} /> }}
 {% set graph = [
   {"@type": "Organization", "@id": config.extra.publisher_url ~ "/#organization", "name": config.extra.publisher_name, "url": config.extra.publisher_url, "logo": config.base_url ~ "/apple-touch-icon.png", "sameAs": [config.extra.org_url]},
-  {"@type": "SoftwareSourceCode", "@id": section.permalink ~ "#package", "name": meta.name, "alternateName": meta.artifacts, "description": meta.summary, "url": section.permalink, "codeRepository": meta.repo_url, "license": "https://spdx.org/licenses/" ~ meta.license ~ ".html", "isBasedOn": [c.url for c in meta.based_on], "applicationCategory": meta.ecosystem_label, "documentation": docs.permalink, "publisher": {"@id": config.extra.publisher_url ~ "/#organization"}, "dateModified": meta.updated},
+  {"@type": "SoftwareSourceCode", "@id": section.permalink ~ "#package", "name": meta.name, "alternateName": meta.artifacts, "description": meta.summary, "url": section.permalink, "codeRepository": meta.repo_url, "license": "https://spdx.org/licenses/" ~ meta.license ~ ".html", "isBasedOn": [c.url for c in meta.based_on], "applicationCategory": meta.ecosystem_label, "documentation": docs.permalink, "publisher": {"@id": config.extra.publisher_url ~ "/#organization"}, "dateModified": meta.updated, ...meta.ld},
   {"@type": "BreadcrumbList", "itemListElement": [
     {"@type": "ListItem", "position": 1, "name": "Packages", "item": config.base_url ~ "/"},
     {"@type": "ListItem", "position": 2, "name": meta.name, "item": section.permalink}
@@ -42,6 +42,7 @@
       {% elif meta.status == "unreleased" %}
       <p class="pkg-hero__note">Not on a registry yet: <a href="{{ docs.permalink }}">the docs</a> show how to install it from Git.</p>
       {% endif %}
+      <div class="pkg-hero__facts">{{ <package_facts meta={meta} /> }}</div>
     </div>
   </section>
 
@@ -72,7 +73,7 @@
       </ul>
       <p class="pkg-credits__facts">
         {{ meta.artifacts_label }}: {% for artifact in meta.artifacts %}<code>{{ artifact }}</code>{% if not loop.last %}, {% endif %}{% endfor %}
-        · Licence {{ meta.license }}{% if meta.notice_url %} · <a href="{{ meta.notice_url }}">Upstream notices</a>{% endif %}
+{% if meta.notice_url %} · <a href="{{ meta.notice_url }}">Upstream notices</a>{% endif %}
       </p>
       <p class="pkg-credits__trust">
         {% if meta.trust_line %}{% if meta.used_in_bowerbird %}Used in production across multiple projects, including Bowerbird.{% else %}Used in production across multiple projects.{% endif %}{% endif %}
