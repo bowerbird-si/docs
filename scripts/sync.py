@@ -693,7 +693,8 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
         rewriter.convert((checkout / rel).read_text(), doc)
         if page == "changelog":
             doc.title = "Changelog"
-            doc.description = doc.description or f"Changes to {package.name}, release by release."
+            doc.description = doc.description or f"What changed in each release of {package.name}: additions, changes and fixes."
+        description_error(doc.description or package.summary, rel, rewriter.errors)
         docs_out.append(doc)
     for source, target, fragment in sorted(rewriter.fragments):
         if fragment not in rewriter.anchors[target]:
@@ -738,6 +739,11 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
     home_description = home["tagline"] or package.summary
     if port_of:
         home_description = f"{port_of}: {home_description}"
+    if home["present"]:  # the tagline is the package's; a short catalog summary is caught by postbuild.py
+        home_errors: list[str] = []
+        description_error(summarise(home_description), f"{package.home} tagline", home_errors)
+        if home_errors:
+            raise SyncError(f"{package.slug}: " + home_errors[0])
     meta = [
         f"name = {toml_str(package.name)}",
         f"short_title = {toml_str(package.title)}",
@@ -819,6 +825,18 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
         "version": facts.version, "released": facts.released, "parity_level": port.level if port else "", "port_of": port_of,
         **({"parity_summary": parity_summary, "parity_badge": badge} if port else {}),
     }
+
+
+DESCRIPTION_RANGE = (40, 200)  # postbuild.py checks the built pages against the same range
+
+
+def description_error(description: str, where: str, errors: list[str]) -> None:
+    """Search results show the meta description, so the site requires 40 to 200 characters. Catch it here, where
+    check-package sees it, rather than only in the built site."""
+    low, high = DESCRIPTION_RANGE
+    if not low <= len(description) <= high:
+        errors.append(f"{where}: the page description ({description!r}, {len(description)} characters) must be "
+                      f"{low} to {high} characters; it comes from the first paragraph, so open with a fuller sentence")
 
 
 def docs_path(slug: str, page: str) -> str:
@@ -1188,6 +1206,13 @@ def check_entry(checkout: Path, slug: str, ecosystem: str, entry_path: Path | No
         if module:
             name = module.rsplit("/", 1)[-1]
             artifacts = [module]
+    kit_config = checkout / "kit.toml"
+    if kit_config.is_file():  # kit.toml names the package; prefer it over the guess from the manifests
+        kit_name = tomllib.loads(kit_config.read_text()).get("package", {}).get("name")
+        if isinstance(kit_name, str) and kit_name:
+            name = kit_name
+            if ecosystem in package_facts.RUST and kit_name in artifacts:
+                artifacts = [kit_name, *(crate for crate in artifacts if crate != kit_name)]
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=checkout, capture_output=True, text=True)
     changelog = overrides.get("changelog", "CHANGELOG.md" if (checkout / "CHANGELOG.md").is_file() else None)
     if changelog is not None and (not isinstance(changelog, str) or not changelog):

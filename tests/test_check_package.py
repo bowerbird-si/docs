@@ -19,8 +19,8 @@ class CheckPackageTest(unittest.TestCase):
         (self.root / "LICENSE").write_text("MIT License\n")
         (self.root / "CHANGELOG.md").write_text("# Changelog\n\n## [Unreleased]\n")
         (self.root / "docs").mkdir()
-        (self.root / "docs/index.md").write_text("# Demo\n\n[Guide](guide.md#usage)\n")
-        (self.root / "docs/guide.md").write_text("# Guide\n\n## Usage\n")
+        (self.root / "docs/index.md").write_text("# Demo\n\nThe demo package overview, with a link to [the guide](guide.md#usage).\n")
+        (self.root / "docs/guide.md").write_text("# Guide\n\nHow to use the demo package, step by step, in a real app.\n\n## Usage\n")
 
     def check(self, *args):
         return subprocess.run([sys.executable, str(SYNC), "check-package", str(self.root),
@@ -58,6 +58,7 @@ class CheckPackageTest(unittest.TestCase):
             ("docs/index.md", "[Guide](guide.md#missing)\n", "missing anchor"),
             ("CHANGELOG.md", "# Changelog\n\n## Version 0.1\n", "Keep a Changelog"),
             ("docs/guide.md", "# Guide\n\n## Usage\n\nContact demo@example.invalid.\n", "contains an email address"),
+            ("docs/guide.md", "# Guide\n\nAdd the module:\n\n## Usage\n", "must be 40 to 200 characters"),
         ]:
             with self.subTest(file=file, message=message):
                 target = self.root / file

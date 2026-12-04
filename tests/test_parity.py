@@ -28,7 +28,7 @@ class ParityTest(unittest.TestCase):
         self.ref = make_kit(self.kit)
         self.port = self.root / "port"
         (self.port / "docs").mkdir(parents=True)
-        (self.port / "docs/index.md").write_text("# Captcha\n\nA port for the parity checks.\n")
+        (self.port / "docs/index.md").write_text("# Captcha\n\nA fixture port of a captcha package for the parity checks.\n")
         (self.port / "LICENSE").write_text("MIT License\n")
         (self.port / "Cargo.toml").write_text('[package]\nname = "captcha"\nversion = "0.1.0"\nlicense = "MIT"\n')
         make_port(self.port, self.ref, "captcha", "captcha")
@@ -116,6 +116,9 @@ class ParityTest(unittest.TestCase):
     def test_kit_identity_kind_and_lifecycle_are_checked(self):
         config = KIT_CONFIG.format(ref=self.ref, name="captcha", slug="captcha")
         path = self.port / "kit.toml"
+        # The catalogue's name comes in through --entry, as the kit's oss-check sends it.
+        entry = self.root / "entry.toml"
+        entry.write_text('name = "captcha"\n')
         for original, changed, message in [
             ('name = "captcha"', 'name = "other"', "name must match"),
             ('slug = "captcha"', 'slug = "other"', "slug must match"),
@@ -125,7 +128,7 @@ class ParityTest(unittest.TestCase):
         ]:
             with self.subTest(message=message):
                 path.write_text(config.replace(original, changed))
-                result = self.check_package()
+                result = self.check_package("--entry", str(entry))
                 self.assertEqual(result.returncode, 1)
                 self.assertIn(message, " ".join(json.loads(result.stdout)["errors"]))
         path.write_text(config.replace('maintenance = "active"', 'maintenance = "unmaintained"') +
