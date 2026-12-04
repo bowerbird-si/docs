@@ -37,4 +37,6 @@ Packages move onto these rules one at a time. Where a package doesn't meet one y
 
 ## Contributing
 
-Fork the repository, make the change on a branch and open a pull request. The tests and checks must pass. Use your own Git identity, and say in the pull request what you changed and how you tested it. Large changes start with an issue, so the design is agreed before the code. Each repository's `CONTRIBUTING.md` has the details.
+Issues and pull requests of any size are welcome, including ones written with AI coding agents. Every contribution is judged the same way: by its tests and by review.
+
+Fork the repository, make the change on a branch and open a pull request. The tests and checks must pass. Use your own Git identity, and say in the pull request what you changed and how you tested it. Large changes start with an issue, so the design is agreed before the code. Each repository's `CONTRIBUTING.md` has the details, and the package's page on this site links to it where there is one.

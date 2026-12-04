@@ -25,4 +25,4 @@ Each package's documentation lives in that package's own repository, next to its
 
 ## Questions, bugs and contributions
 
-Open an issue in the package's repository on GitHub; every package page links to it. For the site itself, use the [docs repository](https://github.com/bowerbird-si/docs/issues). Each repository's contributing guide explains how to add a test or a fix.
+Open an issue in the package's repository on GitHub; every package page links to it. For the site itself, use the [docs repository](https://github.com/bowerbird-si/docs/issues). Contributions of any size are welcome, including ones made with AI coding agents; [How we build](/how-we-build/#contributing) and each repository's contributing guide explain how.

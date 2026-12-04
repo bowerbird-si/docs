@@ -27,6 +27,7 @@ GO = {"laravel-go", "go"}
 FRAMEWORKS = {"laravel-rust": "laravel-rust"}
 LICENSE_FILES = ("LICENSE", "LICENSE.md", "LICENSE.txt", "LICENSE-MIT")
 SECURITY_FILES = ("SECURITY.md", ".github/SECURITY.md", "docs/SECURITY.md")
+CONTRIBUTING_FILES = ("CONTRIBUTING.md", ".github/CONTRIBUTING.md", "docs/CONTRIBUTING.md")
 UNRELEASED_RE = re.compile(r"^\[?unreleased\]?$", re.IGNORECASE)
 # Keep a Changelog: "## [1.2.3] - 2026-12-04", optionally "[YANKED]".
 RELEASE_RE = re.compile(r"^\[v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\](?:\([^)]*\))?\s+-\s+(\d{4}-\d{2}-\d{2})"
@@ -292,6 +293,9 @@ def read_facts(package, checkout: Path, changelog_url: str, blob_url: Callable[[
 
     if changelog_url:
         links.append({"label": "Changelog", "url": changelog_url})
+    contributing = next((name for name in CONTRIBUTING_FILES if (checkout / name).is_file()), None)
+    if contributing:
+        links.append({"label": "Contributing", "url": blob_url(contributing)})
     security = next((name for name in SECURITY_FILES if (checkout / name).is_file()), None)
     links.append({"label": "Security policy", "url": blob_url(security)} if security else
                  {"label": "Report a vulnerability", "url": f"{package.web_url}/security/advisories/new"})

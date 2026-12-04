@@ -123,6 +123,13 @@ class ReadFactsTest(unittest.TestCase):
         self.assertEqual(got.links[-1], {"label": "Security policy",
                                          "url": f"https://github.com/bowerbird-si/laravel-rust-demo/blob/{SHA}/.github/SECURITY.md"})
 
+    def test_contributing_guide_is_linked_when_present(self):
+        (self.root / "CONTRIBUTING.md").write_text("# Contributing\n")
+        got = self.read(package())
+        self.assertIn({"label": "Contributing",
+                       "url": f"https://github.com/bowerbird-si/laravel-rust-demo/blob/{SHA}/CONTRIBUTING.md"}, got.links)
+        self.assertEqual([link["label"] for link in got.links][-2:], ["Contributing", "Report a vulnerability"])
+
     def test_unreleased_package_has_no_registry_links(self):
         (self.root / "CHANGELOG.md").write_text("## [Unreleased]\n")
         got = self.read(package(status="unreleased"))
