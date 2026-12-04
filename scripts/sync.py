@@ -48,7 +48,7 @@ BUILD = ROOT / ".build"
 # The site's own pages; everything else in content/ is generated.
 SITE_PAGES = ("about", "how-we-build", "testing-against-php", "versioning", "security")
 TRACKED_CONTENT = {"_index.md", *(f"{page}.md" for page in SITE_PAGES)}
-KIT_REPO = "https://github.com/bowerbird-si/.github.git"
+KIT_REPO = "https://github.com/bowerbird-si/package-kit.git"  # the package kit (formerly bowerbird-si/.github)
 DEFAULT_OVERLAY = Path.home() / ".config/bowerbird-oss/packages.preview.toml"
 
 # Top-level URL segments the site itself uses; a package slug may not take one.
