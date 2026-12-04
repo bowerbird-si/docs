@@ -27,6 +27,8 @@ How $NAME works, with a template: \`{{ value|filter(2) }}\`.
 {{ \$user->name }}
 \`\`\`
 MD
+mkdir "$fixture/docs/_notes"
+echo "# Internal notes" >"$fixture/docs/_notes/plan.md"   # _ folders are never published
 git -C "$fixture" init -q
 git -C "$fixture" add -A
 git -C "$fixture" -c user.name=test -c user.email=test@example.invalid commit -qm fixture
@@ -41,7 +43,8 @@ summary = "A fixture package for the publish-gate test."
 repo = "file://$fixture"
 ref = "$sha"
 docs_dir = "docs"
-crates = ["$NAME"]
+ecosystem = "rust"
+artifacts = ["$NAME"]
 status = "alpha"
 license = "MIT"
 used_in_bowerbird = false
@@ -62,11 +65,15 @@ export BWB_OSS_TEST_LOCAL_REPOS=1
 echo "== preview build includes the overlay package"
 scripts/build.sh --preview --base-url http://preview.invalid --overlay "$work/overlay.toml" >/dev/null
 grep -q "$NAME" public/index.html
-grep -q "zebraquokka/guide/" public/sitemap.xml
+grep -q "zebraquokka/docs/guide/" public/sitemap.xml
 grep -q "$NAME" public/llms.txt
-test -f public/zebraquokka/guide.md
-grep -q '{{ $user->name }}' public/zebraquokka/guide.md
-grep -q 'id="usage-with-zebraquokka-fixture-pkg"' public/zebraquokka/guide/index.html
+test -f public/zebraquokka.md
+test -f public/zebraquokka/index.html
+test -f public/zebraquokka/docs/guide.md
+grep -q '{{ $user->name }}' public/zebraquokka/docs/guide.md
+grep -q 'id="usage-with-zebraquokka-fixture-pkg"' public/zebraquokka/docs/guide/index.html
+test ! -e public/zebraquokka/docs/_notes
+grep -q "$NAME" public/zebraquokka/index.html
 
 echo "== production build leaves it out everywhere"
 scripts/build.sh --overlay "$work/overlay.toml" >/dev/null

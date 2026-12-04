@@ -1,24 +1,28 @@
+{#- A package's docs overview: content/<slug>/docs/_index.md, from docs/index.md in the package repository. -#}
 {% extends "base.html" %}
 
 {% block head %}
-{% set meta = section.extra %}
-{{ <seo title={meta.name ~ ": " ~ meta.short_title ~ " for Laravel for Rust"} description={meta.summary} url={section.permalink} site_name={config.extra.site_name} twin={config.base_url ~ section.extra.twin} modified={section.extra.updated} /> }}
+{% set home = get_section(path=section.extra.package ~ "/_index.md") %}
+{% set meta = home.extra %}
+{{ <seo title={section.title ~ " · " ~ meta.name} description={section.description} url={section.permalink} site_name={config.extra.site_name} twin={config.base_url ~ section.extra.twin} modified={section.extra.updated} /> }}
 {% set graph = [
   {"@type": "Organization", "@id": config.extra.publisher_url ~ "/#organization", "name": config.extra.publisher_name, "url": config.extra.publisher_url, "logo": config.base_url ~ "/apple-touch-icon.png", "sameAs": [config.extra.org_url]},
-  {"@type": "SoftwareSourceCode", "@id": section.permalink ~ "#package", "name": meta.name, "alternateName": meta.crates, "description": meta.summary, "url": section.permalink, "codeRepository": meta.repo_url, "programmingLanguage": "Rust", "runtimePlatform": "Laravel for Rust", "license": "https://spdx.org/licenses/" ~ meta.license ~ ".html", "isBasedOn": [c.url for c in meta.based_on], "publisher": {"@id": config.extra.publisher_url ~ "/#organization"}, "dateModified": section.extra.updated},
-  {"@type": "TechArticle", "@id": section.permalink ~ "#article", "headline": meta.name ~ " overview", "description": meta.summary, "url": section.permalink, "about": {"@id": section.permalink ~ "#package"}, "dateModified": section.extra.updated, "inLanguage": "en", "publisher": {"@id": config.extra.publisher_url ~ "/#organization"}},
+  {"@type": "TechArticle", "@id": section.permalink ~ "#article", "headline": section.title, "description": section.description, "url": section.permalink, "about": {"@id": home.permalink ~ "#package"}, "dateModified": section.extra.updated, "inLanguage": "en", "publisher": {"@id": config.extra.publisher_url ~ "/#organization"}},
   {"@type": "BreadcrumbList", "itemListElement": [
     {"@type": "ListItem", "position": 1, "name": "Packages", "item": config.base_url ~ "/"},
-    {"@type": "ListItem", "position": 2, "name": meta.name, "item": section.permalink}
+    {"@type": "ListItem", "position": 2, "name": meta.name, "item": home.permalink},
+    {"@type": "ListItem", "position": 3, "name": "Docs", "item": section.permalink}
   ]}
 ] %}
 {{ <jsonld graph={graph} /> }}
 {% endblock head %}
 
-{% block issues_url %}{{ section.extra.issues_url }}{% endblock issues_url %}
+{% block issues_url %}{% set home = get_section(path=section.extra.package ~ "/_index.md") %}{{ home.extra.issues_url }}{% endblock issues_url %}
+{% block disclaimer %}{% if section.extra.laravel %}{% include "partials/laravel-disclaimer.html" %}{% endif %}{% endblock disclaimer %}
 
 {% block body %}
-{% set meta = section.extra %}
+{% set home = get_section(path=section.extra.package ~ "/_index.md") %}
+{% set meta = home.extra %}
 {% set pkg = section %}
 {% set doc = section %}
 {% set is_overview = true %}

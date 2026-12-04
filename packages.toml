@@ -1,4 +1,5 @@
-# The package catalog: the single source of package metadata for oss.bowerbird.si.
+# The package catalog: the single source of package metadata for oss.bowerbird.si. Packages for any ecosystem
+# (Laravel for Rust, plain Rust, PHP, TypeScript, …) live here.
 #
 # List a package here only once it is approved for publication (its approval-gate issue in Linear project
 # P-GIN-20 is done) and its repository is public. Production builds fetch every entry anonymously, so an entry
@@ -14,8 +15,10 @@
 # summary = "One sentence: what it does."
 # repo = "bowerbird-si/laravel-rust-format"
 # ref = "<full 40-character commit SHA>"            # pin a released tag's commit; bump it in its own PR
-# docs_dir = "docs"                                 # docs/index.md is the overview; its links set the navigation
-# crates = ["laravel-rust-format", "laravel-rust-format-core"]
+# docs_dir = "docs"                                 # docs/index.md is the docs overview; its links set the navigation
+# ecosystem = "laravel-rust"                        # laravel-rust | laravel-php | rust | php | typescript | python | go | tool
+#                                                   # (laravel-* pages say "Community package, not affiliated with Laravel")
+# artifacts = ["laravel-rust-format", "laravel-rust-format-core"]   # what people install: crates, npm packages, …
 # status = "unreleased"                             # unreleased | alpha | beta | stable
 # license = "MIT"
 # changelog = "CHANGELOG.md"                        # optional
@@ -24,8 +27,11 @@
 # trust_line = true                                 # "Used in production across multiple projects"
 # extra_pages = []                                  # docs pages not linked from docs/index.md
 # exclude = []                                      # docs files to leave out
+# home = "docs/home.toml"                           # optional; the default. The package's home (landing) page:
+#                                                   # tagline, lead, install, [[feature]] and [[example]] entries.
+#                                                   # Without it the home page is built from this entry.
 #
-# [[package.based_on]]                              # every upstream project the package follows
+# [[package.based_on]]                              # every upstream project the package follows or ports
 # name = "Laravel Str and Number"
 # url = "https://github.com/laravel/framework"
 # role = "What this package takes from it."

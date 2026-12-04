@@ -1,21 +1,23 @@
 +++
 title = "About these packages"
-description = "What the bowerbird-si packages are, how each one follows its PHP original, and how to report a bug or contribute."
+description = "What Bowerbird's open-source packages are, how each one credits the work it builds on, and how to report a bug or contribute."
 +++
 
-The `bowerbird-si` packages are open-source packages for [Laravel for Rust](https://github.com/laravel/rust-framework). Each one brings over a piece of the PHP ecosystem that Laravel developers rely on, such as a helper or an integration, and keeps its behaviour and output.
+Bowerbird publishes libraries and tools it builds and uses, under the [`bowerbird-si`](https://github.com/bowerbird-si) organisation on GitHub. Each package has a home page, which shows what it does and how to install it, and its own documentation.
 
-**Community packages, not affiliated with Laravel.** Laravel is a trademark of its owner. These packages are independent community work.
+## How a package credits its origins
 
-## How a package follows its original
+- **Credit first.** Every package names the projects it is based on or ports, links to them, and says what it takes from each. Upstream licence notices ship with the package.
+- **Tested against the original.** Where a package promises the same behaviour as an original, its tests compare against output recorded from that original.
+- **Used before it is published.** Packages start out in our own work.
 
-- **Credit first.** Every package names the PHP package it is based on, links to it, and says what it follows and where it differs. Upstream licence notices ship with the package.
-- **Tested against PHP.** Where a package promises the same output as PHP, its tests compare against output recorded from the PHP original.
-- **Used before it is published.** Packages start out in our own apps, which are being rewritten on Laravel for Rust.
+## Laravel packages
+
+Several packages bring pieces of the PHP and Laravel ecosystem to [Laravel for Rust](https://github.com/laravel/rust-framework). **Community package, not affiliated with Laravel.** That holds for every one of them: Laravel is a trademark of its owner, and these packages are independent community work.
 
 ## Where the docs come from
 
-Each package's documentation lives in that package's own repository, next to its code. This site builds every section from a pinned commit of that repository. Each page links to its exact source and has a Markdown version for tools and AI assistants. [`llms.txt`](/llms.txt) lists every page.
+Each package's documentation lives in that package's own repository, next to its code. This site builds every package from a pinned commit of its repository. Each page links to its exact source and has a Markdown version for tools and AI assistants. [`llms.txt`](/llms.txt) lists every page.
 
 ## Questions, bugs and contributions
 
