@@ -51,6 +51,9 @@ Files and folders in `docs/` whose name starts with `_` or `.` (drafts, notes) a
 - **Public-site rules:** no email address, no `mailto:`, no personal names. Contact goes through GitHub issues (the
   Ginger contact form may come later). The checks fail the build on an email address, a `mailto:` link, or the
   owner's personal name anywhere in package docs, home-page data or the built site (search index included).
+- **Names are checked by hash.** `scripts/blocked-names.sha256` lists SHA-256 hashes of the blocked names
+  (`scripts/names.py hash "<name>"` makes one). Never write a blocked name in this repository, a commit message or
+  a PR: tests use a made-up name with their own hash list.
 - **Copyright holder is Bowerbird SI**, in `LICENSE`, the footer and any new file; MIT for the site code and every
   package (owner rule, 2026-12-04). The owner's personal name appears in no public file.
 - **Bowerbird Cloud slot:** `[extra.bowerbird]` in `zola.toml` (byline and CTA) stays off and empty until the owner
