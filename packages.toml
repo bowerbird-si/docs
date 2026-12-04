@@ -23,8 +23,10 @@
 # license = "MIT"
 # changelog = "CHANGELOG.md"                        # optional
 # notice = "NOTICE"                                 # optional: upstream notices, linked at the pinned commit
-# used_in_bowerbird = false                         # true only when Bowerbird runs this package
-# trust_line = true                                 # "Used in production across multiple projects"
+# used_in_bowerbird = false                         # default false; true only when Bowerbird runs this package
+# trust_line = false                                # default false. Opt in with true only when it is true: the
+#                                                   # released package runs in production in at least two projects.
+#                                                   # It shows "Used in production across multiple projects".
 # extra_pages = []                                  # docs pages not linked from docs/index.md
 # exclude = []                                      # docs files to leave out
 # home = "docs/home.toml"                           # optional; the default. The package's home (landing) page:
@@ -42,7 +44,7 @@ name = "laravel-rust-format"
 title = "Formatting"
 summary = "Laravel's Str, Number and Carbon formatting for Laravel for Rust, matching PHP output byte for byte."
 repo = "bowerbird-si/laravel-rust-format"
-ref = "0788512581ad1210589017d32a5525df82c29f64"
+ref = "fbfd56342f347888eed1c5188d7480ecc3a885c5"
 docs_dir = "docs"
 ecosystem = "laravel-rust"
 artifacts = ["laravel-rust-format", "laravel-rust-format-core"]
@@ -51,7 +53,7 @@ license = "MIT"
 changelog = "CHANGELOG.md"
 notice = "NOTICE"
 used_in_bowerbird = false
-trust_line = true
+trust_line = false
 
 [[package.based_on]]
 name = "Laravel Str, Number and Pluralizer"
