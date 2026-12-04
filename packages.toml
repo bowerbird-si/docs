@@ -118,3 +118,27 @@ role = "QR encoding."
 name = "gozxing"
 url = "https://github.com/makiuchi-d/gozxing"
 role = "Scans the generated codes in the tests."
+
+[[package]]
+slug = "go-phone"
+name = "laravel-go-phone"
+title = "Phone numbers"
+summary = "Parse, validate, format and store phone numbers in Go and Laravel for Go, ported from Laravel-Phone."
+repo = "bowerbird-si/laravel-go-phone"
+ref = "9feda944f321fb79339c452877d6064826d29ed6"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-phone"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "Laravel-Phone"
+url = "https://github.com/Propaganistas/Laravel-Phone"
+role = "The package this ports: parsing, validation rules, formatting and model storage, following version 6.1.0."
+
+[[package.based_on]]
+name = "phonenumbers"
+url = "https://github.com/nyaruka/phonenumbers"
+role = "Phone number parsing and the numbering-plan metadata."
