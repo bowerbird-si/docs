@@ -9,8 +9,9 @@ A preview also reads the private overlay (default ~/.config/bowerbird-oss/packag
 the box's GitHub login. Nothing from a package repository is ever executed: the script reads Markdown, rewrites
 links, adds GitHub-compatible heading IDs and writes:
 
-- content/<slug>/_index.md and content/<slug>/<page>.md for Zola,
-- .build/twins/<slug>.md and .build/twins/<slug>/<page>.md, the Markdown twins with absolute links,
+- content/<slug>/_index.md, the package's home page (from docs/home.toml in the package repository, if present),
+- content/<slug>/docs/_index.md and content/<slug>/docs/<page>.md, its documentation, for Zola,
+- .build/twins/<slug>.md, <slug>/docs.md and <slug>/docs/<page>.md, the Markdown twins with absolute links,
 - .build/manifest.json, which postbuild.py reads for llms.txt and the output checks.
 
 Standard library only (Python 3.11+).
@@ -43,6 +44,18 @@ RESERVED_SLUGS = {
     "404", "index", "packages", "api", "version",
 }
 STATUSES = {"unreleased": "Unreleased", "alpha": "Alpha", "beta": "Beta", "stable": "Stable"}
+# What a package is for. `laravel` marks the ecosystems whose pages carry "not affiliated with Laravel".
+ECOSYSTEMS = {
+    "laravel-rust": {"label": "Laravel for Rust", "laravel": True, "artifacts": "Crates"},
+    "laravel-php": {"label": "Laravel", "laravel": True, "artifacts": "Composer packages"},
+    "rust": {"label": "Rust", "laravel": False, "artifacts": "Crates"},
+    "php": {"label": "PHP", "laravel": False, "artifacts": "Composer packages"},
+    "typescript": {"label": "TypeScript", "laravel": False, "artifacts": "npm packages"},
+    "python": {"label": "Python", "laravel": False, "artifacts": "PyPI packages"},
+    "go": {"label": "Go", "laravel": False, "artifacts": "Go modules"},
+    "tool": {"label": "Tools", "laravel": False, "artifacts": "Releases"},
+}
+HOME_KEYS = {"tagline", "lead", "install", "feature", "example"}
 ASSET_EXTENSIONS = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".avif"}
 # rustdoc code block attributes; they are not languages.
 RUSTDOC_ATTRS = {"ignore", "no_run", "should_panic", "compile_fail", "test_harness", "standalone_crate"}
@@ -77,7 +90,8 @@ class Package:
     repo: str
     ref: str
     docs_dir: str
-    crates: list[str]
+    ecosystem: str
+    artifacts: list[str]
     status: str
     license: str
     based_on: list[dict]
@@ -87,7 +101,12 @@ class Package:
     notice: str | None = None
     extra_pages: list[str] = field(default_factory=list)
     exclude: list[str] = field(default_factory=list)
+    home: str = ""          # repository path of the home page data; default <docs_dir>/home.toml
     source: str = "public"  # public | overlay
+
+    @property
+    def eco(self) -> dict:
+        return ECOSYSTEMS[self.ecosystem]
 
     @property
     def is_local(self) -> bool:
@@ -106,8 +125,9 @@ def _req(entry: dict, key: str, kind: type, where: str):
 
 
 def parse_package(entry: dict, where: str, source: str, allow_local: bool) -> Package:
-    known = {"slug", "name", "title", "summary", "repo", "ref", "docs_dir", "crates", "status", "license", "based_on",
-             "used_in_bowerbird", "trust_line", "changelog", "notice", "extra_pages", "exclude"}
+    known = {"slug", "name", "title", "summary", "repo", "ref", "docs_dir", "ecosystem", "artifacts", "status",
+             "license", "based_on", "used_in_bowerbird", "trust_line", "changelog", "notice", "extra_pages",
+             "exclude", "home"}
     unknown = set(entry) - known
     if unknown:
         raise SyncError(f"{where}: unknown keys {sorted(unknown)}")
@@ -132,7 +152,10 @@ def parse_package(entry: dict, where: str, source: str, allow_local: bool) -> Pa
                 raise SyncError(f"{where}: based_on[{i}].{key} must be a non-empty string")
         if not credit["url"].startswith("https://"):
             raise SyncError(f"{where}: based_on[{i}].url must be https")
-    crates = _req(entry, "crates", list, where)
+    ecosystem = _req(entry, "ecosystem", str, where)
+    if ecosystem not in ECOSYSTEMS:
+        raise SyncError(f"{where}: ecosystem must be one of {sorted(ECOSYSTEMS)}")
+    artifacts = _req(entry, "artifacts", list, where)
     for flag in ("used_in_bowerbird", "trust_line"):
         if not isinstance(entry.get(flag), bool):
             raise SyncError(f"{where}: `{flag}` must be true or false")
@@ -141,11 +164,13 @@ def parse_package(entry: dict, where: str, source: str, allow_local: bool) -> Pa
         raise SyncError(f"{where}: docs_dir must stay inside the repository")
     return Package(
         slug=slug, name=_req(entry, "name", str, where), title=_req(entry, "title", str, where),
-        summary=_req(entry, "summary", str, where), repo=repo, ref=ref, docs_dir=docs_dir, crates=crates,
+        summary=_req(entry, "summary", str, where), repo=repo, ref=ref, docs_dir=docs_dir, ecosystem=ecosystem,
+        artifacts=artifacts,
         status=status, license=_req(entry, "license", str, where), based_on=based_on,
         used_in_bowerbird=entry["used_in_bowerbird"], trust_line=entry["trust_line"],
         changelog=entry.get("changelog"), notice=entry.get("notice"),
-        extra_pages=list(entry.get("extra_pages", [])), exclude=list(entry.get("exclude", [])), source=source,
+        extra_pages=list(entry.get("extra_pages", [])), exclude=list(entry.get("exclude", [])),
+        home=entry.get("home") or f"{docs_dir}/home.toml", source=source,
     )
 
 
@@ -322,11 +347,11 @@ class Rewriter:
         self.errors: list[str] = []
 
     def page_url(self, page: str, absolute: bool) -> str:
-        path = f"/{self.package.slug}/" + (f"{page}/" if page else "")
+        path = docs_path(self.package.slug, page)
         return self.base_url + path if absolute else path
 
     def zola_ref(self, page: str) -> str:
-        return f"@/{self.package.slug}/" + (f"{page}.md" if page else "_index.md")
+        return f"@/{self.package.slug}/docs/" + (f"{page}.md" if page else "_index.md")
 
     def github_url(self, path: str) -> str:
         kind = "tree" if (self.checkout / path).is_dir() else "blob"
@@ -374,8 +399,8 @@ class Rewriter:
         if resolved.startswith(docs_prefix) and Path(resolved).suffix.lower() in ASSET_EXTENSIONS and full.is_file():
             asset = resolved[len(docs_prefix):]
             self.assets.add(asset)
-            out = (f"{self.base_url}/{self.package.slug}/{asset}" if absolute
-                   else f"@/{self.package.slug}/{asset}") + suffix
+            out = (f"{self.base_url}/{self.package.slug}/docs/{asset}" if absolute
+                   else f"@/{self.package.slug}/docs/{asset}") + suffix
             return f"<{out}>" if wrapped else out
         if not full.exists():
             self.errors.append(f"{source}: broken link {raw!r} ({resolved} does not exist at {self.package.ref[:12]})")
@@ -513,6 +538,8 @@ def build_package(package: Package, checkout: Path, base_url: str) -> dict:
     available: set[str] = set()
     for path in sorted(docs.rglob("*")):
         rel = path.relative_to(checkout).as_posix()
+        if any(part.startswith(("_", ".")) for part in path.relative_to(docs).parts):
+            continue  # _drafts/, _notes.md, .github/: never published; links to them go to GitHub
         if path.is_symlink():
             raise SyncError(f"{package.slug}: {rel} is a symlink; package docs must be regular files")
         if path.suffix == ".md" and path.is_file():
@@ -560,7 +587,9 @@ def build_package(package: Package, checkout: Path, base_url: str) -> dict:
         raise SyncError(f"{package.slug}:\n  " + "\n  ".join(rewriter.errors))
 
     updated = commit_date(checkout)
-    out_dir = CONTENT / package.slug
+    home = load_home(package, checkout)
+    pkg_dir = CONTENT / package.slug
+    out_dir = pkg_dir / "docs"
     out_dir.mkdir(parents=True)
     for asset in sorted(rewriter.assets):
         dest = out_dir / asset
@@ -572,68 +601,92 @@ def build_package(package: Package, checkout: Path, base_url: str) -> dict:
             raise SyncError(f"{package.slug}: notice {package.notice} is missing")
         notice_url = rewriter.github_url(package.notice)
     source_tree = rewriter.github_url(package.docs_dir)
-    manifest_pages = []
+    common = [
+        f"package = {toml_str(package.slug)}",
+        f"updated = {toml_str(updated)}",
+        f"laravel = {str(package.eco['laravel']).lower()}",
+    ]
+
+    # The package's home page: its landing, separate from the docs overview.
+    overview = docs_out[0]
+    home_description = home["tagline"] or package.summary
+    meta = [
+        f"name = {toml_str(package.name)}",
+        f"short_title = {toml_str(package.title)}",
+        f"summary = {toml_str(package.summary)}",
+        f"ecosystem = {toml_str(package.ecosystem)}",
+        f"ecosystem_label = {toml_str(package.eco['label'])}",
+        f"artifacts_label = {toml_str(package.eco['artifacts'])}",
+        f"artifacts = [{', '.join(toml_str(a) for a in package.artifacts)}]",
+        f"repo_url = {toml_str(package.web_url)}",
+        f"issues_url = {toml_str(package.web_url + '/issues')}",
+        f"ref = {toml_str(package.ref)}",
+        f"source_tree = {toml_str(source_tree)}",
+        f"status = {toml_str(package.status)}",
+        f"status_label = {toml_str(STATUSES[package.status])}",
+        f"license = {toml_str(package.license)}",
+        f"used_in_bowerbird = {str(package.used_in_bowerbird).lower()}",
+        f"trust_line = {str(package.trust_line).lower()}",
+        f"notice_url = {toml_str(notice_url or '')}",
+        f"tagline = {toml_str(home['tagline'])}",
+        f"lead = {toml_str(home['lead'] or overview.description)}",
+        f"install = {toml_str(home['install'])}",
+        f"has_home = {str(home['present']).lower()}",
+    ]
+    if not home["features"]:
+        meta.append("features = []")
+    for credit in package.based_on:
+        meta += ["[[extra.based_on]]", f"name = {toml_str(credit['name'])}", f"url = {toml_str(credit['url'])}",
+                 f"role = {toml_str(credit['role'])}"]
+    for feature in home["features"]:
+        meta += ["[[extra.features]]", f"title = {toml_str(feature['title'])}", f"text = {toml_str(feature['text'])}"]
+    home_front = ["+++", f"title = {toml_str(package.name)}", f"description = {toml_str(summarise(home_description))}",
+                  'template = "package-home.html"', "[extra]", *common,
+                  f"twin = {toml_str(f'/{package.slug}.md')}",
+                  f"source_url = {toml_str(rewriter.github_url(package.home) if home['present'] else package.web_url)}",
+                  *meta, "+++"]
+    (pkg_dir / "_index.md").write_text("\n".join(home_front) + "\n\n" + home["examples_md"])
+    write_home_twin(package, home, home_description, base_url)
+
+    manifest_pages = [{
+        "page": "home", "title": package.name, "description": summarise(home_description),
+        "url": f"{base_url}/{package.slug}/", "twin": f"{base_url}/{package.slug}.md",
+        "source_url": package.web_url,
+    }]
     for doc in docs_out:
         source_url = rewriter.github_url(doc.rel)
         description = doc.description or package.summary
-        front = [
-            "+++",
-            f"title = {toml_str(doc.title)}",
-            f"description = {toml_str(description)}",
-        ]
-        if doc.page != "":
-            front.append(f"updated = {updated}")
+        front = ["+++", f"title = {toml_str(doc.title)}", f"description = {toml_str(description)}"]
         if doc.page == "":
             front += ['sort_by = "weight"', 'template = "package.html"', 'page_template = "package-page.html"']
         else:
-            front.append(f"weight = {doc.weight}")
-        front += [
-            "[extra]",
-            f"package = {toml_str(package.slug)}",
-            f"updated = {toml_str(updated)}",
-            f"source_url = {toml_str(source_url)}",
-            f"twin = {toml_str(twin_path(package.slug, doc.page))}",
-        ]
-        if doc.page == "":
-            front += [
-                f"name = {toml_str(package.name)}",
-                f"short_title = {toml_str(package.title)}",
-                f"summary = {toml_str(package.summary)}",
-                f"repo_url = {toml_str(package.web_url)}",
-                f"issues_url = {toml_str(package.web_url + '/issues')}",
-                f"ref = {toml_str(package.ref)}",
-                f"source_tree = {toml_str(source_tree)}",
-                f"status = {toml_str(package.status)}",
-                f"status_label = {toml_str(STATUSES[package.status])}",
-                f"license = {toml_str(package.license)}",
-                f"crates = [{', '.join(toml_str(c) for c in package.crates)}]",
-                f"used_in_bowerbird = {str(package.used_in_bowerbird).lower()}",
-                f"trust_line = {str(package.trust_line).lower()}",
-                f"notice_url = {toml_str(notice_url or '')}",
-                f"has_changelog = {str(changelog_rel is not None).lower()}",
-            ]
-            for credit in package.based_on:
-                front += ["[[extra.based_on]]", f"name = {toml_str(credit['name'])}",
-                          f"url = {toml_str(credit['url'])}", f"role = {toml_str(credit['role'])}"]
-        front.append("+++")
+            front += [f"updated = {updated}", f"weight = {doc.weight}"]
+        front += ["[extra]", *common, f"source_url = {toml_str(source_url)}",
+                  f"twin = {toml_str(twin_path(package.slug, doc.page))}", "+++"]
         target = out_dir / ("_index.md" if doc.page == "" else f"{doc.page}.md")
         target.write_text("\n".join(front) + "\n\n" + doc.zola_body)
         write_twin(package, doc, description, source_url, base_url)
         manifest_pages.append({
-            "page": doc.page, "title": doc.title, "description": description,
-            "url": f"{base_url}/{package.slug}/" + (f"{doc.page}/" if doc.page else ""),
-            "twin": base_url + twin_path(package.slug, doc.page), "source_url": source_url,
+            "page": doc.page or "overview", "title": doc.title, "description": description,
+            "url": base_url + docs_path(package.slug, doc.page), "twin": base_url + twin_path(package.slug, doc.page),
+            "source_url": source_url,
         })
     return {
         "slug": package.slug, "name": package.name, "title": package.title, "summary": package.summary,
         "repo": package.repo, "ref": package.ref, "status": package.status, "source": package.source,
+        "ecosystem": package.ecosystem, "ecosystem_label": package.eco["label"], "laravel": package.eco["laravel"],
         "based_on": package.based_on, "used_in_bowerbird": package.used_in_bowerbird,
-        "trust_line": package.trust_line, "crates": package.crates, "updated": updated, "pages": manifest_pages,
+        "trust_line": package.trust_line, "artifacts": package.artifacts, "updated": updated,
+        "pages": manifest_pages,
     }
 
 
+def docs_path(slug: str, page: str) -> str:
+    return f"/{slug}/docs/" + (f"{page}/" if page else "")
+
+
 def twin_path(slug: str, page: str) -> str:
-    return f"/{slug}/{page}.md" if page else f"/{slug}.md"
+    return f"/{slug}/docs/{page}.md" if page else f"/{slug}/docs.md"
 
 
 DISCLAIMER = "Community package, not affiliated with Laravel."
@@ -646,24 +699,125 @@ def trust_text(package: Package) -> str:
             else "Used in production across multiple projects.")
 
 
-def write_twin(package: Package, doc: Doc, description: str, source_url: str, base_url: str) -> None:
-    page_url = f"{base_url}/{package.slug}/" + (f"{doc.page}/" if doc.page else "")
-    heading = doc.title if doc.page == "" else f"{doc.title} ({package.name})"
+def _plain(value, where: str, limit: int, required: bool = False) -> str:
+    if value is None and not required:
+        return ""
+    if not isinstance(value, str) or (required and not value.strip()):
+        raise SyncError(f"{where} must be a non-empty string")
+    if len(value) > limit:
+        raise SyncError(f"{where} is longer than {limit} characters")
+    if EMAIL_RE.search(value) or "mailto:" in value.lower():
+        raise SyncError(f"{where} contains an email address (public sites carry none)")
+    return value.strip()
+
+
+def load_home(package: Package, checkout: Path) -> dict:
+    """The package's home page data from <docs_dir>/home.toml; a plain landing when the file is absent.
+
+    tagline = "one line"          # under the name, at most 120 characters
+    lead = "two or three sentences"
+    install = "cargo add …"       # one shell command, shown with a copy button
+    [[feature]]                   # up to 8: title and one or two sentences
+    title = "…"
+    text = "…"
+    [[example]]                   # up to 6: a titled code sample, with optional text above it
+    title = "…"
+    text = "…"
+    lang = "rust"
+    code = \"\"\"…\"\"\"
+    """
+    path = checkout / package.home
+    home = {"present": False, "tagline": "", "lead": "", "install": "", "features": [], "examples_md": ""}
+    if not path.exists():
+        return home
+    if path.is_symlink() or not path.is_file():
+        raise SyncError(f"{package.slug}: {package.home} must be a regular file")
+    where = f"{package.slug}: {package.home}"
+    try:
+        data = tomllib.loads(path.read_text())
+    except tomllib.TOMLDecodeError as error:
+        raise SyncError(f"{where}: {error}") from None
+    unknown = set(data) - HOME_KEYS
+    if unknown:
+        raise SyncError(f"{where}: unknown keys {sorted(unknown)}")
+    home["present"] = True
+    home["tagline"] = _plain(data.get("tagline"), f"{where} tagline", 120, required=True)
+    home["lead"] = _plain(data.get("lead"), f"{where} lead", 600)
+    home["install"] = _plain(data.get("install"), f"{where} install", 200)
+    features = data.get("feature", [])
+    if not isinstance(features, list) or len(features) > 8:
+        raise SyncError(f"{where}: at most 8 [[feature]] entries")
+    for i, feature in enumerate(features):
+        if not isinstance(feature, dict) or set(feature) - {"title", "text"}:
+            raise SyncError(f"{where}: feature[{i}] takes title and text")
+        home["features"].append({"title": _plain(feature.get("title"), f"{where} feature[{i}].title", 80, True),
+                                 "text": _plain(feature.get("text"), f"{where} feature[{i}].text", 400, True)})
+    examples = data.get("example", [])
+    if not isinstance(examples, list) or len(examples) > 6:
+        raise SyncError(f"{where}: at most 6 [[example]] entries")
+    blocks = []
+    for i, example in enumerate(examples):
+        if not isinstance(example, dict) or set(example) - {"title", "text", "lang", "code"}:
+            raise SyncError(f"{where}: example[{i}] takes title, text, lang and code")
+        title = _plain(example.get("title"), f"{where} example[{i}].title", 80, True)
+        text = _plain(example.get("text"), f"{where} example[{i}].text", 600)
+        lang = _plain(example.get("lang"), f"{where} example[{i}].lang", 30)
+        lang = LANG_ALIASES.get(lang.lower(), lang.lower())
+        code = example.get("code")
+        if not isinstance(code, str) or not code.strip() or len(code) > 4000:
+            raise SyncError(f"{where}: example[{i}].code must be 1–4000 characters")
+        if EMAIL_RE.search(code):
+            raise SyncError(f"{where}: example[{i}].code contains an email address")
+        fence = "`" * max(3, max((len(m) for m in re.findall(r"`+", code)), default=0) + 1)
+        anchor = github_slug(heading_text(title), {})
+        blocks.append(f"### {title} {{#{anchor}}}\n\n" + (f"{text}\n\n" if text else "")
+                      + f"{fence}{lang}\n{code.rstrip()}\n{fence}\n")
+    home["examples_md"] = "\n".join(blocks)
+    return home
+
+
+def twin_header(package: Package) -> list[str]:
     credits = "; ".join(f"[{c['name']}]({c['url']}): {c['role']}" for c in package.based_on)
     lines = [
-        f"# {heading}",
-        "",
-        f"> {description}",
-        "",
-        f"- Package: {package.name} ({STATUSES[package.status].lower()}), crates: "
-        + ", ".join(f"`{c}`" for c in package.crates),
+        f"- Package: {package.name} ({package.eco['label']}, {STATUSES[package.status].lower()}), "
+        f"{package.eco['artifacts'].lower()}: " + ", ".join(f"`{a}`" for a in package.artifacts),
         f"- Based on: {credits}",
     ]
     trust = trust_text(package)
     if trust:
         lines.append(f"- {trust}")
-    lines += [
-        f"- {DISCLAIMER}",
+    if package.eco["laravel"]:
+        lines.append(f"- {DISCLAIMER}")
+    return lines
+
+
+def write_home_twin(package: Package, home: dict, description: str, base_url: str) -> None:
+    lines = [f"# {package.name}", "", f"> {description}", "", *twin_header(package),
+             f"- HTML version: {base_url}/{package.slug}/",
+             f"- Documentation: {base_url}{twin_path(package.slug, '')}", ""]
+    if home["lead"]:
+        lines += [home["lead"], ""]
+    if home["install"]:
+        lines += ["```shell", home["install"], "```", ""]
+    for feature in home["features"]:
+        lines += [f"- **{feature['title']}.** {feature['text']}"]
+    if home["features"]:
+        lines.append("")
+    lines.append(re.sub(r" \{#[^}]+\}$", "", home["examples_md"], flags=re.M))
+    target = BUILD / "twins" / f"{package.slug}.md"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("\n".join(lines))
+
+
+def write_twin(package: Package, doc: Doc, description: str, source_url: str, base_url: str) -> None:
+    page_url = base_url + docs_path(package.slug, doc.page)
+    heading = f"{doc.title} ({package.name})" if doc.page else f"{package.name} documentation"
+    lines = [
+        f"# {heading}",
+        "",
+        f"> {description}",
+        "",
+        *twin_header(package),
         f"- HTML version: {page_url}",
         f"- Source: {source_url}",
         "",
@@ -701,12 +855,14 @@ def main(argv: list[str]) -> int:
     try:
         packages = load_catalog(args.catalog, args.overlay if args.preview else None, args.allow_local_repos)
         clean_content()
-        manifest = {"base_url": base_url, "preview": args.preview, "packages": []}
+        manifest = {"base_url": base_url, "preview": args.preview, "packages": [], "has_laravel": False}
         for package in packages:
             anonymous = not args.preview or package.source == "public"
             cache = ROOT / ".cache" / ("public-repos" if anonymous else "preview-repos")
             checkout = fetch(package, cache, anonymous=anonymous and not package.is_local)
-            manifest["packages"].append(build_package(package, checkout, base_url))
+            built = build_package(package, checkout, base_url)
+            manifest["packages"].append(built)
+            manifest["has_laravel"] = manifest["has_laravel"] or built["laravel"]
             print(f"synced {package.slug} ({package.repo} @ {package.ref[:12]}, {package.source})")
         (BUILD / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
         if not packages:

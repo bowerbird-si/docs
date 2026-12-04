@@ -4,7 +4,8 @@
     scripts/postbuild.py write --base-url <url>      # Markdown twins, llms.txt, _headers
     scripts/postbuild.py check --base-url <url> [--production]
 
-`check` fails the build when a page lacks the "not affiliated with Laravel" line, the output carries an email
+`check` fails the build when a page of a Laravel package (or a site page while the site has one) lacks the "not
+affiliated with Laravel" line, the output carries an email
 address or mailto: link, a page misses its title, description, canonical URL or single H1, a same-site link or
 #fragment does not resolve, or (with --production) anything from the private preview overlay appears anywhere in
 the output, including the compressed Pagefind index.
@@ -55,19 +56,21 @@ def write_llms(manifest: dict, base: str) -> None:
     lines = [
         "# Bowerbird open source",
         "",
-        "> Documentation for Bowerbird's open-source packages for Laravel for Rust. Each package follows a PHP "
-        "original and credits it. Community packages, not affiliated with Laravel. Every page below is the "
-        "Markdown version of an HTML page at the same path without `.md`.",
+        "> Documentation for Bowerbird's open-source libraries and tools. Each package credits the projects it "
+        "builds on; the Laravel packages are community packages, not affiliated with Laravel. Every link below is "
+        "the Markdown version of an HTML page at the same path without `.md`.",
         "",
     ]
     if not manifest["packages"]:
         lines += ["No package is published yet.", ""]
     for pkg in manifest["packages"]:
         credits = ", ".join(f"[{c['name']}]({c['url']})" for c in pkg["based_on"])
-        lines += [f"## {pkg['name']}: {pkg['title']}", "", f"{pkg['summary']} Based on {credits}. "
-                  f"Status: {pkg['status']}. Crates: {', '.join(pkg['crates'])}.", ""]
+        disclaimer = " Community package, not affiliated with Laravel." if pkg["laravel"] else ""
+        lines += [f"## {pkg['name']}: {pkg['title']} ({pkg['ecosystem_label']})", "",
+                  f"{pkg['summary']} Based on {credits}. Status: {pkg['status']}. "
+                  f"Install: {', '.join(pkg['artifacts'])}.{disclaimer}", ""]
         for page in pkg["pages"]:
-            label = "Overview" if page["page"] == "" else page["title"]
+            label = {"home": "Home", "overview": "Docs overview"}.get(page["page"], page["title"])
             lines.append(f"- [{label}]({page['twin']}): {page['description']}")
         lines.append("")
     lines += [
@@ -106,8 +109,11 @@ def write_headers(manifest: dict, base: str) -> None:
         "/*.md",
         "  Content-Type: text/markdown; charset=utf-8",
         "",
-        "/:package/:page.md",
-        f"  Link: <{base}/:package/:page/>; rel=\"canonical\"",
+        "/:package/docs/:page.md",
+        f"  Link: <{base}/:package/docs/:page/>; rel=\"canonical\"",
+        "",
+        "/:package/docs.md",
+        f"  Link: <{base}/:package/docs/>; rel=\"canonical\"",
         "",
         "/llms.txt",
         "  Content-Type: text/plain; charset=utf-8",
@@ -198,6 +204,7 @@ def cmd_check(args: argparse.Namespace) -> int:
         findings.append("the manifest comes from a preview sync; production must be synced without --preview")
 
     html_files = [p for p in PUBLIC.rglob("*.html") if "pagefind" not in p.relative_to(PUBLIC).parts]
+    laravel = {p["slug"]: p["laravel"] for p in manifest["packages"]}
     ids_cache: dict[Path, set[str]] = {}
 
     def ids_of(path: Path) -> set[str]:
@@ -208,7 +215,9 @@ def cmd_check(args: argparse.Namespace) -> int:
     for page in html_files:
         rel = page.relative_to(PUBLIC).as_posix()
         text = page.read_text()
-        if DISCLAIMER not in html.unescape(text):
+        top = rel.split("/")[0]
+        needs_disclaimer = laravel[top] if top in laravel else manifest.get("has_laravel", False)
+        if needs_disclaimer and DISCLAIMER not in html.unescape(text):
             findings.append(f"{rel}: missing “{DISCLAIMER}”")
         if rel == "404.html":
             continue
@@ -259,11 +268,13 @@ def cmd_check(args: argparse.Namespace) -> int:
                 findings.append(f"{rel}: contains an email address")
                 break
 
-    for twin in [PUBLIC / p["twin"].replace(base, "").lstrip("/") for pkg in manifest["packages"] for p in pkg["pages"]]:
-        if not twin.is_file():
-            findings.append(f"missing Markdown twin {twin.relative_to(PUBLIC)}")
-        elif DISCLAIMER not in twin.read_text():
-            findings.append(f"{twin.relative_to(PUBLIC)}: missing “{DISCLAIMER}”")
+    for pkg in manifest["packages"]:
+        for page in pkg["pages"]:
+            twin = PUBLIC / page["twin"].replace(base, "").lstrip("/")
+            if not twin.is_file():
+                findings.append(f"missing Markdown twin {twin.relative_to(PUBLIC)}")
+            elif pkg["laravel"] and DISCLAIMER not in twin.read_text():
+                findings.append(f"{twin.relative_to(PUBLIC)}: missing “{DISCLAIMER}”")
 
     for required in ("llms.txt", "sitemap.xml", "robots.txt", "_headers", "404.html", "index.html"):
         if not (PUBLIC / required).is_file():

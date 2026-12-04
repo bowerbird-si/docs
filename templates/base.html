@@ -60,7 +60,7 @@
 
   <footer class="site-footer">
     <div class="site-footer__inner">
-      <p class="disclaimer"><strong>{{ config.extra.disclaimer_one }}</strong> Laravel is a trademark of its owner; these packages are independent community work.</p>
+      {% block disclaimer %}{% set site = load_data(path=".build/manifest.json") %}{% if site.has_laravel %}<p class="disclaimer"><strong>{{ config.extra.disclaimer_one }}</strong> This applies to every Laravel package on this site: Laravel is a trademark of its owner, and these packages are independent community work.</p>{% endif %}{% endblock disclaimer %}
       <p>Questions, bugs and ideas: open an issue on <a href="{% block issues_url %}{{ config.extra.issues_url }}{% endblock issues_url %}">GitHub</a>. Packages are published under the <a href="{{ config.extra.org_url }}">bowerbird-si</a> organisation.</p>
       <p class="site-footer__links">
         <a href="/about/">About</a>
