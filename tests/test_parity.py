@@ -161,7 +161,7 @@ class ParityTest(unittest.TestCase):
             ('status = "stable"\n', "stable"),
         ]:
             with self.subTest(line=line):
-                path.write_text(config + line)
+                path.write_text(config.replace("[package]\n", "[package]\n" + line))
                 effective, _, _ = sync.package_kit_metadata(package, self.port, local_check=False)
                 self.assertEqual(effective.status, expected)
 
@@ -171,7 +171,7 @@ class ParityTest(unittest.TestCase):
         package = sync.check_entry(self.port, "captcha", "rust", None)
         for value in ('"unreleased"', '"preview"', '["alpha"]'):
             with self.subTest(value=value):
-                path.write_text(config + f"status = {value}\n")
+                path.write_text(config.replace("[package]\n", f"[package]\nstatus = {value}\n"))
                 with self.assertRaisesRegex(sync.SyncError, "status must be one of pre-release, alpha, beta, stable"):
                     sync.package_kit_metadata(package, self.port, local_check=False)
 
@@ -196,7 +196,7 @@ class ParityTest(unittest.TestCase):
 
     def test_kit_alpha_requires_a_changelog_release(self):
         path = self.port / "kit.toml"
-        path.write_text(path.read_text() + 'status = "alpha"\n')
+        path.write_text(path.read_text().replace("[package]\n", '[package]\nstatus = "alpha"\n'))
         (self.port / "CHANGELOG.md").write_text("# Changelog\n\n## [Unreleased]\n")
         result = self.check_package()
         self.assertEqual(result.returncode, 1)
@@ -219,6 +219,29 @@ class ParityTest(unittest.TestCase):
         package = sync.check_entry(self.port, "captcha", "rust", entry)
         effective, _, _ = sync.package_kit_metadata(package, self.port, local_check=False)
         self.assertEqual(effective.status, "stable")
+
+    def test_production_requires_kit_listing(self):
+        path = self.port / "kit.toml"
+        config, _ = path.read_text().split("[readme]\n", 1)
+        package = sync.check_entry(self.port, "captcha", "rust", None)
+        for flags in ("listed = true\n", "parity_badge = true\n"):
+            with self.subTest(flags=flags):
+                path.write_text(config + "[readme]\n" + flags)
+                sync.package_kit_metadata(package, self.port, local_check=False)
+        for flags in ("", "[readme]\n", "[readme]\nparity_badge = false\n",
+                      "[readme]\nlisted = false\nparity_badge = true\n", '[readme]\nlisted = "true"\n'):
+            with self.subTest(flags=flags):
+                path.write_text(config + flags)
+                with self.assertRaisesRegex(sync.SyncError, r"captcha: kit\.toml \[readme\] listed must be true"):
+                    sync.package_kit_metadata(package, self.port, local_check=False)
+
+    def test_check_package_and_preview_allow_unlisted_kit_packages(self):
+        path = self.port / "kit.toml"
+        path.write_text(path.read_text().replace("listed = true", "listed = false"))
+        result = self.check_package()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        package = sync.check_entry(self.port, "captcha", "rust", None)
+        sync.package_kit_metadata(package, self.port, local_check=False, production=False)
 
 
 if __name__ == "__main__":

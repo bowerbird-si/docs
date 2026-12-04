@@ -61,11 +61,28 @@ url = "https://example.com/"
 role = "Fixture credit."
 TOML
 
+# Keep the public side of the gate local too. The tracked site pages link to this docs route.
+public_fixture="$work/format"
+mkdir -p "$public_fixture/docs"
+printf '# Formatting\n\nThis fixture documents formatting behavior. Read [the parity guide](parity.md).\n' \
+  >"$public_fixture/docs/index.md"
+printf '# Parity\n\nThis fixture describes how formatting output is compared.\n' >"$public_fixture/docs/parity.md"
+cp "$fixture/LICENSE" "$public_fixture/"
+sed "s/$NAME/format/" "$fixture/Cargo.toml" >"$public_fixture/Cargo.toml"
+sed -e "s/$NAME/format/" -e 's/zebraquokka/format/' -e 's/kind = "port"/kind = "original"/' \
+  "$fixture/kit.toml" >"$public_fixture/kit.toml"
+git -C "$public_fixture" init -q
+git -C "$public_fixture" add -A
+git -C "$public_fixture" -c user.name="Bowerbird SI" -c user.email=fixture commit -qm fixture
+public_sha=$(git -C "$public_fixture" rev-parse HEAD)
+
 site="$work/site"
 mkdir "$site"
 (cd "$repo" && git ls-files -z --cached --others --exclude-standard | xargs -0 -I{} cp --parents {} "$site/")
 cp -R "$repo/.tools" "$site/.tools" 2>/dev/null || true
 cd "$site"
+sed -e "s|file://$fixture|file://$public_fixture|" -e "s/$sha/$public_sha/" \
+  -e "s/$NAME/format/" -e 's/zebraquokka/format/' "$work/overlay.toml" > packages.toml
 export BWB_OSS_TEST_LOCAL_REPOS=1
 export BWB_OSS_KIT_REPO="file://$work/kit"
 
@@ -123,6 +140,7 @@ for p in pathlib.Path("public/pagefind").rglob("*"):
 PY
 test ! -e public/zebraquokka
 test ! -e public/badges/zebraquokka
+test -f public/format/index.html
 ! grep -q 'id="php-parity"' public/format/index.html
 
 echo "== the production check catches an unpublished badge"

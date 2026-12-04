@@ -39,6 +39,7 @@ Files and folders in `docs/` whose name starts with `_` or `.` (drafts, notes) a
 - **The public catalog lists only approved, public packages.** A package is approved when its approval-gate issue in
   P-GIN-20 is done. Until then it goes in the private preview overlay, `~/.config/bowerbird-oss/packages.preview.toml`
   on the box (mode 0600), never in this repository: its name, repository and commit would leak through git history.
+  Production builds require `[readme] listed = true` in `kit.toml` when present, with `parity_badge` as a fallback.
 - **Pin commits.** `ref` is a full 40-character SHA, ideally a release tag's commit, so the site never shows install
   steps for a crate that isn't published.
 - **Ecosystem and wording.** Each package has an `ecosystem` (`laravel-rust`, `laravel-php`, `laravel-go`, `rust`, `php`,

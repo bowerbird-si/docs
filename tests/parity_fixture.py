@@ -65,6 +65,9 @@ laravel = false
 maintenance = "active"
 trust_line = false
 used_in_bowerbird = false
+
+[readme]
+listed = true
 '''
 
 STUB = '''

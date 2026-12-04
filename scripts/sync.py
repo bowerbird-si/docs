@@ -642,8 +642,8 @@ def nav_order(index_text: str, docs_dir: str, available: set[str]) -> list[str]:
 
 def build_package(package: Package, checkout: Path, base_url: str, *, content_root: Path = CONTENT,
                   build_root: Path = BUILD, check_registry: bool = True, kit_dir: Path | None = None,
-                  local_check: bool = False, allow_local: bool = False) -> dict:
-    package, kit_ref, lifecycle = package_kit_metadata(package, checkout, local_check)
+                  local_check: bool = False, allow_local: bool = False, production: bool = True) -> dict:
+    package, kit_ref, lifecycle = package_kit_metadata(package, checkout, local_check, production=production)
     docs = checkout / package.docs_dir
     if not docs.is_dir() or docs.is_symlink():
         raise SyncError(f"{package.slug}: {package.docs_dir}/ is missing at {package.ref[:12]}")
@@ -932,7 +932,8 @@ def facts_front(facts: package_facts.Facts) -> list[str]:
     ]
 
 
-def package_kit_metadata(package: Package, checkout: Path, local_check: bool) -> tuple[Package, str, dict]:
+def package_kit_metadata(package: Package, checkout: Path, local_check: bool, *,
+                         production: bool = True) -> tuple[Package, str, dict]:
     path = checkout / "kit.toml"
     parity_path = checkout / "parity.toml"
     has_parity = parity_path.exists() or parity_path.is_symlink()
@@ -976,6 +977,10 @@ def package_kit_metadata(package: Package, checkout: Path, local_check: bool) ->
             raise SyncError(f"{where}: remove {key} from the catalogue; kit.toml supplies it")
         if value != claims[key]:
             raise SyncError(f"{where}: --entry {key} differs from [package] {key}")
+    if production and not local_check:
+        readme = data.get("readme", {})
+        if not isinstance(readme, dict) or readme.get("listed", readme.get("parity_badge", False)) is not True:
+            raise SyncError(f"{where} [readme] listed must be true for a package on the site")
     maintenance = claims["maintenance"]
     if maintenance not in package_facts.MAINTENANCE:
         raise SyncError(f"{where}: maintenance must be one of {sorted(package_facts.MAINTENANCE)}")
@@ -1251,7 +1256,8 @@ def main(argv: list[str]) -> int:
             anonymous = not args.preview or package.source == "public"
             cache = ROOT / ".cache" / ("public-repos" if anonymous else "preview-repos")
             checkout = fetch(package, cache, anonymous=anonymous and not package.is_local)
-            built = build_package(package, checkout, base_url, allow_local=args.allow_local_repos)
+            built = build_package(package, checkout, base_url, allow_local=args.allow_local_repos,
+                                  production=not args.preview)
             manifest["packages"].append(built)
             manifest["has_laravel"] = manifest["has_laravel"] or built["laravel"]
             print(f"synced {package.slug} ({package.repo} @ {package.ref[:12]}, {package.source})")
