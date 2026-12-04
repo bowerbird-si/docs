@@ -4,7 +4,7 @@
     scripts/postbuild.py write --base-url <url>      # Markdown twins, llms.txt, _headers
     scripts/postbuild.py check --base-url <url> [--production]
 
-`check` fails the build when a page of a Laravel package (or a site page while the site has one) lacks the "not
+`check` fails the build on a personal name anywhere in the output (search index included), and when a page of a Laravel package (or a site page while the site has one) lacks the "not
 affiliated with Laravel" line, the output carries an email
 address or mailto: link, a page misses its title, description, canonical URL or single H1, a same-site link or
 #fragment does not resolve, or (with --production) anything from the private preview overlay appears anywhere in
@@ -31,6 +31,7 @@ PUBLIC = ROOT / "public"
 BUILD = ROOT / ".build"
 DEFAULT_OVERLAY = Path.home() / ".config/bowerbird-oss/packages.preview.toml"
 DISCLAIMER = "Community package, not affiliated with Laravel."
+PERSONAL_NAME = re.compile(r"\b(?:owner|de\s+owner)\b", re.IGNORECASE)  # no personal names (rule, 2026-12-04)
 MAILTO_LINK = re.compile(r"""href\s*=\s*["']?\s*mailto:|\]\(\s*<?mailto:|<mailto:""", re.IGNORECASE)
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 TEXT_SUFFIXES = {".html", ".md", ".txt", ".xml", ".json", ".css", ".js", ".svg", ".webmanifest", ""}
@@ -269,6 +270,12 @@ def cmd_check(args: argparse.Namespace) -> int:
             if not match.endswith((".png", ".svg", ".woff2", ".js", ".css")):
                 findings.append(f"{rel}: contains an email address")
                 break
+        if PERSONAL_NAME.search(text):
+            findings.append(f"{rel}: contains a personal name")
+
+    for path, text in pagefind_texts():
+        if PERSONAL_NAME.search(text):
+            findings.append(f"{path.relative_to(PUBLIC)}: the search index contains a personal name")
 
     for pkg in manifest["packages"]:
         for page in pkg["pages"]:

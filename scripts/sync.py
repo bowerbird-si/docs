@@ -70,6 +70,8 @@ ATX_RE = re.compile(r"^( {0,3})(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$")
 INLINE_LINK_RE = re.compile(r"(!?)\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\(\s*(<[^>\n]*>|[^)\s]+)((?:\s+\"[^\"]*\"|\s+'[^']*')?)\s*\)")
 REF_DEF_RE = re.compile(r"^( {0,3}\[[^\]]+\]:[ \t]*)(<[^>\n]*>|\S+)(.*)$")
 HTML_ATTR_RE = re.compile(r"""(\s(?:href|src)\s*=\s*)(["'])(.*?)\2""", re.IGNORECASE)
+# Public-site rule: no personal names. The owner's name must never reach the site (rule of 2026-12-04).
+PERSONAL_NAME_RE = re.compile(r"\b(?:owner|de\s+owner)\b", re.IGNORECASE)
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 
 
@@ -433,6 +435,8 @@ class Rewriter:
 
     def convert(self, text: str, doc: Doc) -> None:
         """Fill doc.title, description, zola_body (with heading IDs) and twin_body (absolute links)."""
+        if PERSONAL_NAME_RE.search(text):
+            self.errors.append(f"{doc.rel}: contains a personal name (public sites name no one)")
         zola, twin = [], []
         fence: tuple[str, int] | None = None
         seen_ids: dict[str, int] = {}
@@ -733,6 +737,8 @@ def load_home(package: Package, checkout: Path) -> dict:
     if path.is_symlink() or not path.is_file():
         raise SyncError(f"{package.slug}: {package.home} must be a regular file")
     where = f"{package.slug}: {package.home}"
+    if PERSONAL_NAME_RE.search(path.read_text()):
+        raise SyncError(f"{where}: contains a personal name (public sites name no one)")
     try:
         data = tomllib.loads(path.read_text())
     except tomllib.TOMLDecodeError as error:

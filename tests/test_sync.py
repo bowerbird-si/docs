@@ -123,6 +123,14 @@ class ConvertTest(unittest.TestCase):
             self.assertEqual(rewriter.errors, [])
 
 
+class PersonalNameSyncTest(unittest.TestCase):
+    def test_a_personal_name_in_package_docs_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rewriter = sync.Rewriter(package(), Path(tmp), "https://oss.example", {})
+            rewriter.convert("# Title\n\n```text\nThanks to the owner\n```\n", sync.Doc(rel="docs/x.md", page="x"))
+            self.assertTrue(any("personal name" in e for e in rewriter.errors), rewriter.errors)
+
+
 class NavAndCatalogTest(unittest.TestCase):
     def test_nav_order_follows_index_links(self):
         index = "# X\n\n| [b](b.md) | [a](a.md#top) |\n\n```\n[c](c.md)\n```\n[b again](b.md)\n"

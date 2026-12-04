@@ -49,7 +49,10 @@ Files and folders in `docs/` whose name starts with `_` or `.` (drafts, notes) a
 - **Home pages stay factual.** `docs/home.toml` lives in the package repository and follows its README: every claim
   and example must be true there. No marketing copy for Bowerbird Cloud on package pages.
 - **Public-site rules:** no email address, no `mailto:`, no personal names. Contact goes through GitHub issues (the
-  Ginger contact form may come later). The checks fail the build on an email address or `mailto:`.
+  Ginger contact form may come later). The checks fail the build on an email address, a `mailto:` link, or the
+  owner's personal name anywhere in package docs, home-page data or the built site (search index included).
+- **Copyright holder is Bowerbird SI**, in `LICENSE`, the footer and any new file; MIT for the site code and every
+  package (owner rule, 2026-12-04). The owner's personal name appears in no public file.
 - **Bowerbird Cloud slot:** `[extra.bowerbird]` in `zola.toml` (byline and CTA) stays off and empty until the owner
   approves the wording and placement.
 - **Package docs stay literal.** `skip_content_templating` keeps `{{ … }}` and `{% … %}` examples as written. Don't
@@ -92,9 +95,10 @@ Bowerbird Cloudflare account and is managed with OpenTofu in bwb-cloud (`infra/l
 Branches `docs/gin-<id>-<slug>`; every PR carries a `Linear: GIN-<id>` line (never an epic). Merge your own PR once
 the `check` workflow passes and the preview is verified at 1440 and 390 px in both themes.
 
-- **Commit as `5909558+ruttydm@users.noreply.github.com`.** This repository is public: no personal or work address
-  may appear in its history (owner decision, 2026-12-04; the history was rewritten that day). Set it per checkout:
-  `git config user.email 5909558+ruttydm@users.noreply.github.com`.
+- **Commit as "Bowerbird SI" with the no-reply address.** This repository is public: no personal name or address
+  may appear in new commits (owner rules, 2026-12-04). Set both per checkout:
+  `git config user.name "Bowerbird SI"` and `git config user.email 5909558+ruttydm@users.noreply.github.com`.
+  Don't rewrite past history; the owner decides that separately.
 - **Merge by fast-forward**, `git push origin <branch>:main` after rebasing onto `origin/main`, never with GitHub's
   merge button: until email privacy is on for the account, the button writes the account's address into the merge
   or squash commit.
