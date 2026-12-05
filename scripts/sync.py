@@ -747,13 +747,19 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
     try:
         facts = package_facts.read_facts(
             package, checkout, base_url + docs_path(package.slug, "changelog") if changelog_rel else "",
-            rewriter.github_url, registry=REGISTRY if check_registry else None,
+            rewriter.github_url, registry=(REGISTRY if check_registry is True else
+                      (lambda name, version: name not in check_registry or REGISTRY(name, version))
+                      if check_registry else None),
             go_registry=GO_REGISTRY if check_registry else None)
     except package_facts.FactsError as error:
         raise SyncError(str(error)) from error
     home = load_home(package, checkout)
     check_unreleased_installs(package, facts.version, checkout, pages)
-    home["install"] = install_command(package, facts.version, home["install"])
+    install_package = package
+    if facts.primary_artifact:
+        install_package = replace(package, artifacts=[facts.primary_artifact, *(
+            name for name in package.artifacts if name != facts.primary_artifact)])
+    home["install"] = install_command(install_package, facts.version, home["install"])
     port, badge = read_parity(package, checkout, kit_ref, kit_dir, local_check, allow_local)
     parity_summary = port_summary(port) if port else ""
     # Findability (package standards §16): a port names the PHP package it ports in its title and description.
@@ -1342,6 +1348,8 @@ def check_package(argv: list[str]) -> int:
     parser.add_argument("--entry", type=Path, help="override inferred values with real catalogue metadata")
     parser.add_argument("--kit-dir", type=Path, help="local kit checkout for validating a port offline")
     parser.add_argument("--registry", action="store_true", help="check released versions on public registries")
+    parser.add_argument("--registry-artifact", action="append", default=[],
+                        help="check only this Rust artifact on crates.io (repeatable)")
     parser.add_argument("--json", action="store_true", help="emit a JSON result")
     args = parser.parse_args(argv)
     errors, pages = [], []
@@ -1353,7 +1361,7 @@ def check_package(argv: list[str]) -> int:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             built = build_package(package, checkout, "https://oss.bowerbird.si", content_root=root / "content",
-                                  build_root=root / "build", check_registry=args.registry, local_check=True,
+                                  build_root=root / "build", check_registry=True if args.registry else set(args.registry_artifact), local_check=True,
                                   kit_dir=args.kit_dir.resolve() if args.kit_dir else None)
             pages = built["pages"]
     except (SyncError, package_facts.FactsError, OSError, ValueError) as error:

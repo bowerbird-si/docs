@@ -141,6 +141,15 @@ class ReadFactsTest(unittest.TestCase):
         with self.assertRaisesRegex(facts.FactsError, "does not match its own release changelog"):
             self.read(pkg)
 
+    def test_first_independent_release_does_not_require_a_released_sibling(self):
+        (self.root / "CHANGELOG.md").write_text("## [Unreleased]\n")
+        (self.root / "crates/core/CHANGELOG.md").write_text(RELEASED)
+        self.published.remove(("laravel-rust-demo", "0.2.0"))
+        got = self.read(package(independent_crates=True, ecosystem="rust"))
+        self.assertEqual(got.artifact_versions, {"laravel-rust-demo-core": "0.2.0"})
+        self.assertIn("https://crates.io/crates/laravel-rust-demo-core/0.2.0",
+                      [link["url"] for link in got.links])
+
     def test_security_policy_is_linked_when_present(self):
         (self.root / ".github").mkdir()
         (self.root / ".github/SECURITY.md").write_text("# Security\n")

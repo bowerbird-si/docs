@@ -52,6 +52,7 @@ class Facts:
     platform_label: str = ""  # "MSRV" or "Go"
     links: list[dict] = field(default_factory=list)
     artifact_versions: dict[str, str] = field(default_factory=dict)
+    primary_artifact: str = ""
 
     def summary(self) -> list[str]:
         """The facts as short "Label: value" strings, for llms.txt and the Markdown twins."""
@@ -250,7 +251,27 @@ def read_facts(package, checkout: Path, changelog_url: str, blob_url: Callable[[
 
     if not any((checkout / name).is_file() for name in LICENSE_FILES):
         raise FactsError(f"{where}: no LICENSE file")
-    if package.changelog:
+    locations = {}
+    root, crates = cargo_manifests(checkout, locations=locations) if package.ecosystem in RUST else ({}, {})
+    primary = package.artifacts[0]
+    if package.independent_crates:
+        dates = {}
+        for artifact in package.artifacts:
+            if artifact not in locations:
+                raise FactsError(f"{where}: artifact {artifact!r} has no Cargo.toml")
+            changelog = locations[artifact].with_name("CHANGELOG.md")
+            history = releases(changelog.read_text(), str(changelog)) if changelog.is_file() else []
+            if not history:
+                continue  # sibling has not had its first release
+            version, date = history[0]
+            if version != cargo_field(crates[artifact], root, "version"):
+                raise FactsError(f"{where}: {artifact} does not match its own release changelog")
+            facts.artifact_versions[artifact], dates[artifact] = version, date
+        if facts.artifact_versions:
+            primary = max(dates, key=dates.__getitem__)
+            facts.version, facts.released = facts.artifact_versions[primary], dates[primary]
+            facts.primary_artifact = primary
+    elif package.changelog:
         history = releases((checkout / package.changelog).read_text(), f"{where}: {package.changelog}")
         if history:
             facts.version, facts.released = history[0]
@@ -260,11 +281,8 @@ def read_facts(package, checkout: Path, changelog_url: str, blob_url: Callable[[
     if package.status != "unreleased" and not released:
         raise FactsError(f"{where}: the catalog says {package.status}, but the changelog has no release")
 
-    primary = package.artifacts[0]
     links = [{"label": "Repository", "url": package.web_url}]
     if package.ecosystem in RUST:
-        locations = {}
-        root, crates = cargo_manifests(checkout, locations=locations)
         for artifact in package.artifacts:
             crate = crates.get(artifact)
             if crate is None:
@@ -288,13 +306,6 @@ def read_facts(package, checkout: Path, changelog_url: str, blob_url: Callable[[
                     break
         if released:
             if package.independent_crates:
-                for artifact in package.artifacts:
-                    changelog = locations[artifact].with_name("CHANGELOG.md")
-                    history = releases(changelog.read_text(), str(changelog)) if changelog.is_file() else []
-                    version = cargo_field(crates[artifact], root, "version")
-                    if not history or history[0][0] != version:
-                        raise FactsError(f"{where}: {artifact} {version} does not match its own release changelog")
-                    facts.artifact_versions[artifact] = version
                 versions = facts.artifact_versions
             else:
                 manifest_version = cargo_field(main, root, "version")
