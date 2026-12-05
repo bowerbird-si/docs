@@ -459,3 +459,22 @@ notice = "NOTICE"
 name = "milon/barcode"
 url = "https://github.com/milon/barcode"
 role = "Reference behaviour for this independent Go implementation, following version 13.6.0."
+
+[[package]]
+slug = "iban"
+name = "laravel-rust-iban"
+title = "IBAN"
+summary = "Validate, format and inspect IBANs in Rust and Laravel for Rust."
+repo = "bowerbird-si/laravel-rust-iban"
+ref = "322f32ccaf92144d5d5727285efc84ca03fd603e"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-iban", "laravel-rust-iban-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "globalcitizen/php-iban"
+url = "https://github.com/globalcitizen/php-iban"
+role = "Reference behavior for the independent Rust implementation."
