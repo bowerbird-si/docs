@@ -356,12 +356,12 @@ role = "The PHP renderer and template behavior this package ports."
 slug = "oxblade-icon-sets"
 name = "oxblade-icon-sets"
 title = "Oxblade Icon Sets"
-summary = "Heroicons, Lucide and Phosphor for Oxblade Icons, generated from the pinned Blade icon packages with the original SVG bytes and licence notices."
+summary = "Heroicons, Lucide, Phosphor and Tabler for Oxblade Icons, generated from the pinned Blade icon packages with the original SVG bytes and licence notices."
 repo = "bowerbird-si/oxblade-icon-sets"
-ref = "6bdd777caf5271f56f26823d99b1d47c10ccce4a"
+ref = "cbfee03f72961765ade7c89edf378b244390501c"
 docs_dir = "docs"
 ecosystem = "rust"
-artifacts = ["oxblade-heroicons", "oxblade-lucide", "oxblade-phosphor"]
+artifacts = ["oxblade-heroicons", "oxblade-lucide", "oxblade-phosphor", "oxblade-tabler"]
 license = "MIT"
 artifact_licenses = { oxblade-lucide = "MIT AND ISC" }
 changelog = "CHANGELOG.md"
@@ -400,3 +400,13 @@ role = "The PHP package that supplies the Phosphor SVGs and naming conventions."
 name = "Phosphor"
 url = "https://github.com/phosphor-icons/core"
 role = "The original MIT-licensed Phosphor artwork in six weights."
+
+[[package.based_on]]
+name = "secondnetwork/blade-tabler-icons"
+url = "https://github.com/secondnetwork/blade-tabler-icons"
+role = "The PHP package that supplies the Tabler SVGs, including its legacy files and filled aliases."
+
+[[package.based_on]]
+name = "Tabler Icons"
+url = "https://github.com/tabler/tabler-icons"
+role = "The original MIT-licensed artwork for the Tabler set."
