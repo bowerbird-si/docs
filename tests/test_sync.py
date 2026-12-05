@@ -49,6 +49,18 @@ class InlineHtmlTest(unittest.TestCase):
         self.assertEqual(sync.inline_html("Literal `[a](b)` stays"), "Literal <code>[a](b)</code> stays")
 
 
+class PageTitleTest(unittest.TestCase):
+    def test_titles_fit_and_keep_the_ported_package(self):
+        pkg = package(name="laravel-rust-disposable-domains", title="Disposable email domains")
+        self.assertEqual(sync.page_title(pkg, "Rust port of rinvex/countries", "rinvex/countries"),
+                         "laravel-rust-disposable-domains: Rust port of rinvex/countries")
+        long = sync.page_title(pkg, "Rust port of propaganistas/laravel-disposable-email",
+                               "propaganistas/laravel-disposable-email")
+        self.assertEqual(long, "laravel-rust-disposable-domains: Rust port of laravel-disposable-email")
+        self.assertLessEqual(len(long), sync.TITLE_LIMIT)
+        self.assertTrue(sync.page_title(pkg, "", "").startswith("laravel-rust-disposable-domains: Disposable email domains"))
+
+
 class GithubSlugTest(unittest.TestCase):
     def slug(self, *texts: str) -> list[str]:
         seen: dict[str, int] = {}

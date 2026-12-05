@@ -822,6 +822,7 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
         f"install = {toml_str(home['install'])}",
         f"has_home = {str(home['present']).lower()}",
         f"port_of = {toml_str(port_of)}",
+        f"page_title = {toml_str(page_title(package, port_of, port.package if port else ''))}",
         *facts_front(facts),
     ]
     if not home["features"]:
@@ -923,6 +924,21 @@ def _plain(value, where: str, limit: int, required: bool = False) -> str:
     if EMAIL_RE.search(value) or "mailto:" in value.lower():
         raise SyncError(f"{where} contains an email address (public sites carry none)")
     return value.strip()
+
+
+TITLE_LIMIT = 80  # postbuild.py fails a <title> longer than this
+
+
+def page_title(package: Package, port_of: str, ported: str) -> str:
+    """The home page's <title>: the name and what the package is, shortened to fit TITLE_LIMIT. A port keeps its
+    language and the PHP package's name (dropping the vendor first), because that is what people search for."""
+    if port_of:
+        language = port_of.split(" port of ", 1)[0]
+        candidates = [f"{package.name}: {port_of}", f"{package.name}: {language} port of {ported.rsplit('/', 1)[-1]}"]
+    else:
+        candidates = [f"{package.name}: {package.title} for {package.eco['label']}"]
+    candidates += [f"{package.name}: {package.title}", package.name]
+    return next((title for title in candidates if len(title) <= TITLE_LIMIT), package.name)
 
 
 def install_command(package: Package, version: str, explicit: str) -> str:
