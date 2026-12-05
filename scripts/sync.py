@@ -426,18 +426,21 @@ def plain_text(markdown: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+_LINK_OR_CODE = re.compile(r"(`[^`\n]+`)|(!?)\[((?:`[^`\n]*`|[^\]`\n])*)\]\([^)\n]*\)")
+
+
 def inline_html(markdown: str) -> str:
     """One line of package text as safe HTML that keeps only `code` spans: links become their text, other inline
     markup is dropped, everything else is escaped. Used for the hero and feature text, which package authors
     write in TOML or as a docs page's first paragraph."""
+    # Links become their text and images go, skipping code spans; a link's text may itself hold a code span.
+    markdown = _LINK_OR_CODE.sub(lambda m: m[1] or ("" if m[2] else m[3]), markdown)
     out = []
     for part in re.split(r"(`[^`\n]+`)", markdown):  # code spans first: their content stays literal
         if len(part) > 2 and part.startswith("`") and part.endswith("`"):
             out.append(f"<code>{html.escape(part[1:-1], quote=False)}</code>")
             continue
-        text = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", part)
-        text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
-        text = re.sub(r"<[^>]+>", "", text)
+        text = re.sub(r"<[^>]+>", "", part)
         out.append(html.escape(re.sub(r"(\*\*|__|\*)", "", text), quote=False))
     return re.sub(r"\s+", " ", "".join(out)).strip()
 

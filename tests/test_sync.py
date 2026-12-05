@@ -41,6 +41,13 @@ class InlineHtmlTest(unittest.TestCase):
                          "Write <code>{{ x|f }}</code> &amp; see the docs, bold.")
         self.assertEqual(sync.inline_html("`<script>` stays text"), "<code>&lt;script&gt;</code> stays text")
 
+    def test_links_whose_text_is_code_keep_the_code(self):
+        self.assertEqual(sync.inline_html("Port of [`a/b`](https://example.com/a/b): data."),
+                         "Port of <code>a/b</code>: data.")
+        self.assertEqual(sync.inline_html("See ![logo](l.png)[the `x` docs](x.md)."),
+                         "See the <code>x</code> docs.")
+        self.assertEqual(sync.inline_html("Literal `[a](b)` stays"), "Literal <code>[a](b)</code> stays")
+
 
 class GithubSlugTest(unittest.TestCase):
     def slug(self, *texts: str) -> list[str]:
