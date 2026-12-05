@@ -312,3 +312,22 @@ role = "The authorization server Laravel MCP builds on. This crate needs no Pass
 name = "MCP authorization specification"
 url = "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization"
 role = "The sign-in flow MCP clients expect, with Client ID Metadata Documents preferred over dynamic registration."
+
+[[package]]
+slug = "ogm"
+name = "laravel-rust-ogm"
+title = "OGM"
+summary = "Generate, parse, validate and format Belgian structured payment references (OGM/VCS) in Laravel for Rust, ported from ruudvdd/ogm."
+repo = "bowerbird-si/laravel-rust-ogm"
+ref = "bf28d991039b0ea13ff1e66e4e57b32f8f82a805"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-ogm"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "ruudvdd/ogm"
+url = "https://github.com/ruudvdd/ogm"
+role = "The Belgian structured payment reference package this ports: the generator, the validator and the mod-97 check, following version 0.2.0."
