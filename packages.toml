@@ -284,3 +284,31 @@ notice = "NOTICE"
 name = "laravel-validation-rules/credit-card"
 url = "https://github.com/laravel-validation-rules/credit-card"
 role = "The PHP validation rules whose behaviour this package independently implements, following version 1.12.3."
+
+[[package]]
+slug = "mcp-oauth"
+name = "laravel-rust-mcp-oauth"
+title = "MCP OAuth"
+summary = "Let people connect your Laravel for Rust MCP server to their AI assistant with a sign-in and one click, not an API key."
+repo = "bowerbird-si/laravel-rust-mcp-oauth"
+ref = "8b1d066397c9f1a1cf02d444a910a1c65585c159"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-mcp-oauth"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+
+[[package.based_on]]
+name = "Laravel MCP"
+url = "https://github.com/laravel/mcp"
+role = "The public flow of Mcp::oauthRoutes(): discovery, client registration, an approval screen in your app and bearer tokens for the MCP server."
+
+[[package.based_on]]
+name = "Laravel Passport"
+url = "https://github.com/laravel/passport"
+role = "The authorization server Laravel MCP builds on. This crate needs no Passport, supports Client ID Metadata Documents and uses opaque, hashed tokens instead of JWTs."
+
+[[package.based_on]]
+name = "MCP authorization specification"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization"
+role = "The sign-in flow MCP clients expect, with Client ID Metadata Documents preferred over dynamic registration."
