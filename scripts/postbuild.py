@@ -321,9 +321,18 @@ def cmd_check(args: argparse.Namespace) -> int:
         forbidden = forbidden_from_overlay(args.overlay, published)
         if forbidden:
             sources = [(p, p.read_text(errors="replace")) for p in text_files()] + pagefind_texts()
+            # A slug such as "/countries/" is only a leak as a top-level path (a link to the
+            # unpublished package), not inside a published package's own path such as
+            # "/iban/docs/countries/".
+            def mentions(word: str, text: str) -> bool:
+                if not (word.startswith("/") and word.endswith("/")):
+                    return word in text
+                top = rf"(?:(?<![\w./-])|(?<={re.escape(host)})){re.escape(word)}"
+                return re.search(top, text) is not None
+
             for path, text in sources:
                 for word in forbidden:
-                    if word in text:
+                    if mentions(word, text):
                         findings.append(f"{path.relative_to(PUBLIC)}: mentions unpublished {word!r}")
         sitemap = (PUBLIC / "sitemap.xml").read_text()
         for loc in re.findall(r"<loc>([^<]+)</loc>", sitemap):
