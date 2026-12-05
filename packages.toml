@@ -440,3 +440,22 @@ role = "The original CC BY 4.0 artwork credited in oxblade-fa."
 name = "Lucide Lab archive"
 url = "https://github.com/lucide-icons/lucide-lab"
 role = "The original ISC-licensed artwork for 32 icons retained from the archived Lucide Lab repository."
+
+[[package]]
+slug = "go-barcode"
+name = "laravel-go-barcode"
+title = "Barcodes"
+summary = "Generate linear barcodes, QR codes, Data Matrix and PDF417 in Go and Laravel for Go, with SVG, HTML, PNG and JPEG outputs."
+repo = "bowerbird-si/laravel-go-barcode"
+ref = "5efb0cf6740c5e82e000c53b2d1f67d375f7960e"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-barcode"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "milon/barcode"
+url = "https://github.com/milon/barcode"
+role = "Reference behaviour for this independent Go implementation, following version 13.6.0."
