@@ -754,7 +754,8 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
     except package_facts.FactsError as error:
         raise SyncError(str(error)) from error
     home = load_home(package, checkout)
-    check_unreleased_installs(package, facts.version, checkout, pages)
+    check_unreleased_installs(package, facts.version, checkout, pages,
+                             released_artifacts=set(facts.artifact_versions) if package.independent_crates else None)
     install_package = package
     if facts.primary_artifact:
         install_package = replace(package, artifacts=[facts.primary_artifact, *(
@@ -931,9 +932,17 @@ def install_command(package: Package, version: str, explicit: str) -> str:
     return ""
 
 
-def check_unreleased_installs(package: Package, version: str, checkout: Path, pages: dict[str, str]) -> None:
-    """Reject registry install examples for the package's own unreleased artifacts."""
-    if version or package.ecosystem not in package_facts.RUST | package_facts.GO:
+def check_unreleased_installs(package: Package, version: str, checkout: Path, pages: dict[str, str], *,
+                              released_artifacts: set[str] | None = None) -> None:
+    """Reject registry install examples for each of the package's unreleased artifacts."""
+    if package.ecosystem not in package_facts.RUST | package_facts.GO:
+        return
+    if released_artifacts is None:
+        if version:
+            return
+        released_artifacts = set()
+    unreleased = set(package.artifacts) - released_artifacts
+    if not unreleased:
         return
     rust = package.ecosystem in package_facts.RUST
     subcommand = r"cargo[ \t]+(?:add|install)" if rust else r"go[ \t]+(?:get|install)"
@@ -951,13 +960,13 @@ def check_unreleased_installs(package: Package, version: str, checkout: Path, pa
                 if rust:
                     if any(arg.split("=", 1)[0] in {"--git", "--path"} for arg in args):
                         continue
-                    registry_install = any(arg.split("@", 1)[0] in package.artifacts for arg in args)
+                    registry_install = any(arg.split("@", 1)[0] in unreleased for arg in args)
                     registry, fix = "crates.io", "--git or --path"
                 else:
                     registry_install = any(
                         re.match(r"v[0-9]", revision) and (path == artifact or path.startswith(artifact + "/"))
                         for path, _, revision in (arg.partition("@") for arg in args)
-                        for artifact in package.artifacts
+                        for artifact in unreleased
                     )
                     registry, fix = "the Go module proxy", "@latest or a commit hash"
                 if registry_install:

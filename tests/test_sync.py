@@ -380,3 +380,17 @@ class LocalFetchTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class IndependentInstallTest(unittest.TestCase):
+    def test_released_member_does_not_unlock_sibling_installs(self):
+        pkg = package(artifacts=["member-a", "member-b"])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            home = root / "docs/home.toml"
+            home.write_text('install = "cargo add member-b"\n')
+            with self.assertRaisesRegex(sync.SyncError, "cargo add member-b"):
+                sync.check_unreleased_installs(pkg, "0.1.0", root, {}, released_artifacts={"member-a"})
+            home.write_text('install = "cargo add member-a"\n')
+            sync.check_unreleased_installs(pkg, "0.1.0", root, {}, released_artifacts={"member-a"})
