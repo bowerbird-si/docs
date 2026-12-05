@@ -121,6 +121,16 @@ class Package:
     home: str = ""          # repository path of the home page data; default <docs_dir>/home.toml
     source: str = "public"  # public | overlay
     catalog_claims: dict = field(default_factory=dict)
+    artifact_licenses: dict[str, str] = field(default_factory=dict)
+    independent_crates: bool = False  # from kit.toml
+
+    @property
+    def licence_label(self) -> str:
+        if not self.artifact_licenses:
+            return self.license
+        terms = ", ".join(f"{name}: {self.artifact_licenses[name]}" for name in self.artifacts
+                          if name in self.artifact_licenses)
+        return f"{self.license} ({terms})"
 
     @property
     def eco(self) -> dict:
@@ -148,7 +158,7 @@ CLAIMS = ("maintenance", "trust_line", "used_in_bowerbird")
 def parse_package(entry: dict, where: str, source: str, allow_local: bool) -> Package:
     known = {"slug", "name", "title", "summary", "repo", "ref", "docs_dir", "ecosystem", "artifacts", "status",
              "license", "based_on", "used_in_bowerbird", "trust_line", "changelog", "notice", "extra_pages",
-             "exclude", "home", "maintenance"}
+             "exclude", "home", "maintenance", "artifact_licenses"}
     unknown = set(entry) - known
     if unknown:
         raise SyncError(f"{where}: unknown keys {sorted(unknown)}")
@@ -184,6 +194,13 @@ def parse_package(entry: dict, where: str, source: str, allow_local: bool) -> Pa
     artifacts = _req(entry, "artifacts", list, where)
     if not artifacts or not all(isinstance(artifact, str) and artifact.strip() for artifact in artifacts):
         raise SyncError(f"{where}: artifacts must list at least one non-empty string")
+    artifact_licenses = entry.get("artifact_licenses", {})
+    if not isinstance(artifact_licenses, dict) or any(
+            key not in artifacts or not isinstance(term, str) or not re.fullmatch(r"[A-Za-z0-9 .()+-]+", term)
+            or not term.strip() for key, term in artifact_licenses.items()):
+        raise SyncError(f"{where}: artifact_licenses must map listed artifacts to SPDX expressions")
+    if artifact_licenses and ecosystem not in package_facts.RUST:
+        raise SyncError(f"{where}: artifact_licenses is only supported for Rust")
     # Claims are opt-in: both default to false, and true must be stated (and true) in the entry.
     for flag in ("used_in_bowerbird", "trust_line"):
         if not isinstance(entry.get(flag, False), bool):
@@ -205,6 +222,7 @@ def parse_package(entry: dict, where: str, source: str, allow_local: bool) -> Pa
         extra_pages=list(entry.get("extra_pages", [])), exclude=list(entry.get("exclude", [])),
         home=entry.get("home") or f"{docs_dir}/home.toml", source=source,
         catalog_claims={key: entry[key] for key in (*CLAIMS, "status") if key in entry},
+        artifact_licenses=artifact_licenses,
     )
 
 
@@ -783,7 +801,7 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
         f"source_tree = {toml_str(source_tree)}",
         f"status = {toml_str(package.status)}",
         f"status_label = {toml_str(STATUSES[package.status])}",
-        f"license = {toml_str(package.license)}",
+        f"license = {toml_str(package.licence_label)}",
         f"used_in_bowerbird = {str(package.used_in_bowerbird).lower()}",
         f"trust_line = {str(package.trust_line).lower()}",
         f"notice_url = {toml_str(notice_url or '')}",
@@ -848,7 +866,7 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
         "ecosystem": package.ecosystem, "ecosystem_label": package.eco["label"], "laravel": package.eco["laravel"],
         "based_on": package.based_on, "used_in_bowerbird": package.used_in_bowerbird,
         "trust_line": package.trust_line, "artifacts": package.artifacts, "updated": updated,
-        "license": package.license, "facts": facts.summary(), "pages": manifest_pages,
+        "license": package.license, "artifact_licenses": package.artifact_licenses, "facts": facts.summary(), "pages": manifest_pages,
         "status_label": STATUSES[package.status], "maintenance_label": facts.maintenance_label,
         "version": facts.version, "released": facts.released, "parity_level": port.level if port else "", "port_of": port_of,
         **({"parity_summary": parity_summary, "parity_badge": badge} if port else {}),
@@ -1088,7 +1106,10 @@ def package_kit_metadata(package: Package, checkout: Path, local_check: bool, *,
                      for key in ("last_supported_framework", "successor", "security_reports")}
         if names.contains(" ".join(lifecycle.values())):
             raise SyncError(f"{where}: [lifecycle] contains a personal name")
-    return replace(package, **claims), pin if has_parity else "", lifecycle
+    independent = meta.get("independent_crates", False)
+    if type(independent) is not bool or independent and (language != "rust" or kind != "original"):
+        raise SyncError(f"{where}: independent_crates requires an original Rust package")
+    return replace(package, independent_crates=independent, **claims), pin if has_parity else "", lifecycle
 
 
 def read_parity(package: Package, checkout: Path, ref: str, kit_dir: Path | None, local_check: bool,
@@ -1186,7 +1207,7 @@ def twin_header(package: Package, facts: package_facts.Facts, parity_summary: st
     lines = [
         f"- Package: {package.name} ({package.eco['label']}, {STATUSES[package.status].lower()}), "
         f"{package.eco['artifacts'].lower()}: " + ", ".join(f"`{a}`" for a in package.artifacts),
-        f"- {'; '.join([*facts.summary(), f'Licence: {package.license}'])}",
+        f"- {'; '.join([*facts.summary(), f'Licence: {package.licence_label}'])}",
         f"- Links: {links}",
         f"- Based on: {credits}",
     ]
@@ -1267,6 +1288,7 @@ def check_entry(checkout: Path, slug: str, ecosystem: str, entry_path: Path | No
     name = checkout.name
     license_ = "MIT"
     artifacts = [name]
+    artifact_licenses = {}
     if ecosystem in package_facts.RUST:
         root, crates = package_facts.cargo_manifests(checkout)
         # Internal crates (publish = false) are not artifacts. Prefer the crate named after the repository.
@@ -1275,6 +1297,10 @@ def check_entry(checkout: Path, slug: str, ecosystem: str, entry_path: Path | No
             name = checkout.name if checkout.name in published else published[0]
             artifacts = [name, *(crate for crate in published if crate != name)]
             license_ = package_facts.cargo_field(crates[name], root, "license") or license_
+            for crate in published:
+                licence = package_facts.cargo_field(crates[crate], root, "license")
+                if isinstance(licence, str) and licence != license_:
+                    artifact_licenses[crate] = licence
     elif ecosystem in package_facts.GO:
         module = package_facts.go_module(package_facts.go_mod_directives(checkout))
         if module:
@@ -1294,7 +1320,7 @@ def check_entry(checkout: Path, slug: str, ecosystem: str, entry_path: Path | No
     entry = {
         "slug": slug, "ecosystem": ecosystem, "name": name, "artifacts": artifacts, "repo": f"bowerbird-si/{name}",
         "ref": head.stdout.strip() if head.returncode == 0 else "0" * 40, "docs_dir": "docs",
-        "license": license_, "changelog": changelog,
+        "license": license_, "artifact_licenses": artifact_licenses, "changelog": changelog,
         "notice": "NOTICE" if (checkout / "NOTICE").is_file() else None,
         "title": name, "summary": name,
         "based_on": [{"name": "upstream", "url": "https://example.invalid/", "role": "check-package placeholder"}],

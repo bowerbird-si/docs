@@ -51,11 +51,14 @@ class Facts:
     platform: str = ""       # e.g. "Rust 1.99 or later"
     platform_label: str = ""  # "MSRV" or "Go"
     links: list[dict] = field(default_factory=list)
+    artifact_versions: dict[str, str] = field(default_factory=dict)
 
     def summary(self) -> list[str]:
         """The facts as short "Label: value" strings, for llms.txt and the Markdown twins."""
         out = [f"Maintenance: {self.maintenance_label.lower()}",
                f"Latest release: {self.version} ({self.released})" if self.version else "Latest release: none yet"]
+        if self.artifact_versions:
+            out.extend(f"Release of {name}: {version}" for name, version in self.artifact_versions.items())
         if self.framework:
             out.append(f"Framework: {self.framework}")
         if self.platform:
@@ -93,7 +96,7 @@ def releases(text: str, where: str) -> list[tuple[str, str]]:
 # Rust manifests
 
 
-def cargo_manifests(checkout: Path) -> tuple[dict, dict[str, dict]]:
+def cargo_manifests(checkout: Path, *, locations: dict[str, Path] | None = None) -> tuple[dict, dict[str, dict]]:
     """The workspace root's data, and every crate manifest by crate name (root, one and two levels down)."""
     root_path = checkout / "Cargo.toml"
     root = tomllib.loads(root_path.read_text()) if root_path.is_file() else {}
@@ -107,6 +110,8 @@ def cargo_manifests(checkout: Path) -> tuple[dict, dict[str, dict]]:
             name = data.get("package", {}).get("name")
             if isinstance(name, str):
                 crates.setdefault(name, data)
+                if locations is not None:
+                    locations.setdefault(name, path)
     return root, crates
 
 
@@ -258,7 +263,8 @@ def read_facts(package, checkout: Path, changelog_url: str, blob_url: Callable[[
     primary = package.artifacts[0]
     links = [{"label": "Repository", "url": package.web_url}]
     if package.ecosystem in RUST:
-        root, crates = cargo_manifests(checkout)
+        locations = {}
+        root, crates = cargo_manifests(checkout, locations=locations)
         for artifact in package.artifacts:
             crate = crates.get(artifact)
             if crate is None:
@@ -266,8 +272,9 @@ def read_facts(package, checkout: Path, changelog_url: str, blob_url: Callable[[
             if not cargo_published(crate, root):
                 raise FactsError(f"{where}: artifact {artifact!r} sets publish = false; list only published crates")
             license_ = cargo_field(crate, root, "license")
-            if license_ != package.license:
-                raise FactsError(f"{where}: {artifact} declares licence {license_!r}, the catalog {package.license!r}")
+            expected = package.artifact_licenses.get(artifact, package.license)
+            if license_ != expected:
+                raise FactsError(f"{where}: {artifact} declares licence {license_!r}, the catalog {expected!r}")
         main = crates[primary]
         msrv = cargo_field(main, root, "rust-version")
         if isinstance(msrv, str):
@@ -280,15 +287,26 @@ def read_facts(package, checkout: Path, changelog_url: str, blob_url: Callable[[
                     facts.framework = f"{framework} {describe_req(req)}"
                     break
         if released:
-            manifest_version = cargo_field(main, root, "version")
-            if manifest_version != facts.version:
-                raise FactsError(f"{where}: the changelog's latest release is {facts.version}, "
-                                 f"but {primary} is version {manifest_version}")
-            for artifact in package.artifacts:
-                if registry is not None and not registry(artifact, facts.version):
-                    raise FactsError(f"{where}: {artifact} {facts.version} is not on crates.io")
-            links += [{"label": "crates.io", "url": f"https://crates.io/crates/{primary}/{facts.version}"},
-                      {"label": "docs.rs", "url": f"https://docs.rs/{primary}/{facts.version}"}]
+            if package.independent_crates:
+                for artifact in package.artifacts:
+                    changelog = locations[artifact].with_name("CHANGELOG.md")
+                    history = releases(changelog.read_text(), str(changelog)) if changelog.is_file() else []
+                    version = cargo_field(crates[artifact], root, "version")
+                    if not history or history[0][0] != version:
+                        raise FactsError(f"{where}: {artifact} {version} does not match its own release changelog")
+                    facts.artifact_versions[artifact] = version
+                versions = facts.artifact_versions
+            else:
+                manifest_version = cargo_field(main, root, "version")
+                if manifest_version != facts.version:
+                    raise FactsError(f"{where}: the changelog's latest release is {facts.version}, "
+                                     f"but {primary} is version {manifest_version}")
+                versions = dict.fromkeys(package.artifacts, facts.version)
+            for artifact, version in versions.items():
+                if registry is not None and not registry(artifact, version):
+                    raise FactsError(f"{where}: {artifact} {version} is not on crates.io")
+            links += [{"label": "crates.io", "url": f"https://crates.io/crates/{primary}/{versions[primary]}"},
+                      {"label": "docs.rs", "url": f"https://docs.rs/{primary}/{versions[primary]}"}]
     elif package.ecosystem in GO:
         directives = go_mod_directives(checkout)
         module = go_module(directives)

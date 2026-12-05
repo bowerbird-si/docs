@@ -116,6 +116,31 @@ class ReadFactsTest(unittest.TestCase):
         self.assertIn("https://docs.rs/laravel-rust-demo/0.2.0", [link["url"] for link in got.links])
         self.assertIn("Latest release: 0.2.0 (2026-12-04)", got.summary())
 
+    def test_checked_per_artifact_licenses(self):
+        path = self.root / "crates/core/Cargo.toml"
+        path.write_text(CORE.replace("license.workspace = true", 'license = "MIT AND ISC"'))
+        with self.assertRaisesRegex(facts.FactsError, "declares licence"):
+            self.read(package())
+        pkg = package(artifact_licenses={"laravel-rust-demo-core": "MIT AND ISC"})
+        self.assertIn("MIT AND ISC", pkg.licence_label)
+        self.assertEqual(self.read(pkg).version, "0.2.0")
+
+    def test_independent_release_uses_each_members_own_version(self):
+        path = self.root / "crates/core/Cargo.toml"
+        path.write_text(CORE.replace("version.workspace = true", 'version = "0.3.0"'))
+        (path.parent / "CHANGELOG.md").write_text(RELEASED.replace("0.2.0", "0.3.0"))
+        (self.root / "crates/laravel/CHANGELOG.md").write_text(RELEASED)
+        pkg = package(independent_crates=True, ecosystem="rust")
+        self.published.remove(("laravel-rust-demo-core", "0.2.0"))
+        with self.assertRaisesRegex(facts.FactsError, "core 0.3.0 is not on crates.io"):
+            self.read(pkg)
+        self.published.add(("laravel-rust-demo-core", "0.3.0"))
+        self.assertEqual(self.read(pkg).artifact_versions,
+                         {"laravel-rust-demo": "0.2.0", "laravel-rust-demo-core": "0.3.0"})
+        (path.parent / "CHANGELOG.md").write_text(RELEASED)
+        with self.assertRaisesRegex(facts.FactsError, "does not match its own release changelog"):
+            self.read(pkg)
+
     def test_security_policy_is_linked_when_present(self):
         (self.root / ".github").mkdir()
         (self.root / ".github/SECURITY.md").write_text("# Security\n")

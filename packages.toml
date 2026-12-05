@@ -24,7 +24,8 @@
 # status = "unreleased"                             # unreleased | alpha | beta | stable; must agree with the
 #                                                   # changelog: a release heading means it is no longer unreleased
 # maintenance = "active"                            # active | maintenance | unmaintained
-# license = "MIT"                                  # SPDX; must match the package manifests
+# license = "MIT"                                  # SPDX; default for all listed artifacts
+# artifact_licenses = { a-crate = "MIT AND ISC" }    # optional overrides for Rust crates with other terms
 # changelog = "CHANGELOG.md"                        # optional
 # notice = "NOTICE"                                 # optional: upstream notices, linked at the pinned commit
 # used_in_bowerbird = false                         # default false; true only when Bowerbird runs this package
