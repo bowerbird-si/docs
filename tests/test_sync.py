@@ -392,5 +392,9 @@ class IndependentInstallTest(unittest.TestCase):
             home.write_text('install = "cargo add member-b"\n')
             with self.assertRaisesRegex(sync.SyncError, "cargo add member-b"):
                 sync.check_unreleased_installs(pkg, "0.1.0", root, {}, released_artifacts={"member-a"})
+            home.write_text('install = "cargo add member-a --package member-b"\n')
+            sync.check_unreleased_installs(pkg, "0.1.0", root, {}, released_artifacts={"member-a"})
             home.write_text('install = "cargo add member-a"\n')
+            sync.check_unreleased_installs(pkg, "0.1.0", root, {}, released_artifacts={"member-a"})
+            home.write_text('install = "cargo add member-a --package member-b"\n')
             sync.check_unreleased_installs(pkg, "0.1.0", root, {}, released_artifacts={"member-a"})

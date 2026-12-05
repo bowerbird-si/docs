@@ -932,6 +932,25 @@ def install_command(package: Package, version: str, explicit: str) -> str:
     return ""
 
 
+CARGO_INSTALL_VALUE_FLAGS = frozenset({
+    "--package", "-p", "--manifest-path", "--registry", "--index", "--target", "--features", "-F",
+    "--rename", "--root", "--version", "--profile", "--bin", "--example", "--color", "--config",
+    "--jobs", "-j", "-Z", "--path", "--git", "--branch", "--tag", "--rev",
+})
+
+
+def cargo_install_operands(args: list[str]):
+    arguments = iter(args)
+    for arg in arguments:
+        if arg == "--":
+            yield from arguments
+            return
+        if arg in CARGO_INSTALL_VALUE_FLAGS:
+            next(arguments, None)
+        elif not arg.startswith("-"):
+            yield arg
+
+
 def check_unreleased_installs(package: Package, version: str, checkout: Path, pages: dict[str, str], *,
                               released_artifacts: set[str] | None = None) -> None:
     """Reject registry install examples for each of the package's unreleased artifacts."""
@@ -960,7 +979,7 @@ def check_unreleased_installs(package: Package, version: str, checkout: Path, pa
                 if rust:
                     if any(arg.split("=", 1)[0] in {"--git", "--path"} for arg in args):
                         continue
-                    registry_install = any(arg.split("@", 1)[0] in unreleased for arg in args)
+                    registry_install = any(arg.split("@", 1)[0] in unreleased for arg in cargo_install_operands(args))
                     registry, fix = "crates.io", "--git or --path"
                 else:
                     registry_install = any(
