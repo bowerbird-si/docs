@@ -356,12 +356,12 @@ role = "The PHP renderer and template behavior this package ports."
 slug = "oxblade-icon-sets"
 name = "oxblade-icon-sets"
 title = "Oxblade Icon Sets"
-summary = "Heroicons, Lucide, Phosphor and Tabler for Oxblade Icons, generated from the pinned Blade icon packages with the original SVG bytes and licence notices."
+summary = "SVG sets for Oxblade Icons, generated from pinned Blade icon packages with the original SVG bytes and licence notices."
 repo = "bowerbird-si/oxblade-icon-sets"
-ref = "cbfee03f72961765ade7c89edf378b244390501c"
+ref = "ad58d286281fdee714ed74b67bbd4e4d13aabfc8"
 docs_dir = "docs"
 ecosystem = "rust"
-artifacts = ["oxblade-heroicons", "oxblade-lucide", "oxblade-phosphor", "oxblade-tabler"]
+artifacts = ["oxblade-heroicons", "oxblade-lucide", "oxblade-phosphor", "oxblade-tabler", "oxblade-bootstrap-icons"]
 license = "MIT"
 artifact_licenses = { oxblade-lucide = "MIT AND ISC" }
 changelog = "CHANGELOG.md"
@@ -410,3 +410,13 @@ role = "The PHP package that supplies the Tabler SVGs, including its legacy file
 name = "Tabler Icons"
 url = "https://github.com/tabler/tabler-icons"
 role = "The original MIT-licensed artwork for the Tabler set."
+
+[[package.based_on]]
+name = "davidhsianturi/blade-bootstrap-icons"
+url = "https://github.com/davidhsianturi/blade-bootstrap-icons"
+role = "The PHP package that supplies the Bootstrap SVGs and the bi prefix."
+
+[[package.based_on]]
+name = "Bootstrap Icons"
+url = "https://github.com/twbs/icons"
+role = "The original MIT-licensed Bootstrap artwork."
