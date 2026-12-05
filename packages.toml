@@ -502,3 +502,22 @@ role = "The PHP package whose dashboard layout, menu, asset and plugin behavior 
 name = "AdminLTE"
 url = "https://github.com/ColorlibHQ/AdminLTE"
 role = "The dashboard frontend used by applications. The crate does not bundle the distribution."
+
+[[package]]
+slug = "barcode"
+name = "laravel-rust-barcode"
+title = "Barcode generation"
+summary = "Generate linear barcodes, QR Code, Data Matrix and PDF417 in Laravel for Rust."
+repo = "bowerbird-si/laravel-rust-barcode"
+ref = "3cc853b5abd7af2bf6028407dda457fb69bdf231"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-barcode", "laravel-rust-barcode-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "milon/barcode"
+url = "https://github.com/milon/barcode"
+role = "The PHP package whose behaviour this package independently implements, following version 13.6.0."
