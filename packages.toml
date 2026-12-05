@@ -356,12 +356,12 @@ role = "The PHP renderer and template behavior this package ports."
 slug = "oxblade-icon-sets"
 name = "oxblade-icon-sets"
 title = "Oxblade Icon Sets"
-summary = "Heroicons and Lucide for Oxblade Icons, generated from the pinned Blade icon packages with the original SVG bytes and licence notices."
+summary = "Heroicons, Lucide and Phosphor for Oxblade Icons, generated from the pinned Blade icon packages with the original SVG bytes and licence notices."
 repo = "bowerbird-si/oxblade-icon-sets"
-ref = "e358fe34c655a9e619517b8c180cce740d2949ab"
+ref = "6bdd777caf5271f56f26823d99b1d47c10ccce4a"
 docs_dir = "docs"
 ecosystem = "rust"
-artifacts = ["oxblade-heroicons", "oxblade-lucide"]
+artifacts = ["oxblade-heroicons", "oxblade-lucide", "oxblade-phosphor"]
 license = "MIT"
 artifact_licenses = { oxblade-lucide = "MIT AND ISC" }
 changelog = "CHANGELOG.md"
@@ -390,3 +390,13 @@ role = "The original artwork and the Feather attribution for the Lucide set."
 name = "Feather"
 url = "https://github.com/feathericons/feather"
 role = "The original MIT-licensed artwork for the Feather-derived icons in Lucide."
+
+[[package.based_on]]
+name = "codeat3/blade-phosphor-icons"
+url = "https://github.com/codeat3/blade-phosphor-icons"
+role = "The PHP package that supplies the Phosphor SVGs and naming conventions."
+
+[[package.based_on]]
+name = "Phosphor"
+url = "https://github.com/phosphor-icons/core"
+role = "The original MIT-licensed Phosphor artwork in six weights."
