@@ -459,3 +459,22 @@ notice = "NOTICE"
 name = "milon/barcode"
 url = "https://github.com/milon/barcode"
 role = "Reference behaviour for this independent Go implementation, following version 13.6.0."
+
+[[package]]
+slug = "go-iban"
+name = "laravel-go-iban"
+title = "IBAN validation"
+summary = "Validate, format and parse IBANs across 89 registered prefixes in Go and Laravel for Go."
+repo = "bowerbird-si/laravel-go-iban"
+ref = "a5d459c4d08ed536005b8997f1b6431b55ede53e"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-iban"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "globalcitizen/php-iban"
+url = "https://github.com/globalcitizen/php-iban"
+role = "Reference behaviour for this independent Go implementation, following version 5.03b."
