@@ -358,12 +358,12 @@ name = "oxblade-icon-sets"
 title = "Oxblade Icon Sets"
 summary = "SVG sets for Oxblade Icons, generated from pinned Blade icon packages with the original SVG bytes and licence notices."
 repo = "bowerbird-si/oxblade-icon-sets"
-ref = "1a43bd60dd30b2b955e6ffad7e997e2110af341e"
+ref = "f3e3059dcb5585128e794402bedc0ddc17f4d2ab"
 docs_dir = "docs"
 ecosystem = "rust"
-artifacts = ["oxblade-heroicons", "oxblade-lucide", "oxblade-phosphor", "oxblade-tabler", "oxblade-bootstrap-icons", "oxblade-feather"]
+artifacts = ["oxblade-heroicons", "oxblade-lucide", "oxblade-phosphor", "oxblade-tabler", "oxblade-bootstrap-icons", "oxblade-feather", "oxblade-fa", "oxblade-lucide-lab"]
 license = "MIT"
-artifact_licenses = { oxblade-lucide = "MIT AND ISC" }
+artifact_licenses = { oxblade-lucide = "MIT AND ISC", oxblade-fa = "MIT AND CC-BY-4.0", oxblade-lucide-lab = "MIT AND ISC" }
 changelog = "CHANGELOG.md"
 
 [[package.based_on]]
@@ -374,7 +374,7 @@ role = "The PHP package that supplies the Heroicons SVGs and naming conventions.
 [[package.based_on]]
 name = "mallardduck/blade-lucide-icons"
 url = "https://github.com/mallardduck/blade-lucide-icons"
-role = "The PHP package that supplies the Lucide SVGs and naming conventions."
+role = "The PHP package that supplies the Lucide and Lucide Lab SVGs and naming conventions."
 
 [[package.based_on]]
 name = "Heroicons"
@@ -384,7 +384,7 @@ role = "The original MIT-licensed artwork for the Heroicons set."
 [[package.based_on]]
 name = "Lucide"
 url = "https://github.com/lucide-icons/lucide"
-role = "The original artwork and the Feather attribution for the Lucide set."
+role = "The original artwork and attribution for Lucide and Lucide Lab."
 
 [[package.based_on]]
 name = "Feather"
@@ -425,3 +425,18 @@ role = "The original MIT-licensed Bootstrap artwork."
 name = "brunocfalcao/blade-feather-icons"
 url = "https://github.com/brunocfalcao/blade-feather-icons"
 role = "The PHP package that supplies the Feather SVG files and feathericon prefix."
+
+[[package.based_on]]
+name = "owenvoke/blade-fontawesome"
+url = "https://github.com/owenvoke/blade-fontawesome"
+role = "The PHP package that supplies the free solid, regular and brand SVGs with their original attribution comments."
+
+[[package.based_on]]
+name = "Font Awesome Free"
+url = "https://github.com/FortAwesome/Font-Awesome"
+role = "The original CC BY 4.0 artwork credited in oxblade-fa."
+
+[[package.based_on]]
+name = "Lucide Lab archive"
+url = "https://github.com/lucide-icons/lucide-lab"
+role = "The original ISC-licensed artwork for 32 icons retained from the archived Lucide Lab repository."
