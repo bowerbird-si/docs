@@ -521,3 +521,22 @@ notice = "NOTICE"
 name = "milon/barcode"
 url = "https://github.com/milon/barcode"
 role = "The PHP package whose behaviour this package independently implements, following version 13.6.0."
+
+[[package]]
+slug = "gravatar"
+name = "laravel-rust-gravatar"
+title = "Gravatar"
+summary = "Gravatar image URLs, configuration groups and existence checks in Laravel for Rust, ported from creativeorange/gravatar."
+repo = "bowerbird-si/laravel-rust-gravatar"
+ref = "41515da8668a162fe1400adc1979ea3272e86e9e"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-gravatar", "laravel-rust-gravatar-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "creativeorange/gravatar"
+url = "https://github.com/brainpink/gravatar"
+role = "The Gravatar package this ports: image URLs, configuration groups and the existence check, following version 1.0.26."
