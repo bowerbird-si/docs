@@ -478,3 +478,27 @@ notice = "NOTICE"
 name = "globalcitizen/php-iban"
 url = "https://github.com/globalcitizen/php-iban"
 role = "Reference behavior for the independent Rust implementation."
+
+[[package]]
+slug = "oxblade-adminlte"
+name = "oxblade-adminlte"
+title = "Oxblade AdminLTE"
+summary = "AdminLTE v4 dashboard layouts, menus, plugins and auth form views for Laravel for Rust."
+repo = "bowerbird-si/oxblade-adminlte"
+ref = "c4cc5d05f8707b760d95552ef70a05236193a07d"
+docs_dir = "docs"
+ecosystem = "rust"
+artifacts = ["oxblade-adminlte"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "jeroennoten/laravel-adminlte"
+url = "https://github.com/jeroennoten/Laravel-AdminLTE"
+role = "The PHP package whose dashboard layout, menu, asset and plugin behavior this port follows."
+
+[[package.based_on]]
+name = "AdminLTE"
+url = "https://github.com/ColorlibHQ/AdminLTE"
+role = "The dashboard frontend used by applications. The crate does not bundle the distribution."
