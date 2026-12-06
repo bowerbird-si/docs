@@ -47,6 +47,42 @@ class CheckPackageTest(unittest.TestCase):
         self.assertTrue(json.loads(result.stdout)["ok"])
         self.assertEqual(json.loads(result.stdout)["pages"][0]["title"], "demo")
 
+    def test_readme_relations_validate_without_a_catalogue(self):
+        config = """[kit]
+commit = "0000000000000000000000000000000000000000"
+
+[package]
+slug = "demo"
+name = "demo"
+language = "rust"
+laravel = false
+kind = "original"
+maintenance = "active"
+trust_line = false
+used_in_bowerbird = false
+
+[readme]
+twin = "demo-go"
+
+[[readme.related]]
+package = "unlisted-demo"
+why = "Optional tools for the demo"
+"""
+        kit = self.root / "kit.toml"
+        kit.write_text(config)
+        with (self.root / "Cargo.toml").open("a") as manifest:
+            manifest.write('\n[dependencies]\nunlisted-demo = "1"\n')
+        result = self.check("--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(set(json.loads(result.stdout)), {"ok", "errors", "pages"})
+
+        kit.write_text(config.replace('package = "unlisted-demo"', 'package = "demo-go"'))
+        result = self.check("--json")
+        self.assertEqual(result.returncode, 1)
+        data = json.loads(result.stdout)
+        self.assertFalse(data["ok"])
+        self.assertIn("duplicates the language twin", data["errors"][0])
+
     def test_release_does_not_require_registry_by_default(self):
         (self.root / "CHANGELOG.md").write_text("# Changelog\n\n## [0.1.0] - 2026-12-04\n")
         result = self.check()

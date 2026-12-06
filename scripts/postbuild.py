@@ -171,15 +171,34 @@ def write_headers(manifest: dict, base: str) -> None:
     (PUBLIC / "_headers").write_text("\n".join(rules))
 
 
+def related_markdown(rows: list[dict], base: str) -> str:
+    def escape(text: str) -> str:
+        # Keep catalogue titles and the kit's plain-text reasons literal in Markdown.
+        return re.sub(r"([\\`*_[\]<>~&])", r"\\\1", text)
+
+    lines = ["## Related packages", ""]
+    for row in rows:
+        name, title = row["name"], row["title"]
+        link = escape(name if name == title else f"{name} · {title}")
+        lines.append(f"- [{link}]({base}/{row['slug']}/) — {escape(row['label'])}")
+    return "\n".join(lines) + "\n"
+
+
 def cmd_write(args: argparse.Namespace) -> int:
     base = args.base_url.rstrip("/")
     manifest = load_manifest()
     twins = BUILD / "twins"
+    relations = manifest.get("package_relations", {})
     if twins.is_dir():
         for src in twins.rglob("*.md"):
-            dest = PUBLIC / src.relative_to(twins)
+            relative = src.relative_to(twins)
+            dest = PUBLIC / relative
             dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(src, dest)
+            rows = relations.get(src.stem) if relative.parent == Path(".") else None
+            if rows:
+                dest.write_text(src.read_text().rstrip() + "\n\n" + related_markdown(rows, base))
+            else:
+                shutil.copyfile(src, dest)
     for pkg in manifest["packages"]:
         if badge := pkg.get("parity_badge"):
             dest = PUBLIC / "badges" / pkg["slug"] / "parity.json"
@@ -301,12 +320,24 @@ def forbidden_from_overlay(overlay: Path, published: set[str]) -> list[str]:
     return sorted({w for w in words if w and len(w) > 3})
 
 
+def check_package_relations(manifest: dict, *, production: bool) -> list[str]:
+    listed = {pkg["slug"] for pkg in manifest["packages"] if not production or pkg["source"] == "public"}
+    findings = []
+    for slug, rows in manifest.get("package_relations", {}).items():
+        if slug not in listed:
+            findings.append(f"related packages for unlisted package {slug}")
+        for row in rows:
+            if row["slug"] not in listed:
+                findings.append(f"{slug}: related package {row['slug']} is not listed in this build")
+    return findings
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     base = args.base_url.rstrip("/")
     host = urlsplit(base).netloc
     manifest = load_manifest()
     rybbit = enabled_rybbit(manifest, base)
-    findings: list[str] = []
+    findings = check_package_relations(manifest, production=args.production)
     published = {p["slug"] for p in manifest["packages"]}
     guide_paths = {p["url"].strip("/") + "/index.html" for p in site_guides(manifest)}
     site_entries = SITE_ENTRIES | {path.split("/")[0] for path in guide_paths}

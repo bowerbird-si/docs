@@ -107,6 +107,7 @@ mkdir -p "$app_fixture/docs"
 printf '# Fixture application\n\nThis fixture serves team notes through a sample wiki application.\n' \
   >"$app_fixture/docs/index.md"
 sed "s/$NAME/$app_slug/" "$fixture/Cargo.toml" >"$app_fixture/Cargo.toml"
+printf '\n[dependencies]\nfixture-lib = { package = "%s", version = "0.1.0" }\n' "$NAME" >>"$app_fixture/Cargo.toml"
 cp "$fixture/LICENSE" "$app_fixture/"
 printf 'Upstream notice for the example wiki.\n' >"$app_fixture/NOTICE"
 python3 "$repo/tests/parity_fixture.py" "$work/kit" "$app_fixture" "$app_slug" "$app_slug" app-port
@@ -203,6 +204,14 @@ assert 'Follows <a href="https://github.com/example/wiki">github.com/example/wik
 assert "Application: <code>zebraquokka-app</code>" in app
 assert 'href="https://github.com/example/wiki">Example Wiki</a>' in app
 assert '/NOTICE">Upstream notices</a>' in app
+assert app.index(">Built on</h2>") < app.index(">Related packages</h2>") < app.index(">Documentation</h2>")
+assert 'href="/zebraquokka/"><span class="doc-list__title">zebraquokka-fixture-pkg · Fixture</span>' in app
+assert '>Depends on</span>' in app
+library = (public / "zebraquokka/index.html").read_text()
+assert 'href="/zebraquokka-app/"><span class="doc-list__title">' in library and '>Used by</span>' in library
+assert "http://preview.invalid/zebraquokka-app/) — Used by" in (public / "zebraquokka.md").read_text()
+assert "## Related packages" not in (public / "zebraquokka/docs.md").read_text()
+assert ">Related packages</h2>" not in (public / "format/index.html").read_text()
 docs = (public / "zebraquokka-app/docs/index.html").read_text()
 assert 'Laravel for Rust · Application' in docs
 badge = json.loads((public / "badges/zebraquokka-app/parity.json").read_text())

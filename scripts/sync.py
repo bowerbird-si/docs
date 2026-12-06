@@ -99,6 +99,13 @@ class SyncError(Exception):
 
 
 @dataclass
+class RelationInputs:
+    twin_repo: str = ""
+    related: list[tuple[str, str]] = field(default_factory=list)
+    dependencies: set[str] = field(default_factory=set)
+
+
+@dataclass
 class Package:
     slug: str
     name: str
@@ -125,6 +132,7 @@ class Package:
     artifact_licenses: dict[str, str] = field(default_factory=dict)
     independent_crates: bool = False  # from kit.toml
     kind: str = ""  # from kit.toml, when present
+    relation_inputs: RelationInputs = field(default_factory=RelationInputs)
 
     @property
     def licence_label(self) -> str:
@@ -246,6 +254,109 @@ def load_catalog(public: Path, overlay: Path | None, allow_local: bool = False) 
             raise SyncError(f"duplicate package slug {p.slug!r}")
         seen.add(p.slug)
     return packages
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Package relations
+
+
+def conventional_twin_repo(repo: str) -> str:
+    for source, target in (("laravel-rust-", "laravel-go-"), ("laravel-go-", "laravel-rust-")):
+        prefix = f"bowerbird-si/{source}"
+        if repo.startswith(prefix) and len(repo) > len(prefix):
+            return "bowerbird-si/" + target + repo[len(prefix):]
+    return ""
+
+
+def parse_readme_relations(readme: dict, repo: str, where: str) -> RelationInputs:
+    def repo_reference(value: object, key: str) -> str:
+        if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9._-]+", value) or value in {".", ".."}:
+            raise SyncError(f"{where} {key} must be a bowerbird-si repository name")
+        return f"bowerbird-si/{value.lower()}"
+
+    own_repo = repo.lower()
+    twin_repo = repo_reference(readme["twin"], "twin") if "twin" in readme else ""
+    if twin_repo == own_repo:
+        raise SyncError(f"{where} twin cannot refer to this package")
+    related = readme.get("related", [])
+    if not isinstance(related, list) or len(related) > 6:
+        raise SyncError(f"{where} related must be an array of at most 6 entries")
+    rows = []
+    seen = set()
+    for i, entry in enumerate(related, 1):
+        field_name = f"related entry {i}"
+        if not isinstance(entry, dict) or set(entry) != {"package", "why"}:
+            raise SyncError(f"{where} {field_name} must contain package and why")
+        target = repo_reference(entry["package"], f"{field_name} package")
+        if target == own_repo:
+            raise SyncError(f"{where} {field_name} cannot refer to this package")
+        if target in {twin_repo, conventional_twin_repo(own_repo)}:
+            raise SyncError(f"{where} {field_name} duplicates the language twin")
+        if target in seen:
+            raise SyncError(f"{where} {field_name} duplicates a related package")
+        why = _plain(entry["why"], f"{where} {field_name} why", 80, required=True)
+        if why.endswith("."):
+            raise SyncError(f"{where} {field_name} why must not end with a period")
+        if (entry["why"].splitlines() != [entry["why"]] or re.search(
+                r"[`*]|\[[^\]]+\][(\[]|<[^>]+>|~~[^~]+~~|(?<!\w)_{1,2}\S.*?_{1,2}(?!\w)|^([#>]|[-+] |\d+[.)] )", why)):
+            raise SyncError(f"{where} {field_name} why must be plain text on one line (no Markdown)")
+        if names.contains(why):
+            raise SyncError(f"{where} {field_name} why contains a personal name")
+        seen.add(target)
+        rows.append((target, why))
+    return RelationInputs(twin_repo=twin_repo, related=rows)
+
+
+def resolve_relations(packages: list[Package], inputs: dict[str, RelationInputs]) -> dict[str, list[dict]]:
+    """Resolve sources against this build's catalogue, then order the rows for both outputs."""
+    by_slug = {p.slug: p for p in packages}
+    by_repo = {p.repo.lower(): p for p in packages if not p.is_local}
+    crates = {artifact: p.slug for p in packages if p.ecosystem in package_facts.RUST for artifact in p.artifacts}
+    modules = {artifact: p.slug for p in packages if p.ecosystem in package_facts.GO for artifact in p.artifacts}
+    # A nested module belongs to the most specific listed module, with a path segment boundary.
+    module_paths = sorted(modules, key=len, reverse=True)
+    depends_on: dict[str, set[str]] = {p.slug: set() for p in packages}
+    used_by: dict[str, set[str]] = {p.slug: set() for p in packages}
+    for p in packages:
+        for artifact in inputs[p.slug].dependencies.difference(p.artifacts):
+            if p.ecosystem in package_facts.GO:
+                target = next((modules[m] for m in module_paths if artifact == m or artifact.startswith(m + "/")), None)
+            else:
+                target = crates.get(artifact)
+            if target and target != p.slug:
+                depends_on[p.slug].add(target)
+                used_by[target].add(p.slug)
+
+    def row(kind: str, package: Package, label: str) -> dict:
+        return {"kind": kind, "slug": package.slug, "name": package.name, "title": package.title, "label": label}
+
+    output = {}
+    for p in packages:
+        source = inputs[p.slug]
+        twin = by_repo.get(conventional_twin_repo(p.repo.lower()))
+        if twin is None and source.twin_repo:
+            twin = by_repo.get(source.twin_repo)
+        elif twin is None:
+            slug = p.slug.removeprefix("go-") if p.slug.startswith("go-") else f"go-{p.slug}"
+            candidate = by_slug.get(slug)
+            if candidate and ((p.ecosystem in package_facts.GO and candidate.ecosystem in package_facts.RUST)
+                              or (p.ecosystem in package_facts.RUST and candidate.ecosystem in package_facts.GO)):
+                twin = candidate
+        rows = [row("twin", twin, f"The same package for {twin.eco['label']}")] if twin else []
+        curated = set()
+        for repo, why in source.related:
+            target = by_repo.get(repo)
+            if target is None:
+                continue
+            if target == twin:
+                raise SyncError(f"{p.slug}: kit.toml [readme] related entry duplicates the language twin")
+            rows.append(row("related", target, why))
+            curated.add(target.slug)
+        for kind, targets, label in (("depends_on", depends_on[p.slug], "Depends on"),
+                                     ("used_by", used_by[p.slug], "Used by")):
+            rows.extend(row(kind, by_slug[slug], label) for slug in sorted(targets - curated))
+        output[p.slug] = rows
+    return output
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -768,7 +879,8 @@ def nav_groups(index_text: str, docs_dir: str, available: set[str]) -> tuple[boo
 
 def build_package(package: Package, checkout: Path, base_url: str, *, content_root: Path = CONTENT,
                   build_root: Path = BUILD, check_registry: bool = True, kit_dir: Path | None = None,
-                  local_check: bool = False, allow_local: bool = False, production: bool = True) -> dict:
+                  local_check: bool = False, allow_local: bool = False, production: bool = True,
+                  relation_inputs: dict[str, RelationInputs] | None = None) -> dict:
     package, kit_ref, lifecycle = package_kit_metadata(package, checkout, local_check, production=production)
     docs = checkout / package.docs_dir
     if not docs.is_dir() or docs.is_symlink():
@@ -840,7 +952,7 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
             rewriter.github_url, registry=(REGISTRY if check_registry is True else
                       (lambda name, version: name not in check_registry or REGISTRY(name, version))
                       if check_registry else None),
-            go_registry=GO_REGISTRY if check_registry else None)
+            go_registry=GO_REGISTRY if check_registry else None, collect_dependencies=relation_inputs is not None)
     except package_facts.FactsError as error:
         raise SyncError(str(error)) from error
     home = load_home(package, checkout)
@@ -971,6 +1083,8 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
             "url": base_url + docs_path(package.slug, doc.page), "twin": base_url + twin_path(package.slug, doc.page),
             "source_url": source_url,
         })
+    if relation_inputs is not None:
+        relation_inputs[package.slug] = replace(package.relation_inputs, dependencies=facts.dependencies)
     return {
         "slug": package.slug, "name": package.name, "title": package.title, "summary": package.summary,
         "repo": package.repo, "ref": package.ref, "status": package.status, "source": package.source,
@@ -1482,9 +1596,12 @@ def package_kit_metadata(package: Package, checkout: Path, local_check: bool, *,
             raise SyncError(f"{where}: remove {key} from the catalogue; kit.toml supplies it")
         if value != claims[key]:
             raise SyncError(f"{where}: --entry {key} differs from [package] {key}")
+    readme = data.get("readme", {})
+    if not isinstance(readme, dict):
+        raise SyncError(f"{where}: [readme] must be a table")
+    relation_inputs = parse_readme_relations(readme, package.repo, f"{where} [readme]")
     if production and not local_check:
-        readme = data.get("readme", {})
-        if not isinstance(readme, dict) or readme.get("listed", readme.get("parity_badge", False)) is not True:
+        if readme.get("listed", readme.get("parity_badge", False)) is not True:
             raise SyncError(f"{where} [readme] listed must be true for a package on the site")
     maintenance = claims["maintenance"]
     if maintenance not in package_facts.MAINTENANCE:
@@ -1499,7 +1616,8 @@ def package_kit_metadata(package: Package, checkout: Path, local_check: bool, *,
     independent = meta.get("independent_crates", False)
     if type(independent) is not bool or independent and (language != "rust" or kind != "original"):
         raise SyncError(f"{where}: independent_crates requires an original Rust package")
-    return replace(package, kind=kind, independent_crates=independent, **claims), pin if has_parity else "", lifecycle
+    effective = replace(package, kind=kind, independent_crates=independent, relation_inputs=relation_inputs, **claims)
+    return effective, pin if has_parity else "", lifecycle
 
 
 def read_parity(package: Package, checkout: Path, ref: str, kit_dir: Path | None, local_check: bool,
@@ -1876,15 +1994,17 @@ def main(argv: list[str]) -> int:
         packages = load_catalog(args.catalog, args.overlay if args.preview else None, args.allow_local_repos)
         clean_content()
         manifest = {"base_url": base_url, "preview": args.preview, "packages": [], "has_laravel": False}
+        relation_inputs: dict[str, RelationInputs] = {}
         for package in packages:
             anonymous = not args.preview or package.source == "public"
             cache = ROOT / ".cache" / ("public-repos" if anonymous else "preview-repos")
             checkout = fetch(package, cache, anonymous=anonymous and not package.is_local)
             built = build_package(package, checkout, base_url, allow_local=args.allow_local_repos,
-                                  production=not args.preview)
+                                  production=not args.preview, relation_inputs=relation_inputs)
             manifest["packages"].append(built)
             manifest["has_laravel"] = manifest["has_laravel"] or built["laravel"]
             print(f"synced {package.slug} ({package.repo} @ {package.ref[:12]}, {package.source})")
+        manifest["package_relations"] = resolve_relations(packages, relation_inputs)
         groups = dict.fromkeys(pkg["listing_group"] for pkg in manifest["packages"])
         # Keep the catalogue's ecosystem order and always put applications last.
         manifest["package_groups"] = sorted(groups, key=lambda group: group == "Applications")

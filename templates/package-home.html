@@ -140,6 +140,18 @@
     </div>
   </section>
 
+  {% set related = site.package_relations[meta.package] %}
+  {% if related %}
+  <section class="pkg-related" aria-labelledby="related-title">
+    <h2 id="related-title" class="pkg-section__title">Related packages</h2>
+    <ul class="doc-list">
+      {% for row in related %}
+      <li><a href="/{{ row.slug }}/"><span class="doc-list__title">{{ row.name }}{% if row.title != row.name %} · {{ row.title }}{% endif %}</span><span class="doc-list__text">{{ row.label }}</span></a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
   <section class="pkg-docs" aria-labelledby="docs-title">
     <h2 id="docs-title" class="pkg-section__title">Documentation</h2>
     <ul class="doc-list">

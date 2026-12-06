@@ -10,6 +10,7 @@ Standard library only (Python 3.11+).
 
 from __future__ import annotations
 
+import os
 import re
 import tomllib
 import urllib.error
@@ -53,6 +54,7 @@ class Facts:
     links: list[dict] = field(default_factory=list)
     artifact_versions: dict[str, str] = field(default_factory=dict)
     primary_artifact: str = ""
+    dependencies: set[str] = field(default_factory=set)
 
     def summary(self) -> list[str]:
         """The facts as short "Label: value" strings, for llms.txt and the Markdown twins."""
@@ -97,22 +99,35 @@ def releases(text: str, where: str) -> list[tuple[str, str]]:
 # Rust manifests
 
 
-def cargo_manifests(checkout: Path, *, locations: dict[str, Path] | None = None) -> tuple[dict, dict[str, dict]]:
-    """The workspace root's data, and every crate manifest by crate name (root, one and two levels down)."""
+def cargo_manifests(checkout: Path, *, locations: dict[str, Path] | None = None,
+                    dependencies: set[str] | None = None) -> tuple[dict, dict[str, dict]]:
+    """Read the workspace root and crate manifests. When gathering relations, also scan deeper members."""
     root_path = checkout / "Cargo.toml"
     root = tomllib.loads(root_path.read_text()) if root_path.is_file() else {}
     crates = {}
-    for pattern in ("Cargo.toml", "*/Cargo.toml", "*/*/Cargo.toml"):
-        for path in sorted(checkout.glob(pattern)):
-            parts = path.relative_to(checkout).parts
-            if any(p.startswith(".") or p == "target" for p in parts) or path.is_symlink():
-                continue
-            data = root if path == root_path else tomllib.loads(path.read_text())
-            name = data.get("package", {}).get("name")
-            if isinstance(name, str):
-                crates.setdefault(name, data)
-                if locations is not None:
-                    locations.setdefault(name, path)
+    paths = []
+    for directory, subdirs, files in os.walk(checkout):
+        folder = Path(directory)
+        subdirs[:] = [name for name in subdirs if not name.startswith(".") and name != "target"]
+        if dependencies is None and len(folder.relative_to(checkout).parts) >= 2:
+            subdirs.clear()
+        if "Cargo.toml" in files:
+            path = folder / "Cargo.toml"
+            if path.is_file() and not path.is_symlink():
+                paths.append(path)
+    for path in sorted(paths, key=lambda p: (len(p.parts), p)):
+        data = root if path == root_path else tomllib.loads(path.read_text())
+        name = data.get("package", {}).get("name")
+        if isinstance(name, str):
+            crates.setdefault(name, data)
+            if locations is not None:
+                locations.setdefault(name, path)
+        if dependencies is not None:
+            for table in (data.get("dependencies", {}), data.get("workspace", {}).get("dependencies", {})):
+                # Inherited entries are already counted in the workspace table, under their real name.
+                dependencies.update(dep.get("package", key) if isinstance(dep, dict) else key
+                                    for key, dep in table.items()
+                                    if not (isinstance(dep, dict) and dep.get("workspace") is True))
     return root, crates
 
 
@@ -189,26 +204,35 @@ def crates_io_has(name: str, version: str) -> bool:
 # Go manifests and registry
 
 
-def go_mod_directives(checkout: Path) -> dict[str, list[list[str]]]:
-    """Collect module, go and require directives, including entries in a require block."""
+def go_mod_directives(checkout: Path, *, dependencies: set[str] | None = None) -> dict[str, list[list[str]]]:
+    """Collect module, go and require directives, and optionally collect only direct dependency names."""
     path = checkout / "go.mod"
     directives = {"module": [], "go": [], "require": []}
     in_require = False
     if not path.is_file():
         return directives
     for line in path.read_text().splitlines():
-        fields = line.split("//", 1)[0].split()
+        content, _, comment = line.partition("//")
+        fields = content.split()
         if not fields:
             continue
         if in_require:
             if fields == [")"]:
                 in_require = False
-            else:
-                directives["require"].append(fields)
+                continue
+            requirement = fields
         elif fields == ["require", "("]:
             in_require = True
-        elif fields[0] in directives and len(fields) > 1:
-            directives[fields[0]].append(fields[1:])
+            continue
+        elif fields[0] == "require" and len(fields) > 1:
+            requirement = fields[1:]
+        else:
+            if fields[0] in directives and len(fields) > 1:
+                directives[fields[0]].append(fields[1:])
+            continue
+        directives["require"].append(requirement)
+        if dependencies is not None and comment.split()[:1] != ["indirect"]:
+            dependencies.add(requirement[0].strip('"'))
     return directives
 
 
@@ -251,7 +275,8 @@ def go_proxy_has(module: str, version: str, status: Callable[[str, str], int] = 
 
 def read_facts(package, checkout: Path, changelog_url: str, blob_url: Callable[[str], str],
                registry: Callable[[str, str], bool] | None = crates_io_has,
-               go_registry: Callable[[str, str], bool] | None = go_proxy_has) -> Facts:
+               go_registry: Callable[[str, str], bool] | None = go_proxy_has, *,
+               collect_dependencies: bool = False) -> Facts:
     """Facts for `package` (a sync.Package) from its checkout at the pinned commit. Raises FactsError."""
     where = f"{package.slug} @ {package.ref[:12]}"
     facts = Facts(language=LANGUAGES[package.ecosystem], maintenance=package.maintenance,
@@ -260,7 +285,9 @@ def read_facts(package, checkout: Path, changelog_url: str, blob_url: Callable[[
     if not any((checkout / name).is_file() for name in LICENSE_FILES):
         raise FactsError(f"{where}: no LICENSE file")
     locations = {}
-    root, crates = cargo_manifests(checkout, locations=locations) if package.ecosystem in RUST else ({}, {})
+    dependencies = facts.dependencies if collect_dependencies else None
+    root, crates = (cargo_manifests(checkout, locations=locations, dependencies=dependencies)
+                    if package.ecosystem in RUST else ({}, {}))
     primary = package.artifacts[0]
     if package.independent_crates:
         dates = {}
@@ -331,7 +358,7 @@ def read_facts(package, checkout: Path, changelog_url: str, blob_url: Callable[[
             if docs_crate:
                 links.append({"label": "docs.rs", "url": f"https://docs.rs/{docs_crate}/{versions[docs_crate]}"})
     elif package.ecosystem in GO:
-        directives = go_mod_directives(checkout)
+        directives = go_mod_directives(checkout, dependencies=dependencies)
         module = go_module(directives)
         if not module:
             raise FactsError(f"{where}: go.mod must declare module {primary!r}")
