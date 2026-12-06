@@ -16,6 +16,11 @@
   <link rel="stylesheet" href="{{ get_url(path='css/site.css', cachebust=true) }}">
   <script src="{{ get_url(path='js/theme.js', cachebust=true) }}"></script>
   <script type="module" src="{{ get_url(path='js/site.js', cachebust=true) }}"></script>
+{% if config.extra.analytics.rybbit_site_id and config.base_url == "https://oss.bowerbird.si" -%}
+{% set analytics_manifest = load_data(path=".build/manifest.json") -%}
+{% if not analytics_manifest.preview %}  <script defer src="{{ config.extra.analytics.rybbit_origin }}/api/script.js?siteId={{ config.extra.analytics.rybbit_site_id }}"></script>
+{% endif -%}
+{% endif -%}
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>

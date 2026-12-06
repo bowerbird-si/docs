@@ -8,7 +8,8 @@
 affiliated with Laravel" line, the output carries an email
 address or mailto: link, a page misses its title, description, canonical URL or single H1, a same-site link or
 #fragment does not resolve, or (with --production) anything from the private preview overlay appears anywhere in
-the output, including the compressed Pagefind index.
+the output, including the compressed Pagefind index. It also checks script origins and the production-only
+Rybbit tag on every page.
 
 Standard library only (Python 3.11+).
 """
@@ -23,8 +24,9 @@ import re
 import shutil
 import sys
 import tomllib
+from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 import names  # personal names, checked by hash (rule, 2026-12-04)
 
@@ -32,6 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "public"
 BUILD = ROOT / ".build"
 DEFAULT_OVERLAY = Path.home() / ".config/bowerbird-oss/packages.preview.toml"
+PRODUCTION_BASE = "https://oss.bowerbird.si"
 DISCLAIMER = "Community package, not affiliated with Laravel."
 MAILTO_LINK = re.compile(r"""href\s*=\s*["']?\s*mailto:|\]\(\s*<?mailto:|<mailto:""", re.IGNORECASE)
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
@@ -49,6 +52,16 @@ def load_manifest() -> dict:
 
 def site_config() -> dict:
     return json.loads(re.sub(r"^\s*//.*$", "", (ROOT / "ginger-sites.json").read_text(), flags=re.M))
+
+
+def enabled_rybbit(manifest: dict, base: str) -> tuple[str, str] | None:
+    if base != PRODUCTION_BASE or manifest.get("preview"):
+        return None
+    config = tomllib.loads((ROOT / "zola.toml").read_text())
+    analytics = config.get("extra", {}).get("analytics", {})
+    if site_id := analytics.get("rybbit_site_id"):
+        return analytics["rybbit_origin"], site_id
+    return None
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -95,8 +108,11 @@ def write_llms(manifest: dict, base: str) -> None:
 
 def write_headers(manifest: dict, base: str) -> None:
     project = site_config()["project"]
-    csp = ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; "
-           "img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; "
+    rybbit = enabled_rybbit(manifest, base)
+    analytics_source = f" {rybbit[0]}" if rybbit else ""
+    csp = (f"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'{analytics_source}; "
+           f"style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; "
+           f"connect-src 'self'{analytics_source}; object-src 'none'; base-uri 'self'; "
            "form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests")
     rules = [
         "/*",
@@ -171,6 +187,53 @@ def cmd_write(args: argparse.Namespace) -> int:
 # check
 
 
+class ScriptSources(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.sources: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "script":
+            self.sources.extend(value or "" for key, value in attrs if key == "src")
+
+
+def web_origin(url: str) -> tuple[str, str, int] | None:
+    try:
+        parts = urlsplit(url)
+        default_ports = {"http": 80, "https": 443}
+        if parts.hostname and parts.scheme in default_ports:
+            port = parts.port if parts.port is not None else default_ports[parts.scheme]
+            return parts.scheme, parts.hostname, port
+    except ValueError:
+        pass
+    return None
+
+
+def check_scripts(text: str, base: str, rybbit: tuple[str, str] | None) -> list[str]:
+    parser = ScriptSources()
+    parser.feed(text)
+    parser.close()
+    allowed = {web_origin(base)}
+    if rybbit:
+        allowed.add(web_origin(rybbit[0]))
+    findings = []
+    for src in parser.sources:
+        # Browsers treat backslashes as slashes in HTTP(S) URLs and accept extra leading slashes.
+        ref = src.translate(str.maketrans("\\", "/", "\t\r\n")).strip()
+        if ref.startswith("//"):
+            ref = "//" + ref.lstrip("/")
+        try:
+            parts = urlsplit(ref)
+            origin = web_origin(ref if parts.scheme else urljoin(base + "/", ref))
+        except ValueError:
+            origin = None
+        if origin is None or origin not in allowed:
+            findings.append(f"unexpected script src {src!r}")
+    if rybbit and f"{rybbit[0]}/api/script.js?siteId={rybbit[1]}" not in parser.sources:
+        findings.append("missing Rybbit script")
+    return findings
+
+
 def text_files() -> list[Path]:
     return [p for p in PUBLIC.rglob("*") if p.is_file() and p.suffix in TEXT_SUFFIXES
             and "pagefind" not in p.relative_to(PUBLIC).parts]
@@ -216,6 +279,7 @@ def cmd_check(args: argparse.Namespace) -> int:
     base = args.base_url.rstrip("/")
     host = urlsplit(base).netloc
     manifest = load_manifest()
+    rybbit = enabled_rybbit(manifest, base)
     findings: list[str] = []
     published = {p["slug"] for p in manifest["packages"]}
 
@@ -240,6 +304,7 @@ def cmd_check(args: argparse.Namespace) -> int:
     for page in html_files:
         rel = page.relative_to(PUBLIC).as_posix()
         text = page.read_text()
+        findings.extend(f"{rel}: {finding}" for finding in check_scripts(text, base, rybbit))
         top = rel.split("/")[0]
         needs_disclaimer = laravel[top] if top in laravel else manifest.get("has_laravel", False)
         if needs_disclaimer and DISCLAIMER not in html.unescape(text):
