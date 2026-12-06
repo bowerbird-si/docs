@@ -336,6 +336,15 @@ def resolve_relations(packages: list[Package], inputs: dict[str, RelationInputs]
     def row(kind: str, package: Package, label: str) -> dict:
         return {"kind": kind, "slug": package.slug, "name": package.name, "title": package.title, "label": label}
 
+    # The reverse of curated links: a companion that names a package shows up on that package's page,
+    # so oxblade lists every package that declares it as related.
+    related_by: dict[str, set[str]] = {p.slug: set() for p in packages}
+    for p in packages:
+        for repo, _ in inputs[p.slug].related:
+            target = by_repo.get(repo)
+            if target is not None and target.slug != p.slug:
+                related_by[target.slug].add(p.slug)
+
     output = {}
     for p in packages:
         source = inputs[p.slug]
@@ -356,11 +365,16 @@ def resolve_relations(packages: list[Package], inputs: dict[str, RelationInputs]
                 continue
             if target == twin:
                 raise SyncError(f"{p.slug}: kit.toml [readme] related entry duplicates the language twin")
-            rows.append(row("related", target, why))
+            # The kit lowercases `why` to fit its README sentence; on the site it stands alone, so capitalise it.
+            rows.append(row("related", target, why[:1].upper() + why[1:]))
             curated.add(target.slug)
+        shown = set(curated) | ({twin.slug} if twin else set())
         for kind, targets, label in (("depends_on", depends_on[p.slug], "This package depends on it"),
-                                     ("used_by", used_by[p.slug], "Depends on this package")):
-            rows.extend(row(kind, by_slug[slug], label) for slug in sorted(targets - curated))
+                                     ("used_by", used_by[p.slug], "Depends on this package"),
+                                     ("related_by", related_by[p.slug], "Works with this package")):
+            fresh = sorted(targets - shown)
+            rows.extend(row(kind, by_slug[slug], label) for slug in fresh)
+            shown.update(fresh)
         output[p.slug] = rows
     return output
 

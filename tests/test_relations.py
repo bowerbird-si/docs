@@ -171,6 +171,21 @@ why = "Loads weather data for forecasts"
         self.assertIn("[weather-maps · weather-maps tools](https://example.invalid/maps/) — Draws a map",
                       postbuild.related_markdown(output["weather"], "https://example.invalid"))
 
+    def test_reverse_curated_rows_and_capitalised_why(self):
+        packages = [package("core", "core-engine"), package("icons", "core-icons"), package("forms", "core-forms")]
+        output = rows(packages,
+                      icons=sync.RelationInputs(related=[("bowerbird-si/core-engine", "engine that renders the icons")]),
+                      forms=sync.RelationInputs(related=[("bowerbird-si/core-engine", "Engine for form views")],
+                                                dependencies={"core-engine"}))
+        # The companion's own row keeps its text, capitalised for display.
+        self.assertEqual([(r["kind"], r["label"]) for r in output["icons"]],
+                         [("related", "Engine that renders the icons")])
+        # The core package lists both companions: forms once (as a dependant), icons as a reverse curated link.
+        self.assertEqual([(r["kind"], r["slug"], r["label"]) for r in output["core"]], [
+            ("used_by", "forms", "Depends on this package"),
+            ("related_by", "icons", "Works with this package"),
+        ])
+
     def test_curated_row_cannot_repeat_slug_fallback_twin(self):
         packages = [package("square", "squared"), package("go-square", "go-squared", "go")]
         with self.assertRaisesRegex(sync.SyncError, "duplicates the language twin"):
