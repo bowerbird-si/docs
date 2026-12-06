@@ -741,3 +741,27 @@ notice = "NOTICE"
 name = "league/html-to-markdown"
 url = "https://github.com/thephpleague/html-to-markdown"
 role = "The package this ports: its converters, options and Markdown output, following version 5.2.4."
+
+[[package]]
+slug = "markdown"
+name = "laravel-rust-markdown"
+title = "Markdown"
+summary = "CommonMark Markdown rendering and Blade integration for Rust and Laravel for Rust, ported from graham-campbell/markdown."
+repo = "bowerbird-si/laravel-rust-markdown"
+ref = "00ff135aacdd0d69a73bdcfa1a94a05e837094b7"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-markdown", "laravel-rust-markdown-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "graham-campbell/markdown"
+url = "https://github.com/GrahamCampbell/Laravel-Markdown"
+role = "The package this ports: its converter, configuration and Blade integration, following version 16.1.0."
+
+[[package.based_on]]
+name = "League CommonMark"
+url = "https://github.com/thephpleague/commonmark"
+role = "Reference behaviour for Markdown in the PHP oracle (version 2.10.11); Comrak renders Markdown in Rust."
