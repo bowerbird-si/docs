@@ -662,24 +662,33 @@ class Rewriter:
 # One package
 
 
-def nav_order(index_text: str, docs_dir: str, available: set[str]) -> list[str]:
-    """Repository paths of pages in the order docs/index.md links them."""
-    order: list[str] = []
-    fence = False
+def nav_groups(index_text: str, docs_dir: str, available: set[str]) -> tuple[bool, list[tuple[str, list[str]]]]:
+    """Whether the index uses H2s, plus the nonempty groups of paths and their safe HTML labels."""
+    groups: list[tuple[str, list[str]]] = [("", [])]
+    seen: set[str] = set()
+    fence: tuple[str, int] | None = None
     for line in index_text.splitlines():
-        if FENCE_RE.match(line):
-            fence = not fence
-            continue
+        marker = FENCE_RE.match(line)
         if fence:
+            if marker and marker[2][0] == fence[0] and len(marker[2]) >= fence[1] and not marker[3].strip():
+                fence = None
             continue
+        if marker and not (marker[2][0] == "`" and "`" in marker[3]):
+            fence = (marker[2][0], len(marker[2]))
+            continue
+        heading = ATX_RE.match(line)
+        if heading and heading[2] == "##":
+            label = re.sub(r"\s*\{#[^}\s]+\}\s*$", "", heading[3])
+            groups.append((inline_html(label), []))
         for m in INLINE_LINK_RE.finditer(mask_code_spans(line)):
             target = m.group(3).strip("<>").split("#")[0].split("?")[0]
             if not target or SCHEME_RE.match(target):
                 continue
             path = posixpath.normpath(posixpath.join(docs_dir, target))
-            if path in available and path not in order:
-                order.append(path)
-    return order
+            if path in available and path not in seen:
+                groups[-1][1].append(path)
+                seen.add(path)
+    return len(groups) > 1, [(label, paths) for label, paths in groups if paths]
 
 
 def build_package(package: Package, checkout: Path, base_url: str, *, content_root: Path = CONTENT,
@@ -704,7 +713,9 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
     index_rel = f"{package.docs_dir}/index.md"
     if index_rel not in available:
         raise SyncError(f"{package.slug}: {index_rel} is required (the package overview and its navigation)")
-    ordered = nav_order((checkout / index_rel).read_text(), package.docs_dir, available - {index_rel})
+    grouped, groups = nav_groups((checkout / index_rel).read_text(), package.docs_dir, available - {index_rel})
+    ordered = [rel for _, paths in groups for rel in paths]
+    group_by_path = {rel: i for i, (_, paths) in enumerate(groups, 1) for rel in paths} if grouped else {}
     for extra in package.extra_pages:
         rel = f"{package.docs_dir}/{extra}"
         if rel not in available:
@@ -825,6 +836,8 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
         f"page_title = {toml_str(page_title(package, port_of, port.package if port else ''))}",
         *facts_front(facts),
     ]
+    if pages.get(f"{package.docs_dir}/cookbook.md") == "cookbook":
+        meta.append("has_cookbook = true")
     if not home["features"]:
         meta.append("features = []")
     for link in facts.links:
@@ -862,7 +875,15 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
         else:
             front += [f"updated = {updated}", f"weight = {doc.weight}"]
         front += ["[extra]", *common, f"source_url = {toml_str(source_url)}",
-                  f"twin = {toml_str(twin_path(package.slug, doc.page))}", "+++"]
+                  f"twin = {toml_str(twin_path(package.slug, doc.page))}"]
+        if doc.page == "" and grouped:
+            if not groups:
+                front.append("nav_groups = []")
+            for label, _ in groups:
+                front += ["[[extra.nav_groups]]", f"label_html = {toml_str(label)}"]
+        elif doc.rel in group_by_path:
+            front.append(f"nav_group = {group_by_path[doc.rel]}")
+        front.append("+++")
         target = out_dir / ("_index.md" if doc.page == "" else f"{doc.page}.md")
         target.write_text("\n".join(front) + "\n\n" + doc.zola_body)
         write_twin(package, doc, description, source_url, base_url, facts, build_root, parity_summary)

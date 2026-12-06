@@ -8,6 +8,7 @@ from __future__ import annotations
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -162,12 +163,30 @@ class PersonalNameSyncTest(unittest.TestCase):
             self.assertTrue(any("personal name" in e for e in rewriter.errors), rewriter.errors)
 
 
-class NavAndCatalogTest(unittest.TestCase):
-    def test_nav_order_follows_index_links(self):
-        index = "# X\n\n| [b](b.md) | [a](a.md#top) |\n\n```\n[c](c.md)\n```\n[b again](b.md)\n"
-        self.assertEqual(sync.nav_order(index, "docs", {"docs/a.md", "docs/b.md", "docs/c.md"}),
-                         ["docs/b.md", "docs/a.md"])
+class NavigationTest(unittest.TestCase):
+    def test_index_without_h2s_keeps_the_flat_link_order(self):
+        index = "# Demo\n\n| [b](b.md) | [a](a.md#top) |\n\n```\n## Example\n[c](c.md)\n```\n[b again](b.md)\n"
+        self.assertEqual(sync.nav_groups(index, "docs", {"docs/a.md", "docs/b.md", "docs/c.md"}),
+                         (False, [("", ["docs/b.md", "docs/a.md"])]))
 
+    def test_groups_follow_h2s_and_only_the_first_link_to_each_page_counts(self):
+        index = ("# Demo\n[a](a.md)\n"
+                 "## **Basics** for `demo` {#basics}\n[b](b.md)\n### Setup\n[c](c.md)\n"
+                 "## Empty\n[b again](b.md#setup) and [external](https://example.invalid)\n"
+                 "## [Recipes](https://example.invalid) & tips ##\n[d](d.md) and [a again](a.md)\n")
+        available = {f"docs/{page}.md" for page in "abcd"}
+        self.assertEqual(sync.nav_groups(index, "docs", available), (True, [
+            ("", ["docs/a.md"]),
+            ("Basics for <code>demo</code>", ["docs/b.md", "docs/c.md"]),
+            ("Recipes &amp; tips", ["docs/d.md"]),
+        ]))
+
+    def test_h2s_without_new_links_make_no_empty_groups(self):
+        index = "# Demo\n[a](a.md)\n## Reference\n[a again](a.md)\n"
+        self.assertEqual(sync.nav_groups(index, "docs", {"docs/a.md"}), (True, [("", ["docs/a.md"])]))
+
+
+class CatalogTest(unittest.TestCase):
     def test_catalog_rejects_bad_entries(self):
         good = {
             "slug": "demo", "name": "n", "title": "t", "summary": "s", "repo": "bowerbird-si/demo", "ref": SHA,
@@ -204,6 +223,30 @@ class HomeTest(unittest.TestCase):
             if text is not None:
                 (root / "docs/home.toml").write_text(text)
             return sync.load_home(package(home="docs/home.toml"), root)
+
+    def test_cookbook_flag_requires_a_published_cookbook(self):
+        for state in ("absent", "excluded", "published"):
+            with self.subTest(state=state), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                docs = root / "docs"
+                docs.mkdir()
+                overview = "# Demo\n\nThis overview explains how to set up and use the demo package.\n"
+                if state != "absent":
+                    (docs / "cookbook.md").write_text(
+                        "# Cookbook\n\nThese recipes show how to configure and use the demo package.\n")
+                if state == "published":
+                    overview += "\n[Recipes](cookbook.md)\n"
+                (docs / "index.md").write_text(overview)
+                (root / "LICENSE").write_text("MIT License\n")
+                (root / "Cargo.toml").write_text(
+                    '[package]\nname = "demo"\nversion = "0.1.0"\nlicense = "MIT"\n')
+                demo = package(ecosystem="rust", artifacts=["demo"],
+                               exclude=["cookbook.md"] if state == "excluded" else [])
+                content = root / "content"
+                sync.build_package(demo, root, "https://example.invalid", content_root=content,
+                                   build_root=root / "build", check_registry=False)
+                front = tomllib.loads((content / "demo/_index.md").read_text().split("+++")[1])
+                self.assertEqual(front["extra"].get("has_cookbook"), True if state == "published" else None)
 
     def test_absent_file_gives_a_plain_home(self):
         self.assertEqual(self.load(None)["present"], False)

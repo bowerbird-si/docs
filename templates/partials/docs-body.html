@@ -7,11 +7,33 @@
       <summary class="docs-nav__summary">{{ meta.short_title }}: docs</summary>
       <ul class="docs-nav__list">
         <li><a class="docs-nav__home" href="{{ home.permalink }}">← {{ meta.name }}</a></li>
-        <li><a href="{{ pkg.permalink }}"{% if is_overview %} aria-current="page"{% endif %}>Overview</a></li>
-        {% for p in pkg.pages %}
+        <li><a href="{{ pkg.permalink }}"{% if is_overview %} aria-current="page"{% endif %}>Overview</a></li>{% if pkg.extra.nav_groups is defined %}
+      </ul>
+      {% for group in pkg.extra.nav_groups %}
+        {% set group_id = loop.index %}
+        {% if group.label_html %}
+        <p class="toc__title docs-nav__list" id="docs-nav-group-{{ group_id }}">{{ group.label_html | safe }}</p>
+        {% endif %}
+        <ul class="docs-nav__list" role="list"{% if group.label_html %} aria-labelledby="docs-nav-group-{{ group_id }}"{% endif %}>
+          {% for p in pkg.pages %}
+          {% if p.extra.nav_group is defined and p.extra.nav_group == group_id %}
+          <li><a href="{{ p.permalink }}"{% if not is_overview and p.permalink == doc.permalink %} aria-current="page"{% endif %}>{{ p.title }}</a></li>
+          {% endif %}
+          {% endfor %}
+        </ul>
+      {% endfor %}
+      {% set ungrouped = [p for p in pkg.pages if p.extra.nav_group is not defined] %}
+      {% if ungrouped | length > 0 %}
+      <ul class="docs-nav__list" role="list">
+        {% for p in ungrouped %}
         <li><a href="{{ p.permalink }}"{% if not is_overview and p.permalink == doc.permalink %} aria-current="page"{% endif %}>{{ p.title }}</a></li>
         {% endfor %}
       </ul>
+      {% endif %}{% else %}
+        {% for p in pkg.pages %}
+        <li><a href="{{ p.permalink }}"{% if not is_overview and p.permalink == doc.permalink %} aria-current="page"{% endif %}>{{ p.title }}</a></li>
+        {% endfor %}
+      </ul>{% endif %}
     </details>
   </nav>
 

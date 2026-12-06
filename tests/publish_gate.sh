@@ -14,7 +14,15 @@ mkdir -p "$fixture/docs"
 cat >"$fixture/docs/index.md" <<MD
 # $NAME
 
-The $NAME overview. Read [the guide](guide.md).
+This overview explains how to use the $NAME package.
+
+## Getting started with \`$NAME\`
+
+- [Guide](guide.md)
+
+## Examples
+
+- [Cookbook](cookbook.md)
 MD
 cat >"$fixture/docs/guide.md" <<MD
 # Guide
@@ -26,6 +34,11 @@ How $NAME works, with a template: \`{{ value|filter(2) }}\`.
 \`\`\`blade
 {{ \$user->name }}
 \`\`\`
+MD
+cat >"$fixture/docs/cookbook.md" <<'MD'
+# Cookbook
+
+Recipes and examples for using the fixture package.
 MD
 cat >"$fixture/Cargo.toml" <<TOML
 [package]
@@ -96,6 +109,10 @@ test -f public/zebraquokka/index.html
 test -f public/badges/zebraquokka/parity.json
 printf '%s' '{"schemaVersion": 1, "label": "PHP parity", "message": "core · 1,204 fixtures · mews/captcha 3.5", "color": "green"}' | cmp - public/badges/zebraquokka/parity.json
 grep -q 'id="php-parity"' public/zebraquokka/index.html
+grep -q 'href="http://preview.invalid/zebraquokka/docs/cookbook/">Cookbook</a>' public/zebraquokka/index.html
+grep -q 'id="docs-nav-group-1">Getting started with <code>zebraquokka-fixture-pkg</code>' public/zebraquokka/docs/index.html
+grep -q 'role="list" aria-labelledby="docs-nav-group-2"' public/zebraquokka/docs/cookbook/index.html
+grep -q 'href="http://preview.invalid/zebraquokka/docs/cookbook/" aria-current="page">Cookbook' public/zebraquokka/docs/cookbook/index.html
 grep -q 'Coverage by ability' public/zebraquokka/index.html
 grep -q 'Differences from PHP' public/zebraquokka/index.html
 python3 - <<'PY2'
@@ -142,6 +159,8 @@ test ! -e public/zebraquokka
 test ! -e public/badges/zebraquokka
 test -f public/format/index.html
 ! grep -q 'id="php-parity"' public/format/index.html
+! grep -q '>Cookbook</a>' public/format/index.html
+! grep -q 'id="docs-nav-group-' public/format/docs/index.html
 
 echo "== the production check catches an unpublished badge"
 mkdir -p public/badges/zebraquokka

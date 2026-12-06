@@ -35,7 +35,8 @@
       {% if meta.lead_html %}<p class="pkg-hero__lead" data-pagefind-body>{{ meta.lead_html | safe }}</p>{% endif %}
       <p class="pkg-hero__actions">
         <a class="button button--primary" href="{{ docs.permalink }}">Read the docs</a>
-        <a class="button" href="{{ meta.repo_url }}">Source on GitHub</a>
+        <a class="button" href="{{ meta.repo_url }}">Source on GitHub</a>{% if meta.has_cookbook is defined %}
+        <a class="button" href="{{ docs.permalink }}cookbook/">Cookbook</a>{% endif %}
       </p>
       {% if meta.install %}
       <div class="pkg-hero__install prose"><pre><code>{{ meta.install }}</code></pre></div>
