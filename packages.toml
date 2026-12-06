@@ -722,3 +722,27 @@ role = "The Laravel package whose API and behaviour this package matches, follow
 name = "Adobe Core 14 font metrics"
 url = "https://adobe-type-tools.github.io/font-tech-notes/pdfs/5004.AFM_Spec.pdf"
 role = "The published character widths of the standard 14 PDF fonts, used for text layout."
+
+[[package]]
+slug = "oxdall"
+name = "oxdall"
+title = "Oxdall"
+summary = "A self-hosted application dashboard: a Rust port of Heimdall on Laravel for Rust, as a crate, release binaries and a container image."
+repo = "bowerbird-si/oxdall"
+ref = "c2108d28e9f0cebc7e8eb1eb9d8a81006711eaf9"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["oxdall"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "Heimdall"
+url = "https://github.com/linuxserver/Heimdall"
+role = "The application this ports: its behaviour, database schema, interface and dashboard design, following version 2.8.5."
+
+[[package.based_on]]
+name = "Heimdall Apps"
+url = "https://github.com/linuxserver/Heimdall-Apps"
+role = "The catalogue of 701 apps and the contracts for its enhanced apps."
