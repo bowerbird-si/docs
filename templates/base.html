@@ -1,4 +1,4 @@
-<!doctype html>
+{% set site = load_data(path=".build/manifest.json") %}<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -17,8 +17,7 @@
   <script src="{{ get_url(path='js/theme.js', cachebust=true) }}"></script>
   <script type="module" src="{{ get_url(path='js/site.js', cachebust=true) }}"></script>
 {% if config.extra.analytics.rybbit_site_id and config.base_url == "https://oss.bowerbird.si" -%}
-{% set analytics_manifest = load_data(path=".build/manifest.json") -%}
-{% if not analytics_manifest.preview %}  <script defer src="{{ config.extra.analytics.rybbit_origin }}/api/script.js?siteId={{ config.extra.analytics.rybbit_site_id }}"></script>
+{% if not site.preview %}  <script defer src="{{ config.extra.analytics.rybbit_origin }}/api/script.js?siteId={{ config.extra.analytics.rybbit_site_id }}"></script>
 {% endif -%}
 {% endif -%}
 </head>
@@ -34,7 +33,7 @@
       <a class="byline" href="{{ config.extra.publisher_url }}">{{ config.extra.bowerbird.byline_text }}</a>
       {% endif %}
       <nav class="site-nav" aria-label="Site">
-        {{ <site_nav_links path={current_path | default(value="")} org_url={config.extra.org_url} /> }}
+        {{ <site_nav_links path={current_path | default(value="")} org_url={config.extra.org_url} has_start={site.start} has_recipes={site.recipes} /> }}
       </nav>
       <div class="site-tools">
         <button class="search-button" type="button" data-search-open aria-label="Search the docs" aria-keyshortcuts="/">
@@ -51,7 +50,7 @@
             <svg viewBox="0 0 20 20" aria-hidden="true" width="16" height="16"><path d="M3 5h14M3 10h14M3 15h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           </summary>
           <nav class="site-menu__panel" aria-label="Site">
-            {{ <site_nav_links path={current_path | default(value="")} org_url={config.extra.org_url} /> }}
+            {{ <site_nav_links path={current_path | default(value="")} org_url={config.extra.org_url} has_start={site.start} has_recipes={site.recipes} /> }}
           </nav>
         </details>
       </div>
@@ -72,7 +71,7 @@
 
   <footer class="site-footer">
     <div class="site-footer__inner">
-      {% block disclaimer %}{% set site = load_data(path=".build/manifest.json") %}{% if site.has_laravel %}<p class="disclaimer"><strong>{{ config.extra.disclaimer_one }}</strong> This applies to every Laravel package on this site: Laravel is a trademark of its owner, and these packages are independent community work.</p>{% endif %}{% endblock disclaimer %}
+      {% block disclaimer %}{% if site.has_laravel %}<p class="disclaimer"><strong>{{ config.extra.disclaimer_one }}</strong> This applies to every Laravel package on this site: Laravel is a trademark of its owner, and these packages are independent community work.</p>{% endif %}{% endblock disclaimer %}
       <p>Questions, bugs and ideas: open an issue on <a href="{% block issues_url %}{{ config.extra.issues_url }}{% endblock issues_url %}">GitHub</a>. Packages are published under the <a href="{{ config.extra.org_url }}">bowerbird-si</a> organisation.</p>
       <p class="site-footer__links">
         <a href="/about/">About</a>

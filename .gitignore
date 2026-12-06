@@ -10,6 +10,8 @@
 /content/*
 !/content/_index.md
 !/content/about.md
+!/content/start.md
+!/content/cookbook/
 !/content/how-we-build.md
 !/content/testing-against-php.md
 !/content/versioning.md

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block head %}
-{% set site = load_data(path=".build/manifest.json") %}
+
 {{ <seo title={config.extra.site_name ~ ": Laravel packages for Rust and Go"} description={section.description} url={config.base_url ~ "/"} site_name={config.extra.site_name} twin={config.base_url ~ "/llms.txt"} /> }}
 {% set graph = [
   {"@type": "Organization", "@id": config.extra.publisher_url ~ "/#organization", "name": config.extra.publisher_name, "url": config.extra.publisher_url, "logo": config.base_url ~ "/apple-touch-icon.png", "sameAs": [config.extra.org_url]},
@@ -12,14 +12,15 @@
 {% endblock head %}
 
 {% block body %}
-{% set site = load_data(path=".build/manifest.json") %}
+
 <main id="content" class="home" data-pagefind-ignore="all">
   <section class="hero">
     <div class="hero__inner">
       <p class="hero__eyebrow">Bowerbird open source</p>
       <h1 class="hero__title">Laravel packages for Rust and Go</h1>
       <p class="hero__lead">Ports of PHP packages to Laravel for Rust and Laravel for Go. Each one is tested against the PHP original, documented from its own repository, and credits the work it builds on.</p>
-      <p class="hero__note"><a href="/how-we-build/">How we build</a> · <a href="/testing-against-php/">Testing against PHP</a> · <a href="{{ config.extra.org_url }}">All repositories on GitHub</a></p>
+{% if site.start %}      <div class="pkg-hero__actions"><a class="button button--primary" href="/start/">Get started</a></div>
+{% endif %}      <p class="hero__note"><a href="/how-we-build/">How we build</a> · <a href="/testing-against-php/">Testing against PHP</a> · <a href="{{ config.extra.org_url }}">All repositories on GitHub</a></p>
     </div>
   </section>
 

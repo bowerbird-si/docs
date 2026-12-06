@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block head %}
+{{ <seo title={section.title ~ " · " ~ config.extra.site_name} description={section.description} url={section.permalink} site_name={config.extra.site_name} /> }}
+{% endblock head %}
+
+{% block body %}
+<main id="content" class="page">
+  <article class="prose" data-pagefind-body>
+    <h1 data-pagefind-meta="title">{{ section.title }}</h1>
+    {{ section.content | safe }}
+    {% if site.recipes %}
+    <ul class="package-list" role="list">
+      {% for recipe in site.recipes %}
+      <li class="package-card">
+        <a class="package-card__link" href="{{ recipe.url }}">
+          <span class="package-card__title">{{ recipe.title }}</span>
+          <span class="package-card__summary">{{ recipe.description }}</span>
+          <span class="package-card__based">{{ recipe.ecosystem_label }} · {% for pkg in recipe.tested_with %}{{ pkg.name }}{% if not loop.last %}, {% endif %}{% endfor %}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </article>
+</main>
+{% endblock body %}

@@ -68,6 +68,10 @@ def enabled_rybbit(manifest: dict, base: str) -> tuple[str, str] | None:
 # write
 
 
+def site_guides(manifest: dict) -> list[dict]:
+    return [p for p in (manifest.get("start"), manifest.get("cookbook"), *manifest.get("recipes", [])) if p]
+
+
 def write_llms(manifest: dict, base: str) -> None:
     lines = [
         "# Bowerbird open source",
@@ -77,6 +81,10 @@ def write_llms(manifest: dict, base: str) -> None:
         "the Markdown version of an HTML page at the same path without `.md`.",
         "",
     ]
+    if guides := site_guides(manifest):
+        lines += ["## Guides", ""]
+        lines.extend(f"- [{p['title']}]({base}{p['url']}): {p['description']}" for p in guides)
+        lines.append("")
     if not manifest["packages"]:
         lines += ["No package is published yet.", ""]
     for pkg in manifest["packages"]:
@@ -282,6 +290,11 @@ def cmd_check(args: argparse.Namespace) -> int:
     rybbit = enabled_rybbit(manifest, base)
     findings: list[str] = []
     published = {p["slug"] for p in manifest["packages"]}
+    guide_paths = {p["url"].strip("/") + "/index.html" for p in site_guides(manifest)}
+    site_entries = SITE_ENTRIES | {path.split("/")[0] for path in guide_paths}
+    for path in sorted(guide_paths):
+        if not (PUBLIC / path).is_file():
+            findings.append(f"missing {path}")
 
     if args.production and manifest.get("preview"):
         findings.append("the manifest comes from a preview sync; production must be synced without --preview")
@@ -303,6 +316,8 @@ def cmd_check(args: argparse.Namespace) -> int:
 
     for page in html_files:
         rel = page.relative_to(PUBLIC).as_posix()
+        if rel.startswith("cookbook/") and rel not in guide_paths:
+            findings.append(f"{rel}: not a validated cookbook page")
         text = page.read_text()
         findings.extend(f"{rel}: {finding}" for finding in check_scripts(text, base, rybbit))
         top = rel.split("/")[0]
@@ -380,7 +395,7 @@ def cmd_check(args: argparse.Namespace) -> int:
     if args.production:
         for entry in PUBLIC.iterdir():
             name = entry.name
-            if name in SITE_ENTRIES or name in published or (name.endswith(".md") and name[:-3] in published):
+            if name in site_entries or name in published or (name.endswith(".md") and name[:-3] in published):
                 continue
             findings.append(f"unexpected top-level output entry {name!r} (not a published package)")
         forbidden = forbidden_from_overlay(args.overlay, published)
@@ -402,7 +417,7 @@ def cmd_check(args: argparse.Namespace) -> int:
         sitemap = (PUBLIC / "sitemap.xml").read_text()
         for loc in re.findall(r"<loc>([^<]+)</loc>", sitemap):
             segment = urlsplit(loc).path.strip("/").split("/")[0]
-            if segment and segment not in published and segment not in SITE_ENTRIES:
+            if segment and segment not in published and segment not in site_entries:
                 findings.append(f"sitemap.xml lists {loc}, outside the published packages")
 
     if findings:

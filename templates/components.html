@@ -1,8 +1,10 @@
 {#- Shared components. Tera 2 components are hygienic: they see only the arguments passed in. -#}
 
-{% component site_nav_links(path, org_url) %}
-<a href="/#packages"{% if path == "/" %} aria-current="page"{% endif %}>Packages</a>
-<a href="/about/"{% if path == "/about/" %} aria-current="page"{% endif %}>About</a>
+{% component site_nav_links(path, org_url, has_start, has_recipes) %}
+{% if has_start %}<a href="/start/"{% if path == "/start/" %} aria-current="page"{% endif %}>Get started</a>
+{% endif %}<a href="/#packages"{% if path == "/" %} aria-current="page"{% endif %}>Packages</a>
+{% if has_recipes %}<a href="/cookbook/"{% if path == "/cookbook/" %} aria-current="page"{% endif %}>Cookbook</a>
+{% endif %}<a href="/about/"{% if path == "/about/" %} aria-current="page"{% endif %}>About</a>
 <a href="{{ org_url }}">GitHub</a>
 {% endcomponent site_nav_links %}
 

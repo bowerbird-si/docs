@@ -81,9 +81,8 @@ printf '# Formatting\n\nThis fixture documents formatting behavior. Read [the pa
   >"$public_fixture/docs/index.md"
 printf '# Parity\n\nThis fixture describes how formatting output is compared.\n' >"$public_fixture/docs/parity.md"
 cp "$fixture/LICENSE" "$public_fixture/"
-sed "s/$NAME/format/" "$fixture/Cargo.toml" >"$public_fixture/Cargo.toml"
-sed -e "s/$NAME/format/" -e 's/zebraquokka/format/' -e 's/kind = "port"/kind = "original"/' \
-  "$fixture/kit.toml" >"$public_fixture/kit.toml"
+# A released tool uses changelog facts without a live registry lookup.
+printf '# Changelog\n\n## [0.1.1] - 2026-01-01\n\n- Fixture patch release.\n' >"$public_fixture/CHANGELOG.md"
 git -C "$public_fixture" init -q
 git -C "$public_fixture" add -A
 git -C "$public_fixture" -c user.name="Bowerbird SI" -c user.email=fixture commit -qm fixture
@@ -94,8 +93,12 @@ mkdir "$site"
 (cd "$repo" && git ls-files -z --cached --others --exclude-standard | xargs -0 -I{} cp --parents {} "$site/")
 cp -R "$repo/.tools" "$site/.tools" 2>/dev/null || true
 cd "$site"
+# Exercise only our fixtures, even after real site guides are added to the repository.
+rm -rf content/start.md content/cookbook
 sed -e "s|file://$fixture|file://$public_fixture|" -e "s/$sha/$public_sha/" \
-  -e "s/$NAME/format/" -e 's/zebraquokka/format/' "$work/overlay.toml" > packages.toml
+  -e "s/$NAME/format/" -e 's/zebraquokka/format/' \
+  -e 's/^ecosystem = .*/ecosystem = "tool"\nchangelog = "CHANGELOG.md"\nmaintenance = "active"\nstatus = "stable"/' \
+  "$work/overlay.toml" > packages.toml
 export BWB_OSS_TEST_LOCAL_REPOS=1
 export BWB_OSS_KIT_REPO="file://$work/kit"
 
@@ -184,4 +187,92 @@ if python3 scripts/postbuild.py check --base-url https://oss.bowerbird.si --prod
   exit 1
 fi
 
-echo "✓ publish gate holds"
+echo "== start and cookbook appear only with site content"
+test ! -e public/start
+test ! -e public/cookbook
+! grep -q -e 'href="/start/"' -e 'href="/cookbook/"' public/index.html
+mkdir content/cookbook
+cat >content/start.md <<'MD'
++++
+title = "Get started"
+description = "Fixture showing where to get started with Laravel for Rust and Laravel for Go."
++++
+
+## Laravel for Rust
+
+Read the [Rust fixture](/format/docs/).
+
+## Laravel for Go
+
+Read the [Go fixture](/format/docs/).
+MD
+cat >content/cookbook/_index.md <<'MD'
++++
+title = "Cookbook"
+description = "Fixture cookbook for trying recipes with the published example packages."
++++
+
+A few representative example recipes.
+MD
+cat >content/cookbook/format-with-rust.md <<'MD'
++++
+title = "Format with Rust"
+description = "Fixture recipe for formatting a value with the Rust example package."
+[extra]
+ecosystem = "laravel-rust"
+twin = "format-with-go"
+[extra.tested_with]
+format = "0.1.0"
++++
+
+Use this fixture to find out how to format a value.
+MD
+sed -e 's/Format with Rust/Format with Go/' -e 's/the Rust/the Go/' -e 's/laravel-rust/laravel-go/' \
+  -e '/^twin =/d' content/cookbook/format-with-rust.md >content/cookbook/format-with-go.md
+
+scripts/build.sh --overlay "$work/overlay.toml" >/dev/null
+python3 - <<'PY2'
+import re
+from pathlib import Path
+
+import sys
+
+sys.path.insert(0, "scripts")
+import postbuild
+
+public = Path("public")
+home = (public / "index.html").read_text()
+for nav in re.findall(r'<nav [^>]+aria-label="Site">(.*?)</nav>', home, re.S):
+    assert re.findall(r'href="([^"]+)"', nav)[:3] == ["/start/", "/#packages", "/cookbook/"], nav
+assert len(re.findall(r'<nav [^>]+aria-label="Site">', home)) == 2
+assert '<a class="button button--primary" href="/start/">Get started</a>' in home
+
+start = (public / "start/index.html").read_text()
+assert '<h2 id="laravel-for-rust">Laravel for Rust</h2>' in start
+assert '<h2 id="laravel-for-go">Laravel for Go</h2>' in start
+cookbook = (public / "cookbook/index.html").read_text()
+assert cookbook.index('href="/cookbook/format-with-go/"') < cookbook.index('href="/cookbook/format-with-rust/"')
+assert "Fixture recipe for formatting a value with the Rust example package." in cookbook
+assert "Laravel for Rust · format" in cookbook
+recipe = (public / "cookbook/format-with-rust/index.html").read_text()
+assert '<strong>Tested with</strong> <a href="/format/">format</a> 0.1.0' in recipe
+assert '<a href="/cookbook/format-with-go/">View this recipe for another ecosystem</a>' in recipe
+
+sitemap = (public / "sitemap.xml").read_text()
+llms = (public / "llms.txt").read_text()
+search = [text for _, text in postbuild.pagefind_texts()]
+for route in ("/start/", "/cookbook/", "/cookbook/format-with-rust/", "/cookbook/format-with-go/"):
+    assert f"<loc>https://oss.bowerbird.si{route}</loc>" in sitemap, route
+    assert f"](https://oss.bowerbird.si{route})" in llms, route
+    assert any(f'"{route}"' in text for text in search), route
+PY2
+
+echo "== a recipe cannot use a private package even in preview"
+sed -i 's/^format =/zebraquokka =/' content/cookbook/format-with-rust.md
+if scripts/build.sh --preview --base-url http://preview.invalid --overlay "$work/overlay.toml" >"$work/recipe-errors" 2>&1; then
+  echo "preview allowed a recipe to use a private package" >&2
+  exit 1
+fi
+grep -q "tested_with 'zebraquokka' is not a listed public package" "$work/recipe-errors"
+
+echo "✓ publish gate holds for packages and recipes"

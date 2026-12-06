@@ -17,7 +17,8 @@ The generator choice is recorded in [docs/decisions/0001-static-site-generator.m
 | `scripts/check.sh` | Everything a PR needs: unit tests, the publish-gate test, syntax, a strict production build |
 | `scripts/release.sh` | Releases `main` from an operator box (rz) |
 | `templates/`, `static/` | Tera 2 templates, CSS, the small JS (theme, search, copy buttons), fonts, the bird mark |
-| `content/_index.md`, `about.md`, `how-we-build.md`, `testing-against-php.md`, `versioning.md`, `security.md` | The site's own pages (`SITE_PAGES` in `sync.py`, un-ignored in `.gitignore`). They summarise the package kit's (`bowerbird-si/package-kit`) `STANDARDS.md` and `SECURITY.md` at a pinned commit: say only what is true today, and bump the pin when those change. Everything else in `content/` is generated and ignored by git. |
+| `content/_index.md`, `about.md`, `how-we-build.md`, `testing-against-php.md`, `versioning.md`, `security.md` | The site's own pages (`SITE_PAGES` in `sync.py`, un-ignored in `.gitignore`). They summarise the package kit's (`bowerbird-si/package-kit`) `STANDARDS.md` and `SECURITY.md` at a pinned commit: say only what is true today, and bump the pin when those change. Other than the optional guides below, everything else in `content/` is generated and ignored by git. |
+| `content/start.md`, `content/cookbook/` | Optional guides. The start page adds a home button and nav link, and cookbook recipes add a nav link and a generated recipe list. |
 | `tests/` | `test_sync.py` (anchors, links, catalog) and `publish_gate.sh` (unapproved packages never reach production) |
 
 ## URLs
@@ -29,6 +30,13 @@ The generator choice is recorded in [docs/decisions/0001-static-site-generator.m
 | `/<slug>/docs/<page>/` | One docs page | `docs/<page>.md` |
 | `/<slug>/docs/changelog/` | The changelog | `CHANGELOG.md` (when `changelog` is set) |
 | `/<slug>.md`, `/<slug>/docs.md`, `/<slug>/docs/<page>.md` | Markdown twins, linked from `llms.txt` | |
+
+The optional `/start/` uses the ordinary site-page template. The `/cookbook/` intro lives at
+`content/cookbook/_index.md`. A recipe in `content/cookbook/<slug>.md` uses normal Markdown with TOML
+front matter containing `title`, `description`, `extra.ecosystem` and `extra.tested_with` (package
+slugs mapped to tested versions). `extra.twin` can link to another recipe by its filename stem.
+Use versions from the public catalog's current release line: the same minor before 1.0, or the same
+major after that. Preview-only packages cannot be used in recipes.
 
 Files and folders in `docs/` whose name starts with `_` or `.` (drafts, notes) are never published.
 

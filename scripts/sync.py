@@ -48,13 +48,13 @@ CONTENT = ROOT / "content"
 BUILD = ROOT / ".build"
 # The site's own pages; everything else in content/ is generated.
 SITE_PAGES = ("about", "how-we-build", "testing-against-php", "versioning", "security")
-TRACKED_CONTENT = {"_index.md", *(f"{page}.md" for page in SITE_PAGES)}
+TRACKED_CONTENT = {"_index.md", "start.md", "cookbook", *(f"{page}.md" for page in SITE_PAGES)}
 KIT_REPO = "https://github.com/bowerbird-si/package-kit.git"  # the package kit (formerly bowerbird-si/.github)
 DEFAULT_OVERLAY = Path.home() / ".config/bowerbird-oss/packages.preview.toml"
 
 # Top-level URL segments the site itself uses; a package slug may not take one.
 RESERVED_SLUGS = {
-    *SITE_PAGES, "css", "fonts", "img", "js", "pagefind", "search", "static", "llms", "sitemap", "robots",
+    *SITE_PAGES, "start", "cookbook", "css", "fonts", "img", "js", "pagefind", "search", "static", "llms", "sitemap", "robots",
     "404", "index", "packages", "api", "version", "badges",
 }
 STATUSES = {"unreleased": "Unreleased", "alpha": "Alpha", "beta": "Beta", "stable": "Stable"}
@@ -1337,6 +1337,98 @@ def write_twin(package: Package, doc: Doc, description: str, source_url: str, ba
 # ---------------------------------------------------------------------------------------------------------------
 
 
+SEMVER_NUMBER = r"(?:0|[1-9][0-9]*)"
+SEMVER_ID = r"[0-9A-Za-z-]+"
+SEMVER = re.compile(
+    rf"({SEMVER_NUMBER})\.({SEMVER_NUMBER})\.({SEMVER_NUMBER})"
+    rf"(?:-({SEMVER_ID}(?:\.{SEMVER_ID})*))?(?:\+{SEMVER_ID}(?:\.{SEMVER_ID})*)?"
+)
+
+
+def version_key(value: object) -> tuple:
+    """SemVer precedence, ignoring build metadata."""
+    match = SEMVER.fullmatch(value) if isinstance(value, str) else None
+    if not match:
+        raise ValueError(f"{value!r} is not a valid version")
+    identifiers = match[4].split(".") if match[4] else []
+    if any(part.isdecimal() and len(part) > 1 and part.startswith("0") for part in identifiers):
+        raise ValueError(f"{value!r} is not a valid version")
+    prerelease = tuple((0, int(part)) if part.isdecimal() else (1, part) for part in identifiers)
+    return int(match[1]), int(match[2]), int(match[3]), not identifiers, prerelease
+
+
+def recipe_version(where: str, slug: str, tested: object, package: dict | None) -> str:
+    if package is None:
+        raise SyncError(f"{where}: tested_with {slug!r} is not a listed public package")
+    listed = package["version"]
+    if not listed:
+        raise SyncError(f"{where}: {slug} has no released version")
+    try:
+        tested_key, listed_key = version_key(tested), version_key(listed)
+    except ValueError as error:
+        raise SyncError(f"{where}: {slug}: {error}") from error
+    if tested_key > listed_key:
+        raise SyncError(f"{where}: {slug} tested version {tested} is newer than listed {listed}")
+    line_length = 1 if listed_key[0] else 2
+    if tested_key[:line_length] != listed_key[:line_length]:
+        raise SyncError(f"{where}: {slug} listed version {listed} is on a newer breaking line than tested {tested}")
+    return tested
+
+
+def guide_front_matter(path: Path, where: str) -> dict:
+    match = re.match(r"^\+\+\+[ \t]*\n(.*?)^\+\+\+[ \t]*$", path.read_text(), re.M | re.S)
+    if not match:
+        raise SyncError(f"{where}: expected +++ TOML front matter")
+    try:
+        return tomllib.loads(match[1])
+    except tomllib.TOMLDecodeError as error:
+        raise SyncError(f"{where}: {error}") from error
+
+
+def site_guides(content: Path, packages: list[dict]) -> dict:
+    def metadata(path: Path, url: str) -> tuple[dict, dict]:
+        where = path.relative_to(content.parent).as_posix()
+        front = guide_front_matter(path, where)
+        return front, {"url": url, "title": _req(front, "title", str, where),
+                       "description": _req(front, "description", str, where)}
+
+    start, cookbook, recipes = None, None, []
+    if (path := content / "start.md").is_file():
+        _, start = metadata(path, "/start/")
+    directory = content / "cookbook"
+    paths = sorted(p for p in directory.glob("*.md") if p.is_file() and not p.name.startswith(("_", ".")))
+    slugs = {path.stem for path in paths}
+    if (path := directory / "_index.md").is_file():
+        _, cookbook = metadata(path, "/cookbook/")
+    elif paths:
+        raise SyncError("content/cookbook/_index.md: required when there are recipes")
+    public = {p["slug"]: p for p in packages if p["source"] == "public"}
+    for path in paths:
+        where = path.relative_to(content.parent).as_posix()
+        slug = path.stem
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+            raise SyncError(f"{where}: use a lowercase, hyphen-separated recipe slug")
+        front, recipe = metadata(path, f"/cookbook/{slug}/")
+        extra = _req(front, "extra", dict, where)
+        ecosystem = _req(extra, "ecosystem", str, where)
+        if ecosystem not in ECOSYSTEMS:
+            raise SyncError(f"{where}: unknown ecosystem {ecosystem!r}")
+        twin = extra.get("twin")
+        if "twin" in extra and (not isinstance(twin, str) or twin not in slugs or twin == slug):
+            raise SyncError(f"{where}: twin {twin!r} must name another cookbook recipe")
+        tested_with = _req(extra, "tested_with", dict, where)
+        if not tested_with:
+            raise SyncError(f"{where}: tested_with must list at least one package")
+        tested = []
+        for package_slug, version in sorted(tested_with.items()):
+            version = recipe_version(where, package_slug, version, public.get(package_slug))
+            tested.append({"slug": package_slug, "name": public[package_slug]["name"], "version": version})
+        recipes.append({**recipe, "ecosystem_label": ECOSYSTEMS[ecosystem]["label"], "tested_with": tested,
+                        "twin_url": f"/cookbook/{twin}/" if twin else ""})
+    recipes.sort(key=lambda r: (r["ecosystem_label"], r["title"].casefold()))
+    return {"start": start, "cookbook": cookbook, "recipes": recipes}
+
+
 def clean_content() -> None:
     for entry in CONTENT.iterdir():
         if entry.name in TRACKED_CONTENT:
@@ -1467,6 +1559,7 @@ def main(argv: list[str]) -> int:
             manifest["packages"].append(built)
             manifest["has_laravel"] = manifest["has_laravel"] or built["laravel"]
             print(f"synced {package.slug} ({package.repo} @ {package.ref[:12]}, {package.source})")
+        manifest.update(site_guides(CONTENT, manifest["packages"]))
         (BUILD / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
         if not packages:
             print("synced 0 packages")
