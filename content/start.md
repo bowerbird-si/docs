@@ -1,11 +1,11 @@
 +++
 title = "Get started"
-description = "Install Bowerbird packages for Laravel for Rust or Laravel for Go, wire them into an application and find cross-package recipes."
+description = "Install Bowerbird packages for Laravel for Rust or Laravel for Go, wire them into an application and find each package's guide and cookbook."
 +++
 
-Every package on this site is a standalone library with an optional or built-in adapter for [Laravel for Rust](https://github.com/laravel/rust-framework) or [Laravel for Go](https://github.com/laravel/go-framework). Ports are tested against fixtures recorded from the original PHP packages, and each package keeps its full documentation next to its code.
+Every package on this site is a standalone library with an optional or built-in adapter for [Laravel for Rust](https://github.com/laravel/rust-framework) or [Laravel for Go](https://github.com/laravel/go-framework). Ports are tested against fixtures recorded from the original PHP packages, and each package keeps its full documentation and cookbook next to its code.
 
-Choose your ecosystem below to install your first package, or jump straight to the [Cookbook](/cookbook/) for complete multi-package recipes.
+Choose your ecosystem below to install your first package, then open that package's guide and cookbook for worked recipes.
 
 ## Laravel for Rust
 
@@ -50,7 +50,7 @@ let _app = Application::configure()
 - Build a Blade UI with [Blade templates](/oxblade/), [Oxblade AdminLTE](/oxblade-adminlte/), [Oxblade Icons](/oxblade-icons/) and [Oxblade Icon Sets](/oxblade-icon-sets/).
 - Validate forms and payments with [Phone numbers](/phone/), [Credit card validation](/credit-card/), [IBAN](/iban/), [OGM](/ogm/), [Captcha](/captcha/) and [Formatting](/format/).
 - Generate codes and assets with [QR codes](/qrcode/), [Barcode generation](/barcode/) and [Gravatar](/gravatar/), or add assistant sign-in with [MCP OAuth](/mcp-oauth/).
-- Follow a worked multi-crate guide in the [Cookbook](/cookbook/).
+- Open any package's **Cookbook** page for compiled, tested recipes using that crate.
 
 ## Laravel for Go
 
@@ -88,9 +88,9 @@ func main() {
 
 ### 3. Next steps in Go
 
-- Protect public forms with [Captcha](/go-captcha/) or [Cloudflare Turnstile](/go-turnstile/), and validate input with [Phone numbers](/go-phone/), [Credit card validation](/go-credit-card/), [IBAN validation](/go-iban/) and [OGM](/go-ogm/).
+- Protect public forms with [Captcha](/go-captcha/) or [Cloudflare Turnstile](/go-turnstile/), and validate or format input with [Phone numbers](/go-phone/), [Credit card validation](/go-credit-card/), [IBAN validation](/go-iban/), [OGM](/go-ogm/) and [Formatting](/go-format/).
 - Render vector and raster codes with [QR codes](/go-qrcode/) and [Barcodes](/go-barcode/).
-- Follow a worked multi-package guide in the [Cookbook](/cookbook/).
+- Open any package's **Cookbook** page for tested Go recipes using that module.
 
 ## How these packages are verified
 
