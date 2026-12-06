@@ -1,6 +1,6 @@
 +++
 title = "Get started"
-description = "Install Bowerbird SI packages for Laravel for Rust or Laravel for Go, wire them into an application and find cross-package recipes."
+description = "Install Bowerbird packages for Laravel for Rust or Laravel for Go, wire them into an application and find cross-package recipes."
 +++
 
 Every package on this site is a standalone library with an optional or built-in adapter for [Laravel for Rust](https://github.com/laravel/rust-framework) or [Laravel for Go](https://github.com/laravel/go-framework). Ports are tested against fixtures recorded from the original PHP packages, and each package keeps its full documentation next to its code.
@@ -11,12 +11,12 @@ Choose your ecosystem below to install your first package, or jump straight to t
 
 Rust packages are published to crates.io. Most ports ship as two crates:
 
-- **`laravel-rust-<name>`** — the Laravel for Rust adapter with validation rules, service providers, route helpers and optional MiniJinja template integration.
-- **`laravel-rust-<name>-core`** — a framework-free core crate you can use in plain Rust services, CLIs or background workers without pulling in Laravel.
+- **`laravel-rust-<name>`**: the Laravel for Rust adapter with validation rules, service providers, route helpers and optional MiniJinja template integration.
+- **`laravel-rust-<name>-core`**: a framework-free core crate you can use in plain Rust services, CLIs or background workers without pulling in Laravel.
 
 ### 1. Add a crate
 
-Install the adapter crate with `cargo add` (all current adapters target `laravel-rust` 0.2 and Rust edition 2024):
+Install the adapter crate with `cargo add`. Each package's page shows the `laravel-rust` versions it supports and its minimum Rust version:
 
 ```sh
 cargo add laravel-rust-ogm@0.1
@@ -54,7 +54,7 @@ let _app = Application::configure()
 
 ## Laravel for Go
 
-Go packages live under `github.com/bowerbird-si/laravel-go-<name>` and target `go.laravel.com` v0.2.0 on Go 1.27+. Each module separates its standard-library root package from its Laravel adapter subpackage (such as `laravelqr`, `laraveliban`, `laravelturnstile`, `ogmrule` or `validation`).
+Go packages live under `github.com/bowerbird-si/laravel-go-<name>`. Each package's page shows the `go.laravel.com` versions it supports and its minimum Go version. Each module separates its standard-library root package from its Laravel adapter subpackage (such as `laravelqr`, `laraveliban`, `laravelturnstile`, `ogmrule` or `validation`).
 
 ### 1. Add a module
 
