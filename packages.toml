@@ -92,6 +92,40 @@ url = "https://github.com/symfony/uid"
 role = "Reference behaviour for identifiers in the PHP oracle; the core builds them in Rust."
 
 [[package]]
+slug = "go-format"
+name = "laravel-go-format"
+title = "Formatting"
+summary = "Laravel's Str, Number and Carbon formatting in Go and Laravel for Go, with PHP's output byte for byte."
+repo = "bowerbird-si/laravel-go-format"
+ref = "b18d8c81a89fe51ef8fb62c42853dede76838f1d"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-format"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "Laravel Str, Number and Pluralizer"
+url = "https://github.com/laravel/framework"
+role = "The behaviour of Illuminate\\Support\\Str, Number and Pluralizer, as Go functions with English defaults."
+
+[[package.based_on]]
+name = "Carbon"
+url = "https://github.com/briannesbitt/Carbon"
+role = "The date formats, calendar rules and language strings. The generated locale tables credit the authors of each language file."
+
+[[package.based_on]]
+name = "Doctrine Inflector"
+url = "https://github.com/doctrine/inflector"
+role = "English pluralization rules, generated into Go tables."
+
+[[package.based_on]]
+name = "Portable ASCII"
+url = "https://github.com/voku/portable-ascii"
+role = "Transliteration tables for Str::ascii and Str::slug, generated into Go tables."
+
+[[package]]
 slug = "go-qrcode"
 name = "laravel-go-qrcode"
 title = "QR codes"
@@ -292,7 +326,7 @@ name = "laravel-rust-mcp-oauth"
 title = "MCP OAuth"
 summary = "Let people connect your Laravel for Rust MCP server to their AI assistant with a sign-in and one click, not an API key."
 repo = "bowerbird-si/laravel-rust-mcp-oauth"
-ref = "8b1d066397c9f1a1cf02d444a910a1c65585c159"
+ref = "a6de62b15c9ce2ba095f8148ee3ac565b094fe2a"
 docs_dir = "docs"
 ecosystem = "laravel-rust"
 artifacts = ["laravel-rust-mcp-oauth"]
