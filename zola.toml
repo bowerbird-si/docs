@@ -40,7 +40,8 @@ publisher_name = "Bowerbird"
 publisher_url = "https://bowerbird.si"
 copyright_holder = "Bowerbird SI"
 
-# Ginger's self-hosted, cookie-free Rybbit. Empty = off. Loads only on the production base URL.
+# Ginger's self-hosted Rybbit (the normal tracker; see content/privacy.md). Empty = off. Loads only on the
+# production base URL. Keep content/privacy.md true to what it records.
 [extra.analytics]
 rybbit_origin = "https://analytics.gingermedia.biz"
 rybbit_site_id = ""
