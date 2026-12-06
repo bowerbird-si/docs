@@ -164,8 +164,8 @@ why = "Loads weather data for forecasts"
             ("twin", "go-weather", "The same package for Laravel for Go"),
             ("related", "maps", "Draws a map from the forecast"),
             ("related", "data", "Loads weather data for forecasts"),
-            ("depends_on", "solar", "Depends on"),
-            ("used_by", "client", "Used by"),
+            ("depends_on", "solar", "This package depends on it"),
+            ("used_by", "client", "Depends on this package"),
         ])
         self.assertEqual([(r["kind"], r["slug"]) for r in output["data"]], [("used_by", "weather")])
         self.assertIn("[weather-maps · weather-maps tools](https://example.invalid/maps/) — Draws a map",

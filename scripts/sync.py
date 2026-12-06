@@ -352,8 +352,8 @@ def resolve_relations(packages: list[Package], inputs: dict[str, RelationInputs]
                 raise SyncError(f"{p.slug}: kit.toml [readme] related entry duplicates the language twin")
             rows.append(row("related", target, why))
             curated.add(target.slug)
-        for kind, targets, label in (("depends_on", depends_on[p.slug], "Depends on"),
-                                     ("used_by", used_by[p.slug], "Used by")):
+        for kind, targets, label in (("depends_on", depends_on[p.slug], "This package depends on it"),
+                                     ("used_by", used_by[p.slug], "Depends on this package")):
             rows.extend(row(kind, by_slug[slug], label) for slug in sorted(targets - curated))
         output[p.slug] = rows
     return output

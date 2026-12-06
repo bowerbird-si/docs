@@ -206,10 +206,10 @@ assert 'href="https://github.com/example/wiki">Example Wiki</a>' in app
 assert '/NOTICE">Upstream notices</a>' in app
 assert app.index(">Built on</h2>") < app.index(">Related packages</h2>") < app.index(">Documentation</h2>")
 assert 'href="/zebraquokka/"><span class="doc-list__title">zebraquokka-fixture-pkg · Fixture</span>' in app
-assert '>Depends on</span>' in app
+assert '>This package depends on it</span>' in app
 library = (public / "zebraquokka/index.html").read_text()
-assert 'href="/zebraquokka-app/"><span class="doc-list__title">' in library and '>Used by</span>' in library
-assert "http://preview.invalid/zebraquokka-app/) — Used by" in (public / "zebraquokka.md").read_text()
+assert 'href="/zebraquokka-app/"><span class="doc-list__title">' in library and '>Depends on this package</span>' in library
+assert "http://preview.invalid/zebraquokka-app/) — Depends on this package" in (public / "zebraquokka.md").read_text()
 assert "## Related packages" not in (public / "zebraquokka/docs.md").read_text()
 assert ">Related packages</h2>" not in (public / "format/index.html").read_text()
 docs = (public / "zebraquokka-app/docs/index.html").read_text()
