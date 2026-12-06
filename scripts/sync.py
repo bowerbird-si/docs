@@ -345,6 +345,12 @@ def resolve_relations(packages: list[Package], inputs: dict[str, RelationInputs]
             if target is not None and target.slug != p.slug:
                 related_by[target.slug].add(p.slug)
 
+    declared_twin_of: dict[str, Package] = {}
+    for p in packages:
+        target = by_repo.get(inputs[p.slug].twin_repo) if inputs[p.slug].twin_repo else None
+        if target is not None and target.slug != p.slug:
+            declared_twin_of.setdefault(target.slug, p)
+
     output = {}
     for p in packages:
         source = inputs[p.slug]
@@ -357,6 +363,9 @@ def resolve_relations(packages: list[Package], inputs: dict[str, RelationInputs]
             if candidate and ((p.ecosystem in package_facts.GO and candidate.ecosystem in package_facts.RUST)
                               or (p.ecosystem in package_facts.RUST and candidate.ecosystem in package_facts.GO)):
                 twin = candidate
+        if twin is None:
+            # Twins are symmetric: when only the other package declares `[readme] twin`, link back to it.
+            twin = declared_twin_of.get(p.slug)
         rows = [row("twin", twin, f"The same package for {twin.eco['label']}")] if twin else []
         curated = set()
         for repo, why in source.related:

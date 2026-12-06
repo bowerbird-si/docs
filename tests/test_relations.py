@@ -171,6 +171,12 @@ why = "Loads weather data for forecasts"
         self.assertIn("[weather-maps · weather-maps tools](https://example.invalid/maps/) — Draws a map",
                       postbuild.related_markdown(output["weather"], "https://example.invalid"))
 
+    def test_declared_twin_links_back(self):
+        packages = [package("engine", "rusty-engine"), package("go-engine", "go-engine-port", "go")]
+        output = rows(packages, **{"go-engine": sync.RelationInputs(twin_repo="bowerbird-si/rusty-engine")})
+        self.assertEqual([(r["kind"], r["slug"]) for r in output["go-engine"]][:1], [("twin", "engine")])
+        self.assertEqual([(r["kind"], r["slug"]) for r in output["engine"]][:1], [("twin", "go-engine")])
+
     def test_reverse_curated_rows_and_capitalised_why(self):
         packages = [package("core", "core-engine"), package("icons", "core-icons"), package("forms", "core-forms")]
         output = rows(packages,
