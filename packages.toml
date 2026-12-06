@@ -655,3 +655,27 @@ role = "The Laravel integration this package ports: configuration, the service p
 name = "intervention/image"
 url = "https://github.com/Intervention/image"
 role = "The image library behind it: reading, resizing, editing and encoding images, following version 3.11.10."
+
+[[package]]
+slug = "purifier"
+name = "laravel-rust-purifier"
+title = "HTML purifier"
+summary = "Clean untrusted HTML against an allow-list in Rust and Laravel for Rust, matching the behaviour of mews/purifier and HTML Purifier."
+repo = "bowerbird-si/laravel-rust-purifier"
+ref = "1f9a54af2edc5348f3fd8c8553b4136dba5b869f"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-purifier", "laravel-rust-purifier-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "mews/purifier"
+url = "https://github.com/mewebstudio/Purifier"
+role = "The Laravel package whose configuration and behaviour this package matches, following version 3.4.4. It is an independent implementation that copies no code."
+
+[[package.based_on]]
+name = "HTML Purifier"
+url = "https://github.com/ezyang/htmlpurifier"
+role = "The PHP engine behind mews/purifier, whose observed behaviour the tests compare against (version 4.19.1). None of its LGPL code is included."
