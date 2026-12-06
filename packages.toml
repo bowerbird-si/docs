@@ -722,3 +722,22 @@ role = "The Laravel package whose API and behaviour this package matches, follow
 name = "Adobe Core 14 font metrics"
 url = "https://adobe-type-tools.github.io/font-tech-notes/pdfs/5004.AFM_Spec.pdf"
 role = "The published character widths of the standard 14 PDF fonts, used for text layout."
+
+[[package]]
+slug = "html-to-markdown"
+name = "laravel-rust-html-to-markdown"
+title = "HTML to Markdown"
+summary = "Convert HTML to Markdown in Rust and Laravel for Rust, ported from league/html-to-markdown."
+repo = "bowerbird-si/laravel-rust-html-to-markdown"
+ref = "b48e5cd4330aef08410042d8b9e482038ed1e862"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-html-to-markdown", "laravel-rust-html-to-markdown-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "league/html-to-markdown"
+url = "https://github.com/thephpleague/html-to-markdown"
+role = "The package this ports: its converters, options and Markdown output, following version 5.2.4."
