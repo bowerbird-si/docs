@@ -16,5 +16,18 @@ const { loadSiteConfig } = await import(path.resolve(toolDir, 'deploy/config.ts'
 const { smokeOrigin } = await import(path.resolve(toolDir, 'deploy/smoke.ts'));
 const config = await loadSiteConfig('ginger-sites.json');
 const findings: string[] = await smokeOrigin(config.canonicalOrigin, config, commit, { versionAttempts: 20 });
+
+// Every package in this build must be live, home page and docs, so a release never finishes without a newly listed
+// package. The query string keeps an edge-cached 404 from an earlier deployment out of the answer.
+const manifest = JSON.parse(await Bun.file('.build/manifest.json').text());
+const before = findings.length;
+for (const pkg of manifest.packages as { slug: string }[]) {
+  for (const route of [`/${pkg.slug}/`, `/${pkg.slug}/docs/`]) {
+    const url = `${config.canonicalOrigin}${route}?release=${commit.slice(0, 12)}`;
+    const response = await fetch(url, { redirect: 'manual' });
+    if (response.status !== 200) findings.push(`${route} answered ${response.status} on the live domain`);
+  }
+}
+if (findings.length === before) console.log(`✓ ${config.canonicalOrigin}: all ${manifest.packages.length} packages answer`);
 for (const finding of findings) console.error(`✗ ${finding}`);
 process.exit(findings.length ? 1 : 0);

@@ -10,9 +10,15 @@
 #   4. writes version.json, validates the output, then deploys with the shared sites token (Cloudflare Pages
 #      direct upload, smoke checks on the immutable deployment URL, rollback on failure);
 #   5. smoke-tests https://oss.bowerbird.si once it resolves, and records the release in .ci/.
+#
+# It takes several minutes (every package is fetched and the site is built twice): give the calling tool a timeout
+# of 15 minutes or more. Only the last line "release.sh: released …" means success; anything else failed and
+# deployed nothing new.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 umask 022
+step=start
+trap 'echo "release.sh: FAILED during \"$step\" (exit $?); nothing was recorded, the live site is unchanged unless the deploy step finished" >&2' ERR
 
 GINGER_SITES_REF=8d0a1fdc281ca753800528002920a80922fae679
 GINGER_SITES_REPO=${GINGER_SITES_REPO:-$HOME/Projects/ginger-sites}
@@ -27,8 +33,10 @@ git fetch -q origin main
 [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || { echo "release.sh: HEAD is not origin/main" >&2; exit 1; }
 commit=$(git rev-parse HEAD)
 
+step="check and production build"; echo "== check and production build"
 scripts/check.sh   # ends with a strict production build in public/
 
+step="deploy tool"; echo "== deploy tool"
 tool=".cache/ginger-sites/$GINGER_SITES_REF"
 if [ ! -f "$tool/.installed" ]; then
   rm -rf "$tool"
@@ -51,6 +59,7 @@ config["accountId"] = sys.argv[1]
 open(".ci/ginger-sites.json", "w").write(json.dumps(config, indent=2) + "\n")
 PY
 
+step="deploy"; echo "== deploy"
 bun "$tool/deploy/version.ts" --config .ci/ginger-sites.json
 bun "$tool/deploy/check-output.ts" --config .ci/ginger-sites.json
 (
@@ -63,6 +72,7 @@ bun "$tool/deploy/check-output.ts" --config .ci/ginger-sites.json
     bun "$tool/deploy/deploy.ts" --allow-local --config .ci/ginger-sites.json
 )
 
+step="live smoke test"; echo "== live smoke test"
 if getent hosts oss.bowerbird.si >/dev/null; then
   bun scripts/live-smoke.ts "$tool" "$commit"
   live=checked
@@ -89,3 +99,5 @@ with open(".ci/releases.jsonl", "a") as f:
     f.write(json.dumps(record) + "\n")
 print(json.dumps(record, indent=2))
 PY
+step=done
+echo "release.sh: released ${commit:0:12} (deployment $(python3 -c "import json;print(json.load(open('.ci/release.json')).get('deploymentId'))"), live smoke $live)"
