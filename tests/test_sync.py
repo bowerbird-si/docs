@@ -5,11 +5,13 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 import tempfile
 import tomllib
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
@@ -17,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 import names  # noqa: E402
 import sync  # noqa: E402
+from parity_fixture import KIT_CONFIG, make_kit, make_port
 
 SHA = "a" * 40
 
@@ -60,6 +63,72 @@ class PageTitleTest(unittest.TestCase):
         self.assertEqual(long, "laravel-rust-disposable-domains: Rust port of laravel-disposable-email")
         self.assertLessEqual(len(long), sync.TITLE_LIMIT)
         self.assertTrue(sync.page_title(pkg, "", "").startswith("laravel-rust-disposable-domains: Disposable email domains"))
+
+
+    def test_github_upstream_title_drops_host_and_owner_only_when_needed(self):
+        pkg = package(name="sample-app")
+        short = "github.com/example/wiki"
+        self.assertEqual(sync.page_title(pkg, f"Rust port of {short}", short), f"sample-app: Rust port of {short}")
+        long = "github.com/example-organization-with-a-long-name/handbook-server"
+        self.assertEqual(sync.page_title(pkg, f"Rust port of {long}", long), "sample-app: Rust port of handbook-server")
+
+
+class AppPortTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.checkout = self.root / "sample-app"
+        self.kit = self.root / "kit"
+        self.checkout.mkdir()
+        self.package = package(name="sample-app", status="unreleased", maintenance="active",
+                               artifacts=["sample-app"], summary="Use this fixture to explore a port of a wiki application.")
+        self.package.catalog_claims.clear()
+
+    def test_kind_is_only_read_from_the_kit(self):
+        config = self.checkout / "kit.toml"
+        parity = self.checkout / "parity.toml"
+        for kind in ("port", "app-port", "original", "unknown"):
+            for has_parity in (True, False):
+                with self.subTest(kind=kind, has_parity=has_parity):
+                    base = KIT_CONFIG.format(ref=SHA, name="sample-app", slug="demo")
+                    config.write_text(base.replace('kind = "port"', f'kind = "{kind}"')
+                                      .replace("laravel = false", "laravel = true"))
+                    if has_parity:
+                        parity.touch()
+                    else:
+                        parity.unlink(missing_ok=True)
+                    if kind == "unknown" or has_parity != (kind != "original"):
+                        with self.assertRaises(sync.SyncError):
+                            sync.package_kit_metadata(self.package, self.checkout, local_check=True)
+                    else:
+                        pkg, pin, _ = sync.package_kit_metadata(self.package, self.checkout, local_check=True)
+                        self.assertEqual((pkg.kind, pin), (kind, SHA if has_parity else ""))
+        with self.assertRaisesRegex(sync.SyncError, "unknown keys"):
+            package(kind="app-port")
+
+    def test_build_keeps_exact_github_pin_and_carries_kind(self):
+        make_port(self.checkout, make_kit(self.kit), "sample-app", "demo", kind="app-port")
+        (self.checkout / "docs").mkdir()
+        (self.checkout / "docs/index.md").write_text("# Sample app\n\nA fixture for serving documentation from a sample wiki.\n")
+        (self.checkout / "Cargo.toml").write_text('[package]\nname = "sample-app"\nversion = "0.1.0"\nlicense = "MIT"\n')
+        (self.checkout / "LICENSE").write_text("MIT License\n")
+        content = self.root / "content"
+        built = sync.build_package(self.package, self.checkout, "https://example.invalid", content_root=content,
+                                   build_root=self.root / "build", kit_dir=self.kit, check_registry=False)
+        self.assertEqual(built["kind"], "app-port")
+        self.assertEqual(built["port_of"], "Rust port of github.com/example/wiki")
+        self.assertTrue(built["pages"][0]["description"].startswith(built["port_of"]))
+        self.assertTrue(json.loads(built["parity_badge"])["message"].endswith("github.com/example/wiki v2.0"))
+        home = tomllib.loads((content / "demo/_index.md").read_text().split("+++")[1])["extra"]
+        docs = tomllib.loads((content / "demo/docs/_index.md").read_text().split("+++")[1])["extra"]
+        self.assertEqual(home["kind"], docs["kind"])
+        self.assertEqual(home["kind"], "app-port")
+        self.assertEqual(home["artifacts_label"], "Application")
+        self.assertEqual(home["parity"]["package"], "github.com/example/wiki")
+        self.assertEqual(home["parity"]["version"], "v2.0")
+        self.assertEqual(home["parity"]["url"], "https://github.com/example/wiki")
+        self.assertEqual(home["parity"]["commit"], "aaaaaaaaaaaa")
 
 
 class GithubSlugTest(unittest.TestCase):
@@ -262,6 +331,12 @@ class HomeTest(unittest.TestCase):
                 self.assertEqual(sync.install_command(demo, "", ""), "")
                 self.assertEqual(sync.install_command(demo, "1.2.3", "manual command"), "manual command")
 
+    def test_released_app_installs_first_artifact(self):
+        app = replace(package(artifacts=["sample-app", "sample-core"]), kind="app-port")
+        self.assertEqual(sync.install_command(app, "1.2.3", ""), "cargo install --locked sample-app")
+        self.assertEqual(sync.install_command(app, "", ""), "")
+        self.assertEqual(sync.install_command(app, "1.2.3", "manual command"), "manual command")
+
     def test_reads_features_and_renders_examples(self):
         home = self.load('''tagline = "Fast."
 install = "cargo add demo"
@@ -315,6 +390,42 @@ class UnreleasedInstallTest(unittest.TestCase):
             "cargo add other\n"
         )
         sync.check_unreleased_installs(demo, "", self.root, self.pages)
+
+    def test_tagged_app_images_and_registry_cargo_install(self):
+        app = replace(package(name="sample-app", artifacts=["sample-bin", "sample-core"]), kind="app-port")
+        commands = (
+            "docker run --rm -p 8080:80 'ghcr.io/bowerbird-si/sample-app:edge' serve",
+            "docker pull --platform=linux/arm64 ghcr.io/bowerbird-si/sample-bin:v2.0",
+            "cargo install sample-bin",
+        )
+        self.index.write_text("\n".join(f"Run `{command}`." for command in commands))
+        (self.root / app.home).write_text('install = "docker pull ghcr.io/bowerbird-si/sample-core:latest"\n')
+        with self.assertRaises(sync.SyncError) as error:
+            sync.check_unreleased_installs(app, "", self.root, self.pages)
+        for command in commands[:2]:
+            self.assertIn(f"`{command}` installs from GHCR", str(error.exception))
+        self.assertIn("`cargo install sample-bin` installs from crates.io", str(error.exception))
+        self.assertIn("docs/home.toml:1: `docker pull ghcr.io/bowerbird-si/sample-core:latest`", str(error.exception))
+        sync.check_unreleased_installs(app, "1.2.3", self.root, self.pages)
+
+    def test_tagged_image_on_a_continued_shell_line(self):
+        app = replace(package(name="sample-app"), kind="app-port")
+        self.index.write_text("Run:\n" + chr(92).join(("docker run --rm ", "\n  ghcr.io/bowerbird-si/sample-app:edge\n")))
+        with self.assertRaisesRegex(sync.SyncError, "docs/index.md:2: .* installs from GHCR"):
+            sync.check_unreleased_installs(app, "", self.root, self.pages)
+
+    def test_local_untagged_and_unrelated_images_are_allowed(self):
+        app = replace(package(name="sample-app", artifacts=["sample-bin"]), kind="app-port")
+        self.index.write_text(
+            "docker run sample-app:local\n"
+            "docker run ghcr.io/bowerbird-si/sample-app\n"
+            "docker pull ghcr.io/bowerbird-si/sample-app-more:edge\n"
+            "docker run ghcr.io/other/sample-app:edge\n"
+            "docker run other:edge echo ghcr.io/bowerbird-si/sample-app:edge\n"
+            "cargo install --path . sample-bin\n"
+            "cargo install --git https://example.invalid/app sample-bin\n"
+        )
+        sync.check_unreleased_installs(app, "", self.root, self.pages)
 
     def test_go_tagged_installs(self):
         module = "example.invalid/demo"

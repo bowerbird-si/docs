@@ -123,6 +123,7 @@ class Package:
     catalog_claims: dict = field(default_factory=dict)
     artifact_licenses: dict[str, str] = field(default_factory=dict)
     independent_crates: bool = False  # from kit.toml
+    kind: str = ""  # from kit.toml, when present
 
     @property
     def licence_label(self) -> str:
@@ -796,6 +797,7 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
         f"package = {toml_str(package.slug)}",
         f"updated = {toml_str(updated)}",
         f"laravel = {str(package.eco['laravel']).lower()}",
+        f"kind = {toml_str(package.kind)}",
     ]
 
     # The package's home page: its landing, separate from the docs overview.
@@ -814,7 +816,7 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
         f"summary = {toml_str(package.summary)}",
         f"ecosystem = {toml_str(package.ecosystem)}",
         f"ecosystem_label = {toml_str(package.eco['label'])}",
-        f"artifacts_label = {toml_str(package.eco['artifacts'])}",
+        f"artifacts_label = {toml_str('Application' if package.kind == 'app-port' else package.eco['artifacts'])}",
         f"artifacts = [{', '.join(toml_str(a) for a in package.artifacts)}]",
         f"repo_url = {toml_str(package.web_url)}",
         f"issues_url = {toml_str(package.web_url + '/issues')}",
@@ -895,7 +897,9 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
     return {
         "slug": package.slug, "name": package.name, "title": package.title, "summary": package.summary,
         "repo": package.repo, "ref": package.ref, "status": package.status, "source": package.source,
-        "ecosystem": package.ecosystem, "ecosystem_label": package.eco["label"], "laravel": package.eco["laravel"],
+        "kind": package.kind, "ecosystem": package.ecosystem, "ecosystem_label": package.eco["label"],
+        "laravel": package.eco["laravel"],
+        "listing_group": "Applications" if package.kind == "app-port" else package.eco["label"],
         "based_on": package.based_on, "used_in_bowerbird": package.used_in_bowerbird,
         "trust_line": package.trust_line, "artifacts": package.artifacts, "updated": updated,
         "license": package.license, "artifact_licenses": package.artifact_licenses, "facts": facts.summary(), "pages": manifest_pages,
@@ -952,7 +956,7 @@ TITLE_LIMIT = 80  # postbuild.py fails a <title> longer than this
 
 def page_title(package: Package, port_of: str, ported: str) -> str:
     """The home page's <title>: the name and what the package is, shortened to fit TITLE_LIMIT. A port keeps its
-    language and the PHP package's name (dropping the vendor first), because that is what people search for."""
+    language and the upstream's name (dropping the vendor or GitHub host and owner first)."""
     if port_of:
         language = port_of.split(" port of ", 1)[0]
         candidates = [f"{package.name}: {port_of}", f"{package.name}: {language} port of {ported.rsplit('/', 1)[-1]}"]
@@ -965,6 +969,8 @@ def page_title(package: Package, port_of: str, ported: str) -> str:
 def install_command(package: Package, version: str, explicit: str) -> str:
     if explicit or not version:
         return explicit
+    if package.kind == "app-port":
+        return f"cargo install --locked {package.artifacts[0]}"
     if package.ecosystem in package_facts.GO:
         return f"go get {package.artifacts[0]}@v{version}"
     if package.ecosystem in package_facts.RUST:
@@ -979,47 +985,89 @@ CARGO_INSTALL_VALUE_FLAGS = frozenset({
 })
 
 
-def cargo_install_operands(args: list[str]):
+DOCKER_RUN_VALUE_FLAGS = frozenset({
+    "--add-host", "--annotation", "--attach", "-a", "--blkio-weight", "--blkio-weight-device", "--cap-add",
+    "--cap-drop", "--cgroup-parent", "--cgroupns", "--cidfile", "--cpu-count", "--cpu-percent", "--cpu-period",
+    "--cpu-quota", "--cpu-rt-period", "--cpu-rt-runtime", "--cpu-shares", "-c", "--cpus", "--cpuset-cpus",
+    "--cpuset-mems", "--detach-keys", "--device", "--device-cgroup-rule", "--device-read-bps", "--device-read-iops",
+    "--device-write-bps", "--device-write-iops", "--dns", "--dns-option", "--dns-search", "--domainname",
+    "--entrypoint", "--env", "-e", "--env-file", "--expose", "--gpus", "--group-add", "--health-cmd",
+    "--health-interval", "--health-retries", "--health-start-interval", "--health-start-period", "--health-timeout",
+    "--hostname", "-h", "--init-path", "--ip", "--ip6", "--ipc", "--isolation", "--label", "-l", "--label-file",
+    "--link", "--link-local-ip", "--log-driver", "--log-opt", "--mac-address", "--memory", "-m",
+    "--memory-reservation", "--memory-swap", "--memory-swappiness", "--mount", "--name", "--network",
+    "--network-alias", "--oom-score-adj", "--pid", "--pids-limit", "--platform", "--publish", "-p", "--pull",
+    "--restart", "--runtime", "--security-opt", "--shm-size", "--stop-signal", "--stop-timeout", "--storage-opt",
+    "--sysctl", "--tmpfs", "--ulimit", "--user", "-u", "--userns", "--uts", "--volume", "-v",
+    "--volume-driver", "--volumes-from", "--workdir", "-w",
+})
+DOCKER_PULL_VALUE_FLAGS = frozenset({"--platform"})
+TAGGED_IMAGE_RE = re.compile(r"ghcr\.io/bowerbird-si/([^:/@]+):[A-Za-z0-9_][A-Za-z0-9_.-]*")
+
+
+def command_operands(args: list[str], value_flags: frozenset[str]):
     arguments = iter(args)
     for arg in arguments:
         if arg == "--":
             yield from arguments
             return
-        if arg in CARGO_INSTALL_VALUE_FLAGS:
+        if arg in value_flags:
             next(arguments, None)
         elif not arg.startswith("-"):
             yield arg
 
 
+def install_lines(text: str):
+    """Join shell line continuations and keep the starting line number for diagnostics."""
+    lines = iter(enumerate(text.splitlines(), 1))
+    for number, line in lines:
+        while line.endswith("\\"):
+            _, continuation = next(lines, (number, ""))
+            line = line[:-1] + continuation
+        yield number, line
+
+
 def check_unreleased_installs(package: Package, version: str, checkout: Path, pages: dict[str, str], *,
                               released_artifacts: set[str] | None = None) -> None:
     """Reject registry install examples for each of the package's unreleased artifacts."""
-    if package.ecosystem not in package_facts.RUST | package_facts.GO:
-        return
     if released_artifacts is None:
         if version:
             return
         released_artifacts = set()
     unreleased = set(package.artifacts) - released_artifacts
-    if not unreleased:
-        return
+    image_names = set(package.artifacts) | {package.name} if not version else set()
     rust = package.ecosystem in package_facts.RUST
-    subcommand = r"cargo[ \t]+(?:add|install)" if rust else r"go[ \t]+(?:get|install)"
+    subcommands = []
+    if unreleased and rust:
+        subcommands.append(r"cargo[ \t]+(?:add|install)")
+    elif unreleased and package.ecosystem in package_facts.GO:
+        subcommands.append(r"go[ \t]+(?:get|install)")
+    if image_names:
+        subcommands.append(r"docker[ \t]+(?:run|pull)")
+    if not subcommands:
+        return
     # Keep quoted arguments together, and stop at Markdown, TOML or shell command delimiters.
     argument = r"""(?:"[^"`]*"|'[^'`]*'|[^ \t`"';&|<>()#\\]+)"""
-    commands = re.compile(rf"(?<![\w./-]){subcommand}((?:[ \t]+{argument})+)")
+    commands = re.compile(rf"(?<![\w./-])({'|'.join(subcommands)})((?:[ \t]+{argument})+)")
     sources = [rel for rel, page in pages.items() if page != "changelog"]
     if (checkout / package.home).is_file():
         sources.append(package.home)
     errors = []
     for rel in sources:
-        for number, line in enumerate((checkout / rel).read_text().splitlines(), 1):
+        for number, line in install_lines((checkout / rel).read_text()):
             for command in commands.finditer(line):
-                args = [arg.strip("'\"") for arg in re.findall(argument, command[1])]
-                if rust:
+                args = [arg.strip("'\"") for arg in re.findall(argument, command[2])]
+                if command[1].startswith("docker"):
+                    flags = DOCKER_RUN_VALUE_FLAGS if command[1].endswith("run") else DOCKER_PULL_VALUE_FLAGS
+                    image = next(command_operands(args, flags), "")
+                    match = TAGGED_IMAGE_RE.fullmatch(image)
+                    registry_install = match is not None and match[1] in image_names
+                    registry, fix = "GHCR", "a locally built image"
+                elif rust:
                     if any(arg.split("=", 1)[0] in {"--git", "--path"} for arg in args):
                         continue
-                    registry_install = any(arg.split("@", 1)[0] in unreleased for arg in cargo_install_operands(args))
+                    registry_install = any(arg.split("@", 1)[0] in unreleased
+                                           for arg in command_operands(args, CARGO_INSTALL_VALUE_FLAGS))
                     registry, fix = "crates.io", "--git or --path"
                 else:
                     registry_install = any(
@@ -1152,9 +1200,11 @@ def package_kit_metadata(package: Package, checkout: Path, local_check: bool, *,
     if package.ecosystem != ecosystem:
         raise SyncError(f"{where}: catalogue ecosystem must be {ecosystem!r}")
     kind = meta.get("kind")
-    if kind not in ("port", "original"):
-        raise SyncError(f"{where}: [package] kind must be port or original")
-    if (kind == "port") != has_parity:
+    if kind not in ("port", "app-port", "original"):
+        raise SyncError(f"{where}: [package] kind must be port, app-port or original")
+    if kind == "app-port" and language != "rust":
+        raise SyncError(f"{where}: app-port requires Rust")
+    if (kind in ("port", "app-port")) != has_parity:
         raise SyncError(f"{where}: ports require parity.toml and original packages cannot have one")
     claims = {key: _req(meta, key, str if key == "maintenance" else bool, where) for key in CLAIMS}
     status = meta.get("status", "pre-release")
@@ -1183,7 +1233,7 @@ def package_kit_metadata(package: Package, checkout: Path, local_check: bool, *,
     independent = meta.get("independent_crates", False)
     if type(independent) is not bool or independent and (language != "rust" or kind != "original"):
         raise SyncError(f"{where}: independent_crates requires an original Rust package")
-    return replace(package, independent_crates=independent, **claims), pin if has_parity else "", lifecycle
+    return replace(package, kind=kind, independent_crates=independent, **claims), pin if has_parity else "", lifecycle
 
 
 def read_parity(package: Package, checkout: Path, ref: str, kit_dir: Path | None, local_check: bool,
@@ -1210,6 +1260,12 @@ def read_parity(package: Package, checkout: Path, ref: str, kit_dir: Path | None
             or badge.get("label") != "PHP parity" or badge.get("color") not in ("brightgreen", "green", "yellow")
             or not isinstance(badge.get("message"), str)):
         raise SyncError(f"{package.slug}: the kit returned an invalid PHP parity badge")
+    if port.package.startswith("github.com/"):
+        # Older kit badges shorten the version as if it were a Packagist release.
+        # A GitHub tag is an exact ref, so preserve it while keeping the kit's badge format.
+        prefix, separator, upstream = badge["message"].rpartition(" · ")
+        if upstream.startswith(f"{port.package} "):
+            badge = {**badge, "message": f"{prefix}{separator}{port.package} {port.version}"}
     public_text = " ".join((path.read_text(), json.dumps(badge, ensure_ascii=False), port_environment(port)))
     if names.contains(public_text):
         raise SyncError(f"{package.slug}: parity data contains a personal name")
@@ -1563,6 +1619,9 @@ def main(argv: list[str]) -> int:
             manifest["packages"].append(built)
             manifest["has_laravel"] = manifest["has_laravel"] or built["laravel"]
             print(f"synced {package.slug} ({package.repo} @ {package.ref[:12]}, {package.source})")
+        groups = dict.fromkeys(pkg["listing_group"] for pkg in manifest["packages"])
+        # Keep the catalogue's ecosystem order and always put applications last.
+        manifest["package_groups"] = sorted(groups, key=lambda group: group == "Applications")
         manifest.update(site_guides(CONTENT, manifest["packages"]))
         (BUILD / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
         if not packages:

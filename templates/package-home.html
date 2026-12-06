@@ -27,7 +27,7 @@
   <section class="pkg-hero">
     <div class="pkg-hero__inner">
       <p class="pkg-hero__eyebrow">
-        <span>{{ meta.ecosystem_label }}</span>
+        <span>{{ meta.ecosystem_label }}{% if meta.kind == "app-port" %} · Application{% endif %}</span>
         <span class="badge badge--{{ meta.status }}">{{ meta.status_label }}</span>
       </p>
       <h1 class="pkg-hero__name" data-pagefind-meta="title">{{ meta.name }}</h1>
@@ -62,7 +62,7 @@
   <section class="pkg-parity" id="php-parity" aria-labelledby="php-parity-title">
     <div class="feature">
       <h2 id="php-parity-title" class="pkg-section__title">PHP parity</h2>
-      <p>Follows <a href="{{ port.url }}">{{ port.package }}</a> {{ port.version }} (commit <code>{{ port.commit }}</code>). Last verified <time datetime="{{ port.verified }}">{{ port.verified }}</time>.</p>
+      <p>Follows <a href="{{ port.url }}">{{ port.package }}</a> {% if meta.kind == "app-port" %}at {% endif %}{{ port.version }} (commit <code>{{ port.commit }}</code>). Last verified <time datetime="{{ port.verified }}">{{ port.verified }}</time>.</p>
       <dl class="pkg-stats">
         <div><dt>Parity level</dt><dd>{{ port.level | capitalize }}</dd></div>
         <div><dt>Abilities</dt><dd>{{ port.abilities }}</dd></div>

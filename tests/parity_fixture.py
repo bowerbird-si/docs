@@ -131,9 +131,18 @@ def make_kit(root):
     return commit(root, "Stub parity API")
 
 
-def make_port(root, ref, name, slug):
-    (root / "kit.toml").write_text(KIT_CONFIG.format(ref=ref, name=name, slug=slug))
-    (root / "parity.toml").write_text(PARITY)
+def make_port(root, ref, name, slug, *, kind="port"):
+    app = kind == "app-port"
+    config = KIT_CONFIG.format(ref=ref, name=name, slug=slug)
+    if app:
+        config = config.replace('kind = "port"', 'kind = "app-port"').replace("laravel = false", "laravel = true")
+    (root / "kit.toml").write_text(config)
+    parity = PARITY
+    if app:
+        parity = parity.replace("mews/captcha", "github.com/example/wiki").replace("3.5.1", "v2.0")
+        parity = parity.replace("https://github.com/mewebstudio/captcha", "https://github.com/example/wiki")
+        parity = parity.replace("7154a930e88bdb7b02630b14105c5b7b3ecc7fb4", "a" * 40)
+    (root / "parity.toml").write_text(parity)
     (root / "tests").mkdir()
     (root / "tests/create.rs").write_text("#[test]\nfn matches_php() {}\n")
     (root / "conformance/cases").mkdir(parents=True)
@@ -141,5 +150,7 @@ def make_port(root, ref, name, slug):
 
 
 if __name__ == "__main__":
-    kit, port, name, slug = sys.argv[1:]
-    make_port(Path(port), make_kit(Path(kit)), name, slug)
+    kit, port, name, slug, *kind = sys.argv[1:]
+    kit = Path(kit)
+    ref = git(kit, "rev-parse", "HEAD") if kit.exists() else make_kit(kit)
+    make_port(Path(port), ref, name, slug, kind=kind[0] if kind else "port")

@@ -116,6 +116,17 @@ class ReadFactsTest(unittest.TestCase):
         self.assertIn("https://docs.rs/laravel-rust-demo/0.2.0", [link["url"] for link in got.links])
         self.assertIn("Latest release: 0.2.0 (2026-12-04)", got.summary())
 
+    def test_released_app_links_to_docs_only_for_a_library(self):
+        app = package(kind="app-port")
+        links = {item["label"]: item["url"] for item in self.read(app).links}
+        self.assertEqual(links["crates.io"], "https://crates.io/crates/laravel-rust-demo/0.2.0")
+        self.assertNotIn("docs.rs", links)
+        lib = self.root / "crates/core/src/lib.rs"
+        lib.parent.mkdir()
+        lib.touch()
+        links = {item["label"]: item["url"] for item in self.read(app).links}
+        self.assertEqual(links["docs.rs"], "https://docs.rs/laravel-rust-demo-core/0.2.0")
+
     def test_checked_per_artifact_licenses(self):
         path = self.root / "crates/core/Cargo.toml"
         path.write_text(CORE.replace("license.workspace = true", 'license = "MIT AND ISC"'))

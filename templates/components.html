@@ -46,7 +46,7 @@
   <p class="pkg-head__eyebrow">
     <a href="{{ url }}">{{ meta.name }}</a>
     <span class="badge badge--{{ meta.status }}">{{ meta.status_label }}</span>
-    <span class="pkg-head__eco">{{ meta.ecosystem_label }}</span>
+    <span class="pkg-head__eco">{{ meta.ecosystem_label }}{% if meta.kind == "app-port" %} · Application{% endif %}</span>
   </p>
   {% if overview %}
   <p class="pkg-head__facts-link"><a href="{{ url }}#package-facts">Package facts, credits and parity</a></p>

@@ -51,6 +51,7 @@ echo "MIT License" >"$fixture/LICENSE"
 mkdir "$fixture/docs/_notes"
 echo "# Internal notes" >"$fixture/docs/_notes/plan.md"   # _ folders are never published
 python3 "$repo/tests/parity_fixture.py" "$work/kit" "$fixture" "$NAME" zebraquokka
+sed -i 's/^laravel = false$/laravel = true/' "$fixture/kit.toml"
 git -C "$fixture" init -q
 git -C "$fixture" add -A
 git -C "$fixture" -c user.name=test -c user.email=test@example.invalid commit -qm fixture
@@ -65,7 +66,7 @@ summary = "A fixture package for the publish-gate test."
 repo = "file://$fixture"
 ref = "$sha"
 docs_dir = "docs"
-ecosystem = "rust"
+ecosystem = "laravel-rust"
 artifacts = ["$NAME"]
 license = "MIT"
 [[package.based_on]]
@@ -99,6 +100,39 @@ sed -e "s|file://$fixture|file://$public_fixture|" -e "s/$sha/$public_sha/" \
   -e "s/$NAME/format/" -e 's/zebraquokka/format/' \
   -e 's/^ecosystem = .*/ecosystem = "tool"\nchangelog = "CHANGELOG.md"\nmaintenance = "active"\nstatus = "stable"/' \
   "$work/overlay.toml" > packages.toml
+# Add an application to the overlay after deriving the public catalogue from the library alone.
+app_slug=zebraquokka-app
+app_fixture="$work/$app_slug"
+mkdir -p "$app_fixture/docs"
+printf '# Fixture application\n\nThis fixture serves team notes through a sample wiki application.\n' \
+  >"$app_fixture/docs/index.md"
+sed "s/$NAME/$app_slug/" "$fixture/Cargo.toml" >"$app_fixture/Cargo.toml"
+cp "$fixture/LICENSE" "$app_fixture/"
+printf 'Upstream notice for the example wiki.\n' >"$app_fixture/NOTICE"
+python3 "$repo/tests/parity_fixture.py" "$work/kit" "$app_fixture" "$app_slug" "$app_slug" app-port
+git -C "$app_fixture" init -q
+git -C "$app_fixture" add -A
+git -C "$app_fixture" -c user.name="Bowerbird SI" -c user.email=fixture commit -qm fixture
+app_sha=$(git -C "$app_fixture" rev-parse HEAD)
+cat >>"$work/overlay.toml" <<TOML
+
+[[package]]
+slug = "$app_slug"
+name = "$app_slug"
+title = "Fixture application"
+summary = "A preview fixture for the application port of a wiki."
+repo = "file://$app_fixture"
+ref = "$app_sha"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["$app_slug"]
+license = "MIT"
+notice = "NOTICE"
+[[package.based_on]]
+name = "Example Wiki"
+url = "https://github.com/example/wiki"
+role = "The upstream wiki application."
+TOML
 export BWB_OSS_TEST_LOCAL_REPOS=1
 export BWB_OSS_KIT_REPO="file://$work/kit"
 
@@ -142,6 +176,38 @@ grep -q '{{ $user->name }}' public/zebraquokka/docs/guide.md
 grep -q 'id="usage-with-zebraquokka-fixture-pkg"' public/zebraquokka/docs/guide/index.html
 test ! -e public/zebraquokka/docs/_notes
 grep -q "$NAME" public/zebraquokka/index.html
+
+echo "== application ports have their own group, exact upstream tag, and application headings"
+python3 - <<'PY2'
+import json
+import re
+from pathlib import Path
+
+public = Path("public")
+index = (public / "index.html").read_text()
+groups = dict(re.findall(r'<h3 class="packages__group">(.*?)</h3>\s*<ul class="package-list">(.*?)</ul>', index, re.S))
+assert list(groups) == ["Tools", "Laravel for Rust", "Applications"], list(groups)
+assert 'href="/zebraquokka/"' in groups["Laravel for Rust"]
+assert 'href="/zebraquokka-app/"' not in groups["Laravel for Rust"]
+assert re.findall(r'href="([^"]+)"', groups["Applications"]) == ["/zebraquokka-app/"]
+table = index.split('<tbody>', 1)[1].split('</tbody>', 1)[0]
+rows = [row for row in re.findall(r'<tr>(.*?)</tr>', table, re.S) if 'href="/zebraquokka-app/"' in row]
+assert len(rows) == 1 and 'Laravel for Rust · Application' in rows[0], rows
+manifest = json.loads(Path(".build/manifest.json").read_text())
+kinds = {pkg["slug"]: pkg["kind"] for pkg in manifest["packages"]}
+assert kinds == {"format": "", "zebraquokka": "port", "zebraquokka-app": "app-port"}, kinds
+app = (public / "zebraquokka-app/index.html").read_text()
+assert "<title>zebraquokka-app: Rust port of github.com/example/wiki</title>" in app
+assert 'content="Rust port of github.com/example/wiki: A preview fixture' in app
+assert 'Follows <a href="https://github.com/example/wiki">github.com/example/wiki</a> at v2.0 (commit <code>aaaaaaaaaaaa</code>)' in app
+assert "Application: <code>zebraquokka-app</code>" in app
+assert 'href="https://github.com/example/wiki">Example Wiki</a>' in app
+assert '/NOTICE">Upstream notices</a>' in app
+docs = (public / "zebraquokka-app/docs/index.html").read_text()
+assert 'Laravel for Rust · Application' in docs
+badge = json.loads((public / "badges/zebraquokka-app/parity.json").read_text())
+assert badge["message"] == "core · 1,204 fixtures · github.com/example/wiki v2.0", badge
+PY2
 
 echo "== production build leaves it out everywhere"
 scripts/build.sh --overlay "$work/overlay.toml" >/dev/null

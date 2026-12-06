@@ -29,10 +29,10 @@
     {% if site.packages | length == 0 %}
     <p class="packages__empty">No package is published yet. The first ones are in preparation; follow the <a href="{{ config.extra.org_url }}">bowerbird-si organisation on GitHub</a> to hear when they land.</p>
     {% else %}
-    {% for label in [p.ecosystem_label for p in site.packages] | unique %}
+    {% for label in site.package_groups %}
     <h3 class="packages__group">{{ label }}</h3>
     <ul class="package-list">
-      {% for pkg in site.packages %}{% if pkg.ecosystem_label == label %}
+      {% for pkg in site.packages %}{% if pkg.listing_group == label %}
       <li class="package-card">
         <a class="package-card__link" href="/{{ pkg.slug }}/">
           <span class="package-card__top">
@@ -61,10 +61,10 @@
           </tr>
         </thead>
         <tbody>
-          {% for label in [p.ecosystem_label for p in site.packages] | unique %}{% for pkg in site.packages %}{% if pkg.ecosystem_label == label %}
+          {% for label in site.package_groups %}{% for pkg in site.packages %}{% if pkg.listing_group == label %}
           <tr>
             <th scope="row"><a href="/{{ pkg.slug }}/">{{ pkg.name }}</a></th>
-            <td>{{ pkg.ecosystem_label }}</td>
+            <td>{{ pkg.ecosystem_label }}{% if pkg.kind == "app-port" %} · Application{% endif %}</td>
             <td>{{ pkg.status_label }}</td>
             <td>{{ pkg.maintenance_label }}</td>
             <td>{% if pkg.parity_level %}<a href="/{{ pkg.slug }}/#php-parity">{{ pkg.parity_level | capitalize }}</a>{% else %}—{% endif %}</td>

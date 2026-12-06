@@ -129,6 +129,14 @@ def cargo_published(crate: dict, root: dict) -> bool:
     return not (publish is False or publish == [])
 
 
+def cargo_library(crate: dict, manifest: Path) -> bool:
+    """Whether a crate has a library target that can be documented."""
+    lib = crate.get("lib")
+    if lib is not None:
+        return lib.get("doc", True)
+    return crate["package"].get("autolib", True) and (manifest.parent / "src/lib.rs").is_file()
+
+
 def _dependency_req(crate: dict, root: dict, name: str) -> str:
     """The version requirement on crate `name`, also when the dependency is renamed
     (`laravel = { package = "laravel-rust", version = "0.2" }`) or inherited from the workspace."""
@@ -316,8 +324,12 @@ def read_facts(package, checkout: Path, changelog_url: str, blob_url: Callable[[
             for artifact, version in versions.items():
                 if registry is not None and not registry(artifact, version):
                     raise FactsError(f"{where}: {artifact} {version} is not on crates.io")
-            links += [{"label": "crates.io", "url": f"https://crates.io/crates/{primary}/{versions[primary]}"},
-                      {"label": "docs.rs", "url": f"https://docs.rs/{primary}/{versions[primary]}"}]
+            links.append({"label": "crates.io", "url": f"https://crates.io/crates/{primary}/{versions[primary]}"})
+            docs_crate = primary
+            if package.kind == "app-port":
+                docs_crate = next((name for name in versions if cargo_library(crates[name], locations[name])), "")
+            if docs_crate:
+                links.append({"label": "docs.rs", "url": f"https://docs.rs/{docs_crate}/{versions[docs_crate]}"})
     elif package.ecosystem in GO:
         directives = go_mod_directives(checkout)
         module = go_module(directives)
