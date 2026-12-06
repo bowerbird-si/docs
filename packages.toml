@@ -679,3 +679,22 @@ role = "The Laravel package whose configuration and behaviour this package match
 name = "HTML Purifier"
 url = "https://github.com/ezyang/htmlpurifier"
 role = "The PHP engine behind mews/purifier, whose observed behaviour the tests compare against (version 4.19.1). None of its LGPL code is included."
+
+[[package]]
+slug = "goblade"
+name = "goblade"
+title = "Blade templates"
+summary = "Laravel's Blade templates for Go and Laravel for Go: Blade's markup and directives, Laravel's helpers and Go-first expressions."
+repo = "bowerbird-si/goblade"
+ref = "b3d3db987e7eb94244c1f541bf1389f17421c16e"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/goblade"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "Laravel Blade"
+url = "https://github.com/illuminate/view"
+role = "The template language this package implements: Blade's markup, directives and rendered HTML (illuminate/view, MIT), with Laravel 13.39.0 as the conformance reference."
