@@ -360,6 +360,50 @@ code = "let x = \\"{{ y }}\\";\\n// ```"
                 self.load(text)
 
 
+class HighlightLanguageTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        (self.root / "docs").mkdir()
+        self.index = self.root / "docs/index.md"
+        self.pages = {"docs/index.md": ""}
+
+    def test_pinned_snapshot_matches_the_build_tool(self):
+        pin = next(line for line in (sync.ROOT / "scripts/tools.sh").read_text().splitlines()
+                   if line.startswith("ZOLA_VERSION=")).split("=")[1]
+        snapshot = (sync.ROOT / "scripts/zola-languages.txt").read_text().splitlines()[0]
+        self.assertTrue(snapshot.startswith(f"# zola {pin} "),
+                        "Run python3 scripts/update-zola-languages.py after installing the new Zola pin")
+
+    def test_supported_fences_attributes_case_and_plain_text(self):
+        self.index.write_text("".join(f"{marker}{info}\nexample\n{marker}\n" for marker, info in [
+            ("```", "RUST,hide_lines=1"), ("~~~", "PyThOn {.example}"), ("```", "C++"),
+            ("```", "j2"), ("```", "no_run"), ("```", "text"), ("```", ""),
+        ]))
+        sync.check_highlight_languages(package(), self.root, self.pages)
+
+    def test_collects_fence_openers_in_docs_and_changelog_only(self):
+        self.index.write_text(
+            "# Demo\n\n```ENV,hide_lines=1\nKEY=value\n```\n\n"
+            "````markdown\n```not-an-opener\n```\n````\n\n"
+            "> ~~~unknown {.example}\n> code\n> ~~~\n\n"
+            "- ```unknown-list\n  code\n  ```\n"
+        )
+        (self.root / "HISTORY.md").write_text("# History\n\n~~~unknown-history\ncode\n~~~\n")
+        (self.root / "docs/_draft.md").write_text("```unknown-draft\ncode\n```\n")
+        with self.assertRaises(sync.SyncError) as error:
+            sync.check_highlight_languages(package(), self.root, {**self.pages, "HISTORY.md": "changelog"})
+        lines = str(error.exception).splitlines()
+        self.assertEqual(len(lines), 5)
+        self.assertIn("docs/index.md:3: fenced code language 'ENV'", lines[1])
+        self.assertIn("Use `dotenv` instead.", lines[1])
+        self.assertIn("docs/index.md:12: fenced code language 'unknown'", lines[2])
+        self.assertIn("Use `text` instead.", lines[2])
+        self.assertIn("docs/index.md:16: fenced code language 'unknown-list'", lines[3])
+        self.assertIn("HISTORY.md:3: fenced code language 'unknown-history'", lines[4])
+
+
 class UnreleasedInstallTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

@@ -35,6 +35,7 @@ import tempfile
 import tomllib
 import unicodedata
 from datetime import UTC, datetime
+from functools import cache
 from urllib.parse import unquote
 
 from dataclasses import dataclass, field, replace
@@ -600,14 +601,7 @@ class Rewriter:
             m = FENCE_RE.match(line)
             if m and not (m.group(2)[0] == "`" and "`" in m.group(3)):
                 fence = (m.group(2)[0], len(m.group(2)))
-                info = m.group(3).strip()
-                tokens = [t for t in re.split(r"[,\s]+", info) if t]
-                lang = ""
-                if tokens and tokens[0] not in RUSTDOC_ATTRS and not tokens[0].startswith("edition"):
-                    lang = tokens[0]
-                elif tokens:
-                    lang = "rust"  # ```ignore and friends are rustdoc's: the block is Rust
-                lang = LANG_ALIASES.get(lang.lower(), lang.lower())
+                lang = highlight_language(fence_language(m.group(3)))
                 fenced = f"{m.group(1)}{m.group(2)}{lang}"
                 zola.append(fenced)
                 twin.append(fenced)
@@ -657,6 +651,86 @@ class Rewriter:
         doc.description = summarise(doc.lead)
         doc.zola_body = "\n".join(zola).strip() + "\n"
         doc.twin_body = "\n".join(twin).strip() + "\n"
+
+
+def fence_language(info: str) -> str:
+    """The first language token, before any comma or whitespace-separated attributes."""
+    return next((token for token in re.split(r"[,\s]+", info.strip()) if token), "")
+
+
+def highlight_language(language: str) -> str:
+    if language in RUSTDOC_ATTRS or language.startswith("edition"):
+        return "rust"
+    return LANG_ALIASES.get(language.lower(), language.lower())
+
+
+QUOTE_PREFIX_RE = re.compile(r"^ {0,3}>[ \t]?")
+LIST_PREFIX_RE = re.compile(r"^ {0,3}(?:[-+*]|[0-9]{1,9}[.)]) {1,4}(?=\S)")
+
+
+def markdown_lines(text: str):
+    """Yield source lines as prose, fenced code, or a fence opener with its info string.
+
+    Strip block quote and list container prefixes for fence matching. Inside a
+    fence, only its own container prefix and closing marker are significant.
+    """
+    containers: list[int | None] = []  # quote, or indentation relative to its parent
+    fence: tuple[str, int] | None = None
+    for number, line in enumerate(text.splitlines(), 1):
+        body = line
+        for depth, prefix in enumerate(containers):
+            if prefix is None:
+                marker = QUOTE_PREFIX_RE.match(body)
+                if marker:
+                    body = body[marker.end():]
+                    continue
+            elif not body.strip() or body.startswith(" " * prefix):
+                body = body[prefix:]
+                continue
+            del containers[depth:]
+            fence = None  # the surrounding quote or list item ended
+            break
+        if fence:
+            marker = FENCE_RE.match(body)
+            if marker and marker[2][0] == fence[0] and len(marker[2]) >= fence[1] and not marker[3].strip():
+                fence = None
+            yield number, line, "code", "", False
+            continue
+        while prefix_marker := QUOTE_PREFIX_RE.match(body) or LIST_PREFIX_RE.match(body):
+            prefix = prefix_marker[0]
+            containers.append(None if ">" in prefix else len(prefix))
+            body = body[len(prefix):]
+        marker = FENCE_RE.match(body)
+        if marker and not (marker[2][0] == "`" and "`" in marker[3]):
+            fence = (marker[2][0], len(marker[2]))
+            yield number, line, "open", marker[3], not containers or FENCE_RE.match(line) is not None
+        else:
+            yield number, line, "prose", "", False
+
+
+@cache
+def zola_languages() -> frozenset[str]:
+    path = ROOT / "scripts/zola-languages.txt"
+    return frozenset(token for line in path.read_text(encoding="utf-8").splitlines() if not line.startswith("#")
+                     for token in line.split())
+
+
+def check_highlight_languages(package: Package, checkout: Path, pages: dict[str, str]) -> None:
+    """Reject fenced languages that the pinned Zola build cannot render."""
+    supported = zola_languages()
+    errors = []
+    for rel in pages:
+        for number, _, kind, info, rewritten in markdown_lines((checkout / rel).read_text()):
+            if kind != "open":
+                continue
+            language = fence_language(info)
+            grammar = highlight_language(language) if rewritten else language.lower()
+            if grammar and grammar not in supported:
+                fix = "dotenv" if grammar == "env" else "text"
+                errors.append(f"{rel}:{number}: fenced code language {language!r} is not supported by Zola. "
+                              f"Use `{fix}` instead.")
+    if errors:
+        raise SyncError(f"{package.slug}:\n  " + "\n  ".join(errors))
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -740,6 +814,7 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
             raise SyncError(f"{package.slug}: changelog {package.changelog} is missing")
         pages[changelog_rel] = "changelog"
 
+    check_highlight_languages(package, checkout, pages)
     rewriter = Rewriter(package, checkout, base_url, pages)
     docs_out: list[Doc] = []
     for weight, (rel, page) in enumerate(pages.items()):
