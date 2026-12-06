@@ -48,6 +48,8 @@ ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
 BUILD = ROOT / ".build"
 # The site's own pages; everything else in content/ is generated.
+WHY_PUNCTUATION = """.,;:'"()/&+-"""
+WHY_LINK_RE = re.compile(r"(?:https?://|www\.)\S+", re.I)
 SITE_PAGES = ("about", "how-we-build", "testing-against-php", "versioning", "security")
 TRACKED_CONTENT = {"_index.md", "start.md", "cookbook", *(f"{page}.md" for page in SITE_PAGES)}
 KIT_REPO = "https://github.com/bowerbird-si/package-kit.git"  # the package kit (formerly bowerbird-si/.github)
@@ -297,9 +299,13 @@ def parse_readme_relations(readme: dict, repo: str, where: str) -> RelationInput
         why = _plain(entry["why"], f"{where} {field_name} why", 80, required=True)
         if why.endswith("."):
             raise SyncError(f"{where} {field_name} why must not end with a period")
-        if (entry["why"].splitlines() != [entry["why"]] or re.search(
-                r"[`*]|\[[^\]]+\][(\[]|<[^>]+>|~~[^~]+~~|(?<!\w)_{1,2}\S.*?_{1,2}(?!\w)|^([#>]|[-+] |\d+[.)] )", why)):
-            raise SyncError(f"{where} {field_name} why must be plain text on one line (no Markdown)")
+        # The package kit's rule (kit/config.py at kit-v0.3.2): letters, digits, spaces and a little punctuation.
+        if (entry["why"].splitlines() != [entry["why"]] or why.startswith("-")
+                or any(not (c.isalpha() or c.isdecimal() or c in " " + WHY_PUNCTUATION) for c in why)):
+            raise SyncError(f"{where} {field_name} why must be plain text: letters, digits, spaces and "
+                            f"{WHY_PUNCTUATION!r}, with no leading hyphen")
+        if WHY_LINK_RE.search(why):
+            raise SyncError(f"{where} {field_name} why must not contain a link")
         if names.contains(why):
             raise SyncError(f"{where} {field_name} why contains a personal name")
         seen.add(target)
