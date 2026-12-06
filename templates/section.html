@@ -9,19 +9,22 @@
   <article class="prose" data-pagefind-body>
     <h1 data-pagefind-meta="title">{{ section.title }}</h1>
     {{ section.content | safe }}
-    {% if site.recipes %}
+  </article>
+  {% for label in [r.ecosystem_label for r in site.recipes] | unique %}
+  <section class="recipe-group" aria-labelledby="recipes-{{ loop.index }}">
+    <h2 class="packages__group" id="recipes-{{ loop.index }}">{{ label }}</h2>
     <ul class="package-list" role="list">
-      {% for recipe in site.recipes %}
+      {% for recipe in site.recipes %}{% if recipe.ecosystem_label == label %}
       <li class="package-card">
         <a class="package-card__link" href="{{ recipe.url }}">
           <span class="package-card__title">{{ recipe.title }}</span>
           <span class="package-card__summary">{{ recipe.description }}</span>
-          <span class="package-card__based">{{ recipe.ecosystem_label }} · {% for pkg in recipe.tested_with %}{{ pkg.name }}{% if not loop.last %}, {% endif %}{% endfor %}</span>
+          <span class="package-card__based">Uses {% for pkg in recipe.tested_with %}{{ pkg.name }}{% if not loop.last %}, {% endif %}{% endfor %}</span>
         </a>
       </li>
-      {% endfor %}
+      {% endif %}{% endfor %}
     </ul>
-    {% endif %}
-  </article>
+  </section>
+  {% endfor %}
 </main>
 {% endblock body %}

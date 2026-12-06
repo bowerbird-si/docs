@@ -251,12 +251,13 @@ start = (public / "start/index.html").read_text()
 assert '<h2 id="laravel-for-rust">Laravel for Rust</h2>' in start
 assert '<h2 id="laravel-for-go">Laravel for Go</h2>' in start
 cookbook = (public / "cookbook/index.html").read_text()
-assert cookbook.index('href="/cookbook/format-with-go/"') < cookbook.index('href="/cookbook/format-with-rust/"')
+assert cookbook.index('href="/cookbook/format-with-rust/"') < cookbook.index('href="/cookbook/format-with-go/"')
+assert cookbook.index('>Laravel for Rust</h2>') < cookbook.index('>Laravel for Go</h2>')
 assert "Fixture recipe for formatting a value with the Rust example package." in cookbook
-assert "Laravel for Rust · format" in cookbook
+assert "Uses format" in cookbook
 recipe = (public / "cookbook/format-with-rust/index.html").read_text()
 assert '<strong>Tested with</strong> <a href="/format/">format</a> 0.1.0' in recipe
-assert '<a href="/cookbook/format-with-go/">View this recipe for another ecosystem</a>' in recipe
+assert '<a href="/cookbook/format-with-go/">The same recipe for Laravel for Go</a>' in recipe
 
 sitemap = (public / "sitemap.xml").read_text()
 llms = (public / "llms.txt").read_text()

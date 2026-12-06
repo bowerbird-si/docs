@@ -1425,7 +1425,11 @@ def site_guides(content: Path, packages: list[dict]) -> dict:
             tested.append({"slug": package_slug, "name": public[package_slug]["name"], "version": version})
         recipes.append({**recipe, "ecosystem_label": ECOSYSTEMS[ecosystem]["label"], "tested_with": tested,
                         "twin_url": f"/cookbook/{twin}/" if twin else ""})
-    recipes.sort(key=lambda r: (r["ecosystem_label"], r["title"].casefold()))
+    labels = {r["url"]: r["ecosystem_label"] for r in recipes}
+    for r in recipes:
+        r["twin_label"] = labels.get(r["twin_url"], "")
+    order = {label: i for i, label in enumerate(e["label"] for e in ECOSYSTEMS.values())}
+    recipes.sort(key=lambda r: (order[r["ecosystem_label"]], r["title"].casefold()))
     return {"start": start, "cookbook": cookbook, "recipes": recipes}
 
 

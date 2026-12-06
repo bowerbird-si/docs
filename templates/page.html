@@ -16,7 +16,7 @@
 {% for recipe in site.recipes %}{% if page.path == recipe.url %}
     <p class="pkg-head__eco">{{ recipe.ecosystem_label }}</p>
     <p><strong>Tested with</strong> {% for pkg in recipe.tested_with %}<a href="/{{ pkg.slug }}/">{{ pkg.name }}</a> {{ pkg.version }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
-    {% if recipe.twin_url %}<p><a href="{{ recipe.twin_url }}">View this recipe for another ecosystem</a></p>{% endif %}
+    {% if recipe.twin_url %}<p><a href="{{ recipe.twin_url }}">The same recipe for {{ recipe.twin_label }}</a></p>{% endif %}
 {% endif %}{% endfor %}    {{ page.content | safe }}
   </article>
 </main>

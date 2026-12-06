@@ -371,6 +371,7 @@ kbd {
 .prose h4 { font-size: 1rem; margin: 1.5em 0 0.4em; font-weight: 600; }
 .prose p, .prose ul, .prose ol { margin: 0 0 1em; }
 .prose li + li { margin-top: 0.3em; }
+.recipe-group { margin-top: 28px; }
 .prose hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
 .prose blockquote { margin: 0 0 1em; padding: 4px 16px; border-left: 3px solid var(--brand); color: var(--ink-muted); background: var(--paper); border-radius: 0 8px 8px 0; }
 /* Inline code, wherever it appears: prose, tables, headings, package facts */
