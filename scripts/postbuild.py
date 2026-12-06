@@ -59,7 +59,7 @@ def escape_code_quotes(text: str) -> str:
 TEXT_SUFFIXES = {".html", ".md", ".txt", ".xml", ".json", ".css", ".js", ".svg", ".webmanifest", ""}
 # Top-level output entries the site itself produces; anything else must be a published package.
 SITE_ENTRIES = {
-    "404.html", "index.html", "about", "how-we-build", "testing-against-php", "versioning", "security", "css", "js", "fonts", "pagefind", "favicon.ico", "favicon.svg", "bird.svg",
+    "404.html", "index.html", "about", "how-we-build", "testing-against-php", "versioning", "security", "privacy", "css", "js", "fonts", "pagefind", "favicon.ico", "favicon.svg", "bird.svg",
     "apple-touch-icon.png", "badges", "robots.txt", "sitemap.xml", "llms.txt", "_headers", "version.json",
 }
 
@@ -126,6 +126,7 @@ def write_llms(manifest: dict, base: str) -> None:
         f"- [Testing against PHP]({base}/testing-against-php/): how ports prove they match PHP, and parity levels",
         f"- [Versioning and support]({base}/versioning/): version numbers, breaking changes, deprecation, support",
         f"- [Security]({base}/security/): how to report a vulnerability, response times, supported versions",
+        f"- [Privacy]({base}/privacy/): what this site records when you visit, and what it never does",
         f"- [Sitemap]({base}/sitemap.xml)",
         "",
     ]
