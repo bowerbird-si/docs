@@ -99,6 +99,21 @@ def releases(text: str, where: str) -> list[tuple[str, str]]:
 # Rust manifests
 
 
+def _published_dependencies(data: dict, root: dict) -> set[str]:
+    """Crate names a manifest depends on at runtime: [dependencies] and target-specific dependencies,
+    with renamed (`package = …`) and inherited (`workspace = true`) entries resolved to real crate names."""
+    workspace = root.get("workspace", {}).get("dependencies", {})
+    tables = [data.get("dependencies", {})]
+    tables += [target.get("dependencies", {}) for target in data.get("target", {}).values() if isinstance(target, dict)]
+    names = set()
+    for table in tables:
+        for key, dep in table.items():
+            if isinstance(dep, dict) and dep.get("workspace") is True:
+                dep = workspace.get(key, {})
+            names.add(dep.get("package", key) if isinstance(dep, dict) else key)
+    return names
+
+
 def cargo_manifests(checkout: Path, *, locations: dict[str, Path] | None = None,
                     dependencies: set[str] | None = None) -> tuple[dict, dict[str, dict]]:
     """Read the workspace root and crate manifests. When gathering relations, also scan deeper members."""
@@ -122,12 +137,10 @@ def cargo_manifests(checkout: Path, *, locations: dict[str, Path] | None = None,
             crates.setdefault(name, data)
             if locations is not None:
                 locations.setdefault(name, path)
-        if dependencies is not None:
-            for table in (data.get("dependencies", {}), data.get("workspace", {}).get("dependencies", {})):
-                # Inherited entries are already counted in the workspace table, under their real name.
-                dependencies.update(dep.get("package", key) if isinstance(dep, dict) else key
-                                    for key, dep in table.items()
-                                    if not (isinstance(dep, dict) and dep.get("workspace") is True))
+        if dependencies is not None and isinstance(name, str) and data["package"].get("publish", True) not in (False, []):
+            # Only crates that are published count: examples, fuzz targets and test harnesses
+            # (publish = false) are not part of what users install.
+            dependencies.update(_published_dependencies(data, root))
     return root, crates
 
 

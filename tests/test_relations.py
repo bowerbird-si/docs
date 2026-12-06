@@ -81,13 +81,17 @@ dev-only = "1"
 [build-dependencies]
 build-only = "1"
 """)
+            example = checkout / "examples/consumer"
+            example.mkdir(parents=True)
+            (example / "Cargo.toml").write_text('[package]\nname = "consumer"\npublish = false\n\n[dependencies]\nexample-only = "1"\n')
             cached = checkout / "target/examples"
             cached.mkdir(parents=True)
             (cached / "Cargo.toml").write_text('[dependencies]\ncache-only = "1"\n')
             dependencies = set()
             facts.cargo_manifests(checkout, dependencies=dependencies)
-        self.assertEqual(dependencies, {"workspace-lib", "workspace-target", "regular", "renamed-target",
-                                        "sample-lib"})
+        # Declared in [workspace.dependencies] but used by no published crate: workspace-lib. Unpublished
+        # crates (publish = false, e.g. examples): example-only. Neither counts.
+        self.assertEqual(dependencies, {"workspace-target", "regular", "renamed-target", "sample-lib"})
         packages = [
             package("example", "sample-repo", "rust", "sample-lib"),
             package("common", "common-repo", "rust", "regular", "renamed-target"),
