@@ -205,6 +205,24 @@ class ScriptSources(HTMLParser):
             self.sources.extend(value or "" for key, value in attrs if key == "src")
 
 
+class TagHrefs(HTMLParser):
+    """href attributes of real tags; an href shown as text (inside <code>, escaped) is data, not a link."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.hrefs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.hrefs.extend(value for key, value in attrs if key == "href" and value)
+
+
+def tag_hrefs(text: str) -> list[str]:
+    parser = TagHrefs()
+    parser.feed(text)
+    parser.close()
+    return parser.hrefs
+
+
 def web_origin(url: str) -> tuple[str, str, int] | None:
     try:
         parts = urlsplit(url)
@@ -344,8 +362,7 @@ def cmd_check(args: argparse.Namespace) -> int:
                     json.loads(block)
                 except json.JSONDecodeError as error:
                     findings.append(f"{rel}: invalid JSON-LD ({error})")
-        for href in re.findall(r'\shref="([^"]+)"', text):
-            href = html.unescape(href)
+        for href in tag_hrefs(text):  # HTMLParser already unescapes attribute values
             parts = urlsplit(href)
             if parts.scheme in ("http", "https") and parts.netloc != host:
                 continue

@@ -115,3 +115,9 @@ class AnalyticsTemplateTest(unittest.TestCase):
                             self.assertEqual(page.count(SCRIPT), 1, name)
                         else:
                             self.assertNotIn(ORIGIN, page, name)
+
+
+class TagHrefsTest(unittest.TestCase):
+    def test_hrefs_in_code_text_are_not_links(self):
+        page = '<p>HTML <code>&lt;a href="..."&gt;</code> and <a href="/real/?a=1&amp;b=2">a link</a></p>'
+        self.assertEqual(postbuild.tag_hrefs(page), ["/real/?a=1&b=2"])
