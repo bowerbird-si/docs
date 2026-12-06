@@ -846,6 +846,8 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
     home = load_home(package, checkout)
     check_unreleased_installs(package, facts.version, checkout, pages,
                              released_artifacts=set(facts.artifact_versions) if package.independent_crates else None)
+    check_released_docs(package, facts.version, checkout, pages,
+                        released_artifacts=set(facts.artifact_versions) if package.independent_crates else None)
     install_package = package
     if facts.primary_artifact:
         install_package = replace(package, artifacts=[facts.primary_artifact, *(
@@ -1102,6 +1104,26 @@ def install_lines(text: str):
         yield number, line
 
 
+# Keep quoted arguments together, and stop at Markdown, TOML or shell command delimiters.
+INSTALL_ARGUMENT_RE = r"""(?:"[^"`]*"|'[^'`]*'|[^ \t`"';&|<>()#\\]+)"""
+
+
+def install_commands(subcommands: list[str]) -> re.Pattern:
+    return re.compile(rf"(?<![\w./-])({'|'.join(subcommands)})((?:[ \t]+{INSTALL_ARGUMENT_RE})+)")
+
+
+def install_arguments(command: re.Match) -> list[str]:
+    return [arg.strip("'\"") for arg in re.findall(INSTALL_ARGUMENT_RE, command[2])]
+
+
+def install_sources(package: Package, checkout: Path, pages: dict[str, str]):
+    for rel, page in pages.items():
+        if page != "changelog":
+            yield rel, (checkout / rel).read_text()
+    if (checkout / package.home).is_file():
+        yield package.home, (checkout / package.home).read_text()
+
+
 def check_unreleased_installs(package: Package, version: str, checkout: Path, pages: dict[str, str], *,
                               released_artifacts: set[str] | None = None) -> None:
     """Reject registry install examples for each of the package's unreleased artifacts."""
@@ -1121,17 +1143,12 @@ def check_unreleased_installs(package: Package, version: str, checkout: Path, pa
         subcommands.append(r"docker[ \t]+(?:run|pull)")
     if not subcommands:
         return
-    # Keep quoted arguments together, and stop at Markdown, TOML or shell command delimiters.
-    argument = r"""(?:"[^"`]*"|'[^'`]*'|[^ \t`"';&|<>()#\\]+)"""
-    commands = re.compile(rf"(?<![\w./-])({'|'.join(subcommands)})((?:[ \t]+{argument})+)")
-    sources = [rel for rel, page in pages.items() if page != "changelog"]
-    if (checkout / package.home).is_file():
-        sources.append(package.home)
+    commands = install_commands(subcommands)
     errors = []
-    for rel in sources:
-        for number, line in install_lines((checkout / rel).read_text()):
+    for rel, text in install_sources(package, checkout, pages):
+        for number, line in install_lines(text):
             for command in commands.finditer(line):
-                args = [arg.strip("'\"") for arg in re.findall(argument, command[2])]
+                args = install_arguments(command)
                 if command[1].startswith("docker"):
                     flags = DOCKER_RUN_VALUE_FLAGS if command[1].endswith("run") else DOCKER_PULL_VALUE_FLAGS
                     image = next(command_operands(args, flags), "")
@@ -1154,6 +1171,180 @@ def check_unreleased_installs(package: Package, version: str, checkout: Path, pa
                 if registry_install:
                     errors.append(f"{rel}:{number}: `{command[0]}` installs from {registry}, but {package.slug} "
                                   f"has no released version yet. Use {fix} until the first release.")
+    if errors:
+        raise SyncError(f"{package.slug}:\n  " + "\n  ".join(errors))
+
+
+CARGO_DEPENDENCY_RE = re.compile(r"""^\s*(?:[\w-]+|"[\w-]+"|'[\w-]+')\s*=\s*["'{]""")
+CARGO_VERSION_RE = re.compile(r"^[0-9*^<>=~]")
+GO_VERSION_QUERY_RE = re.compile(r"v\d+(?:\.\d+)?|v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+incompatible)?")
+GO_PSEUDOVERSION_RE = re.compile(r"\d{14}-[a-f0-9]{12}(?:\+incompatible)?$")
+VERSIONING_SECTION_RE = re.compile(r"(?:versioning(?: policy)?|release policy)", re.IGNORECASE)
+HOME_STRING_RE = re.compile(r"""^\s*(tagline|lead|install|title|text|lang|code)\s*=\s*(\x22{3}|'{3}|"|')(.*)$""")
+UNRELEASED_PREDICATE = (
+    r"(?:is\s+(?:pre[- ]release|unreleased|not\s+(?:yet\s+(?:released|published)|"
+    r"(?:released|published)\s+yet))|has\s+not\s+(?:yet\s+been\s+(?:released|published)"
+    r"|been\s+(?:released|published)\s+yet))"
+)
+
+
+def cargo_deps(line: str):
+    """Recognize Cargo.toml dependency examples, including renamed dependencies."""
+    for snippet in [line.strip(), *re.findall(r"`([^`]+)`", line)]:
+        if not CARGO_DEPENDENCY_RE.match(snippet):
+            continue
+        try:
+            deps = tomllib.loads(snippet)
+        except tomllib.TOMLDecodeError:
+            continue
+        for key, value in deps.items():
+            name = value.get("package", key) if isinstance(value, dict) else key
+            if not isinstance(name, str):
+                continue
+            if isinstance(value, dict) and ("git" in value or "path" in value):
+                yield name, True, snippet
+            else:
+                version = value.get("version") if isinstance(value, dict) else value
+                if isinstance(version, str) and CARGO_VERSION_RE.match(version):
+                    yield name, False, snippet
+
+
+def documented_installs(package: Package, artifacts: set[str], text: str):
+    """Yield the location, artifact, source-only flag, and example for each install."""
+    rust = package.ecosystem in package_facts.RUST
+    if not rust and package.ecosystem not in package_facts.GO:
+        return
+    commands = install_commands([r"cargo[ \t]+(?:add|install)" if rust else r"go[ \t]+(?:get|install)"])
+    for number, line in install_lines(text):
+        for command in commands.finditer(line):
+            args = install_arguments(command)
+            if rust:
+                flags = args[:args.index("--")] if "--" in args else args
+                source = any(arg.partition("=")[0] in {"--git", "--path"} for arg in flags)
+                for artifact in command_operands(args, CARGO_INSTALL_VALUE_FLAGS):
+                    name = artifact.partition("@")[0]
+                    if name in artifacts:
+                        yield number, name, source, command[0]
+            else:
+                for arg in command_operands(args, frozenset()):
+                    path, _, revision = arg.partition("@")
+                    matches = [name for name in artifacts if path == name or path.startswith(name + "/")]
+                    if not matches or (not revision and command[1].endswith("install")):
+                        continue
+                    # A module can have nested published modules. Credit the most specific match.
+                    name = max(matches, key=len)
+                    registry = (revision in {"", "latest", "patch", "upgrade"}
+                                or (GO_VERSION_QUERY_RE.fullmatch(revision)
+                                    and not GO_PSEUDOVERSION_RE.search(revision)))
+                    yield number, name, not registry, command[0]
+        if rust:
+            for name, source, snippet in cargo_deps(line):
+                if name in artifacts:
+                    yield number, name, source, snippet
+
+
+def home_prose(text: str):
+    """Yield prose values from home.toml, with original line numbers, skipping example code."""
+    delimiter = field = ""
+    for number, line in enumerate(text.splitlines(), 1):
+        if not delimiter:
+            match = HOME_STRING_RE.match(line)
+            if not match:
+                continue
+            field, delimiter, line = match.groups()
+        value, closing, _ = line.partition(delimiter)
+        if field in {"tagline", "lead", "title", "text"}:
+            yield number, value
+        if closing or len(delimiter) == 1:
+            delimiter = ""
+
+
+def doc_prose(text: str):
+    """Yield non-code prose, skipping versioning-policy sections."""
+    policy_level = None
+    for number, line, kind, _, _ in markdown_lines(text):
+        if kind != "prose":
+            continue
+        heading = ATX_RE.match(line)
+        if heading:
+            level = len(heading[2])
+            if policy_level is not None and level <= policy_level:
+                policy_level = None
+            title = re.sub(r"\s*\{#[^}\s]+\}\s*$", "", heading[3])
+            if VERSIONING_SECTION_RE.fullmatch(title.strip()):
+                policy_level = level if policy_level is None else min(level, policy_level)
+        if policy_level is None:
+            yield number, line
+
+
+def prose_paragraphs(prose):
+    """Keep contiguous prose together so a hard-wrapped sentence is still checked."""
+    lines: list[str] = []
+    previous = 0
+    for number, line in prose:
+        separate = ATX_RE.match(line) or LIST_PREFIX_RE.match(line)
+        if lines and (number != previous + 1 or separate or not line.strip()):
+            yield previous - len(lines) + 1, "\n".join(lines)
+            lines.clear()
+        if separate:
+            yield number, line
+        elif line.strip():
+            lines.append(line)
+        previous = number
+    if lines:
+        yield previous - len(lines) + 1, "\n".join(lines)
+
+
+def unreleased_statements(package: Package, artifacts: set[str], prose):
+    names = "|".join(re.escape(name) for name in sorted({package.name, package.slug, *artifacts}))
+    generic = r"(?:this|the)\s+(?:package|crate|module|library|adapter)"
+    subject = rf"(?:{generic}|(?:{names})(?:\s+(?:package|crate|module|library|adapter))?)"
+    self_claim = re.compile(rf"(?<![\w/-]){subject}\s+{UNRELEASED_PREDICATE}\b(?![-\w])", re.IGNORECASE)
+    status = re.compile(r"^status\s*:\s*(?:pre[- ]release|unreleased)\b(?![-\w])", re.IGNORECASE)
+    first = re.compile(rf"^(?:until|before)\s+the\s+first\s+release\b"
+                       rf"(?:\s+of\s+{subject}\b|(?!\s+of\b))", re.IGNORECASE)
+    standalone = re.compile(r"^not\s+(?:released\s+yet|yet\s+published)[.!]?$", re.IGNORECASE)
+    for number, paragraph in prose_paragraphs(prose):
+        # Keep names in inline code but ignore Markdown formatting and link destinations.
+        clean = INLINE_LINK_RE.sub(r"\2", paragraph).replace("`", "").replace("**", "").replace("__", "")
+        for match in re.finditer(r"\S.*?(?:[.!?](?=\s|$)|$)", clean, re.DOTALL):
+            sentence = re.sub(r"^(?:[-*+>#]+\s+)*", "", match[0]).strip()
+            if (self_claim.search(sentence) or status.match(sentence)
+                    or first.match(sentence) or standalone.fullmatch(sentence)):
+                yield number + clean.count("\n", 0, match.start()), " ".join(sentence.split())
+
+
+def check_released_docs(package: Package, version: str, checkout: Path, pages: dict[str, str], *,
+                        released_artifacts: set[str] | None = None) -> None:
+    """Reject stale pre-release wording and source-only installs of released artifacts."""
+    if not version:
+        return
+    artifacts = set(package.artifacts) if released_artifacts is None else released_artifacts
+    registry_installs: set[str] = set()
+    source_installs = []
+    errors = []
+    for rel, text in install_sources(package, checkout, pages):
+        is_home = rel == package.home
+        install_text = text.replace(r'\"', '"') if is_home else text
+        for number, artifact, source, example in documented_installs(package, artifacts, install_text):
+            if source:
+                source_installs.append((rel, number, artifact, example))
+            else:
+                registry_installs.add(artifact)
+        if not is_home and VERSIONING_SECTION_RE.fullmatch(Path(rel).stem.replace("-", " ")):
+            continue
+        prose = home_prose(text) if is_home else doc_prose(text)
+        for number, statement in unreleased_statements(package, artifacts, prose):
+            errors.append(f"{rel}:{number}: {statement!r} describes {package.slug} as unreleased, but {version} "
+                          "is released. Update the wording to describe the released package.")
+    for rel, number, artifact, example in source_installs:
+        if artifact not in registry_installs:
+            if package.ecosystem in package_facts.RUST:
+                fix = f"document a crates.io install for {artifact!r}"
+            else:
+                fix = f"document a Go module proxy install for {artifact!r} using a release tag or @latest"
+            errors.append(f"{rel}:{number}: `{example}` installs from source, but no registry install is "
+                          f"documented for {artifact!r}. Also {fix}.")
     if errors:
         raise SyncError(f"{package.slug}:\n  " + "\n  ".join(errors))
 

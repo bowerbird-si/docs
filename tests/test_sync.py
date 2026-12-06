@@ -520,6 +520,167 @@ class UnreleasedInstallTest(unittest.TestCase):
         self.assertIn("docs/home.toml:2: `cargo install demo`", str(error.exception))
 
 
+class ReleasedDocsTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        (self.root / "docs").mkdir()
+        self.index = self.root / "docs/index.md"
+        self.pages = {"docs/index.md": ""}
+        self.package = package(artifacts=["demo", "demo-cli"])
+
+    def check_docs(self, version="0.1.0", **kwargs):
+        sync.check_released_docs(self.package, version, self.root, self.pages, **kwargs)
+
+    def test_rust_git_and_path_examples_without_registry_installs(self):
+        self.index.write_text(
+            "```sh\n"
+            "cargo add demo --git https://example.invalid/demo\n"
+            "cargo install --git=https://example.invalid/demo --locked demo-cli\n"
+            "cargo install --path . demo-cli\n"
+            "cargo add different --git https://example.invalid/different\n"
+            "```\n\n```toml\n"
+            'demo = { git = "https://example.invalid/demo", version = "0.1" }\n'
+            'renamed = { package = "demo-cli", path = "../demo-cli" }\n'
+            "```\n"
+        )
+        self.check_docs(version="")
+        with self.assertRaises(sync.SyncError) as error:
+            self.check_docs()
+        problems = str(error.exception).splitlines()
+        self.assertEqual(len(problems), 6)
+        for problem, number in zip(problems[1:], [2, 3, 4, 9, 10], strict=True):
+            self.assertIn(f"docs/index.md:{number}:", problem)
+            self.assertIn("crates.io", problem)
+
+    def test_registry_install_elsewhere_counts_only_for_its_artifact(self):
+        self.index.write_text("Run `cargo add --git https://example.invalid/demo demo` or "
+                              "`cargo install --path . demo-cli`.\n")
+        guide = self.root / "docs/guide.md"
+        self.pages["docs/guide.md"] = "guide"
+        guide.write_text('```toml\nalias = { package = "demo", version = "0.1" }\n```\n')
+        with self.assertRaises(sync.SyncError) as error:
+            self.check_docs()
+        self.assertIn("no registry install is documented for 'demo-cli'", str(error.exception))
+        self.assertNotIn("no registry install is documented for 'demo'", str(error.exception))
+        self.check_docs(released_artifacts={"demo"})
+        (self.root / "docs/home.toml").write_text('install = "cargo install --locked demo-cli@0.1.0"\n')
+        self.check_docs()
+        guide.write_text('demo = "0.1"\n')
+        self.check_docs()
+        guide.write_text('demo = "0.1"\n\nThe demo-cli crate is not released yet.\n')
+        self.check_docs(released_artifacts={"demo"})
+        with self.assertRaisesRegex(sync.SyncError, "demo-cli crate is not released yet"):
+            self.check_docs()
+
+    def test_go_commits_branches_and_tagged_alternatives(self):
+        module = "example.invalid/demo"
+        self.package = package(ecosystem="go", artifacts=[module])
+        self.index.write_text(
+            f"go get {module}@main\n"
+            f"go get {module}@v2-development\n"
+            f"go get {module}@a1b2c3d4e5f6\n"
+            f"go get {module}@v0.0.0-20260101000000-a1b2c3d4e5f6\n"
+            f"go get {module}-other@v1.0.0\n"
+        )
+        with self.assertRaises(sync.SyncError) as error:
+            self.check_docs()
+        self.assertEqual(len(str(error.exception).splitlines()), 5)
+        self.assertIn("Go module proxy", str(error.exception))
+        for install in (f"go get {module}@v0.1.0", f"go get {module}@latest",
+                        f"go install {module}/cmd/demo@v0.1.0", f"go get {module}"):
+            with self.subTest(install=install):
+                guide = self.root / "docs/guide.md"
+                self.pages["docs/guide.md"] = "guide"
+                guide.write_text(install + "\n")
+                self.check_docs()
+
+    def test_stale_wording_only_about_the_package(self):
+        self.index.write_text(
+            "The package is pre-release. To try it from the repository, add the adapter.\n\n"
+            "This crate is not released yet.\n\n"
+            "`demo` is\nnot yet published.\n\n"
+            "Until the first release, try the repo.\n\n"
+            "Before the first release of this package, use the repository.\n\n"
+            "**Status:** Pre-release\n\n"
+            "### Notes\n\n"
+            "An optional dependency is not released yet.\n"
+            "Before the first release of a plugin, ask its maintainers.\n"
+            "The package is not released under a different license.\n"
+            "This package has pre-release builds.\n"
+            "The optional migration is not yet published.\n"
+        )
+        self.check_docs(version="")
+        with self.assertRaises(sync.SyncError) as error:
+            self.check_docs()
+        problems = str(error.exception).splitlines()
+        self.assertEqual(len(problems), 7)
+        for problem, number in zip(problems[1:], [1, 3, 5, 8, 10, 12], strict=True):
+            self.assertIn(f"docs/index.md:{number}:", problem)
+            self.assertIn("Update the wording", problem)
+
+    def test_code_versioning_and_changelog_exclusions(self):
+        self.index.write_text(
+            "### Examples\n\n```text\nStatus: pre-release\nThe package is pre-release.\n```\n\n"
+            "> ~~~text\n> The package is not yet published.\n> ~~~\n\n"
+            "### Versioning policy {#release-policy}\n\nBefore the first release, follow these general rules.\n"
+            "#### First release\n\nUntil the first release, use a test tag.\n"
+            "### Installation\n\nThe package has tagged versions.\n"
+        )
+        for rel, page in (("HISTORY.md", "changelog"), ("docs/versioning.md", "versioning")):
+            (self.root / rel).write_text("The package is pre-release.\n`cargo add demo --path .`\n"
+                                         if page == "changelog" else
+                                         "Before the first release, follow these general rules.\n")
+            self.pages[rel] = page
+        home = self.root / "docs/home.toml"
+        home.write_text('tagline = "A fixture demonstrating how to use the demo package."\n'
+                        '[[example]]\ntitle = "Status output"\nlang = "text"\n'
+                        'code = """\nStatus: pre-release\nThe package is pre-release.\n"""\n')
+        self.check_docs()
+        self.index.write_text("### Versioning\n\nBefore the first release, ignore this example.\n\n"
+                              "### Installation\n\nThis package is pre-release.\n")
+        with self.assertRaisesRegex(sync.SyncError, "docs/index.md:7: .* describes"):
+            self.check_docs()
+
+    def test_home_install_and_prose_are_checked(self):
+        self.index.write_text("An example package.\n")
+        (self.root / "docs/home.toml").write_text(
+            'tagline = "An example package."\n'
+            'lead = "This package has not yet been published."\n'
+            'install = "cargo add demo --path ./demo"\n'
+        )
+        with self.assertRaises(sync.SyncError) as error:
+            self.check_docs()
+        self.assertIn("docs/home.toml:2: 'This package has not yet been published.'", str(error.exception))
+        self.assertIn("docs/home.toml:3: `cargo add demo --path ./demo`", str(error.exception))
+
+
+class CheckPackageGuardsTest(unittest.TestCase):
+    def test_check_package_json_keeps_its_shape_for_both_guard_failures(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            (root / "LICENSE").write_text("MIT License\n")
+            (root / "Cargo.toml").write_text('[package]\nname = "demo"\nversion = "0.1.0"\nlicense = "MIT"\n')
+            (root / "CHANGELOG.md").write_text("# Changelog\n\n## [0.1.0] - 2026-01-01\n\n- Demo release.\n")
+            command = [sys.executable, str(sync.ROOT / "scripts/sync.py"), "check-package", str(root),
+                       "--slug", "demo", "--ecosystem", "rust", "--json"]
+            introduction = "# Demo\n\nThis overview explains how to set up and use the demo package.\n\n"
+            for body, expected in (("```env\nKEY=value\n```\n", "Use `dotenv` instead."),
+                                   ("The package is pre-release.\n", "Update the wording")):
+                with self.subTest(expected=expected):
+                    (root / "docs/index.md").write_text(introduction + body)
+                    result = subprocess.run(command, capture_output=True, text=True, timeout=10)
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    data = json.loads(result.stdout)
+                    self.assertEqual(set(data), {"ok", "errors", "pages"})
+                    self.assertFalse(data["ok"])
+                    self.assertEqual(data["pages"], [])
+                    self.assertIn("docs/index.md:5:", data["errors"][1])
+                    self.assertIn(expected, data["errors"][1])
+
+
 class LocalFetchTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
