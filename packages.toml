@@ -334,6 +334,25 @@ url = "https://github.com/ruudvdd/ogm"
 role = "The Belgian structured payment reference package this ports: the generator, the validator and the mod-97 check, following version 0.2.0."
 
 [[package]]
+slug = "go-ogm"
+name = "laravel-go-ogm"
+title = "OGM"
+summary = "Generate, parse, validate and format Belgian structured payment references (OGM/VCS) in Go and Laravel for Go, ported from ruudvdd/ogm."
+repo = "bowerbird-si/laravel-go-ogm"
+ref = "ce1c751c87f1a07c015587c4cda4b6e0e2059ee5"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-ogm"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "ruudvdd/ogm"
+url = "https://github.com/ruudvdd/ogm"
+role = "The Belgian structured payment reference package this ports: the generator, the validator and the mod-97 check, following version 0.2.0."
+
+[[package]]
 slug = "oxblade-icons"
 name = "oxblade-icons"
 title = "Oxblade Icons"
