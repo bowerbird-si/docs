@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -776,3 +777,12 @@ class IndependentInstallTest(unittest.TestCase):
             sync.check_unreleased_installs(pkg, "0.1.0", root, {}, released_artifacts={"member-a"})
             home.write_text('install = "cargo add member-a --package member-b"\n')
             sync.check_unreleased_installs(pkg, "0.1.0", root, {}, released_artifacts={"member-a"})
+
+
+class ZolaLanguagesSnapshotTest(unittest.TestCase):
+    def test_snapshot_matches_the_pinned_zola(self):
+        """Bumping ZOLA_VERSION in tools.sh needs scripts/update-zola-languages.py run again."""
+        root = Path(__file__).resolve().parent.parent
+        pinned = re.search(r"^ZOLA_VERSION=(\S+)$", (root / "scripts/tools.sh").read_text(), re.M)[1]
+        header = (root / "scripts/zola-languages.txt").read_text().splitlines()[0]
+        self.assertRegex(header, rf"^# zola {re.escape(pinned)} \(")
