@@ -388,7 +388,10 @@ def _git(args: list[str], cwd: Path, anonymous: bool) -> str:
     if anonymous:
         # No global or system config: no credential helper, so only public repositories can be fetched.
         env.update(GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_NOSYSTEM="1")
-    result = subprocess.run(["git", *args], cwd=cwd, env=env, capture_output=True, text=True)
+    # No background auto-gc or maintenance in the cache: a detached gc rewriting .git/shallow raced the next
+    # fetch ("shallow file has changed since we read it") when many packages share one kit checkout.
+    quiet = ["-c", "gc.auto=0", "-c", "maintenance.auto=false"]
+    result = subprocess.run(["git", *quiet, *args], cwd=cwd, env=env, capture_output=True, text=True)
     if result.returncode != 0:
         raise SyncError(f"git {' '.join(args[:2])} failed in {cwd}: {result.stderr.strip()[-500:]}")
     return result.stdout
