@@ -631,3 +631,27 @@ notice = "NOTICE"
 name = "Laravel Cloudflare Turnstile"
 url = "https://github.com/ryangjchandler/laravel-cloudflare-turnstile"
 role = "The PHP package this ports: the client, the validation rule, the views, the translations and the fake, following version 3.0.4."
+
+[[package]]
+slug = "image"
+name = "laravel-rust-image"
+title = "Images"
+summary = "Read, resize, edit and encode images in Rust and Laravel for Rust, ported from Intervention Image and its Laravel integration."
+repo = "bowerbird-si/laravel-rust-image"
+ref = "01569b841efdcf0b7bef47e209cee6ab4683574c"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-image", "laravel-rust-image-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "intervention/image-laravel"
+url = "https://github.com/Intervention/image-laravel"
+role = "The Laravel integration this package ports: configuration, the service provider and response helpers, following version 4.1.1."
+
+[[package.based_on]]
+name = "intervention/image"
+url = "https://github.com/Intervention/image"
+role = "The image library behind it: reading, resizing, editing and encoding images, following version 3.11.10."
