@@ -12,7 +12,7 @@
       {% for group in pkg.extra.nav_groups %}
         {% set group_id = loop.index %}
         {% if group.label_html %}
-        <p class="toc__title docs-nav__list" id="docs-nav-group-{{ group_id }}">{{ group.label_html | safe }}</p>
+        <p class="docs-nav__group" id="docs-nav-group-{{ group_id }}">{{ group.label_html | safe }}</p>
         {% endif %}
         <ul class="docs-nav__list" role="list"{% if group.label_html %} aria-labelledby="docs-nav-group-{{ group_id }}"{% endif %}>
           {% for p in pkg.pages %}

@@ -331,6 +331,8 @@ kbd {
 }
 .docs-nav__list a:hover { color: var(--ink); background: var(--canvas-deep); }
 .docs-nav__list a[aria-current="page"] { color: var(--brand); background: var(--brand-soft); font-weight: 600; }
+.docs-nav__group { margin: 18px 0 4px; padding: 0 10px; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
+.docs-nav__group code { font-size: 0.95em; text-transform: none; }
 
 .docs-main { padding: 28px 0 72px; min-width: 0; }
 .crumbs { font-size: 0.85rem; color: var(--ink-muted); display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 0 0 16px; padding: 0; list-style: none; }
@@ -542,6 +544,7 @@ a:has(> code:only-child) { text-decoration: none; }
   .docs-nav__summary::after { content: "▾"; color: var(--ink-muted); }
   .docs-nav__details[open] .docs-nav__summary::after { content: "▴"; }
   .docs-nav__list { padding: 0 6px 8px; }
+  .docs-nav__group { margin: 10px 6px 0; padding: 0 10px; }
   .docs-nav__list a { display: flex; align-items: center; min-height: 44px; }
   .docs-main { padding-top: 16px; }
   .pkg-facts > div { grid-template-columns: 1fr; gap: 2px; }
