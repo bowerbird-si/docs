@@ -698,3 +698,27 @@ notice = "NOTICE"
 name = "Laravel Blade"
 url = "https://github.com/illuminate/view"
 role = "The template language this package implements: Blade's markup, directives and rendered HTML (illuminate/view, MIT), with Laravel 13.39.0 as the conformance reference."
+
+[[package]]
+slug = "pdf"
+name = "laravel-rust-pdf"
+title = "PDF"
+summary = "Render HTML views to PDF in Rust and Laravel for Rust, matching the behaviour of barryvdh/laravel-dompdf with a pure-Rust renderer."
+repo = "bowerbird-si/laravel-rust-pdf"
+ref = "49e5d807f6659c2fc8e847dd94f6f65b4bfde834"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-pdf", "laravel-rust-pdf-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "barryvdh/laravel-dompdf"
+url = "https://github.com/barryvdh/laravel-dompdf"
+role = "The Laravel package whose API and behaviour this package matches, following version 3.1.2. It is an independent implementation that copies no code from it or from Dompdf."
+
+[[package.based_on]]
+name = "Adobe Core 14 font metrics"
+url = "https://adobe-type-tools.github.io/font-tech-notes/pdfs/5004.AFM_Spec.pdf"
+role = "The published character widths of the standard 14 PDF fonts, used for text layout."
