@@ -48,7 +48,7 @@ name = "laravel-rust-format"
 title = "Formatting"
 summary = "Laravel's Str, Number and Carbon formatting in Rust and Laravel for Rust, with PHP's output byte for byte."
 repo = "bowerbird-si/laravel-rust-format"
-ref = "275b97159f6fce7a6fb48e8f71e83fbfca30346d"
+ref = "00a02fb793c88b4fc9b7dfeae3de2411f75f5030"
 docs_dir = "docs"
 ecosystem = "laravel-rust"
 artifacts = ["laravel-rust-format", "laravel-rust-format-core"]
@@ -784,3 +784,22 @@ notice = "NOTICE"
 name = "hedronium/spaceless-blade"
 url = "https://github.com/Hedronium/SpacelessBlade"
 role = "The PHP Blade directives this package ports, following version 3.0.0."
+
+[[package]]
+slug = "htmldiff"
+name = "laravel-rust-htmldiff"
+title = "HTML Diff"
+summary = "Visual HTML diffs in Rust and Laravel for Rust, ported from ssddanbrown/htmldiff."
+repo = "bowerbird-si/laravel-rust-htmldiff"
+ref = "c0553090a8b6077192dee01797a6b96c7926922c"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-htmldiff", "laravel-rust-htmldiff-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "ssddanbrown/htmldiff"
+url = "https://codeberg.org/danb/HtmlDiff"
+role = "The package this ports: its word diff, block grouping and HTML output, following version 2.0.0."
