@@ -765,3 +765,22 @@ role = "The package this ports: its converter, configuration and Blade integrati
 name = "League CommonMark"
 url = "https://github.com/thephpleague/commonmark"
 role = "Reference behaviour for Markdown in the PHP oracle (version 2.10.11); Comrak renders Markdown in Rust."
+
+[[package]]
+slug = "oxblade-spaceless"
+name = "oxblade-spaceless"
+title = "Oxblade Spaceless"
+summary = "Remove whitespace between HTML tags in oxblade templates with @spaceless and @endspaceless. A port of hedronium/spaceless-blade."
+repo = "bowerbird-si/oxblade-spaceless"
+ref = "2c5dfcf025c9a56d1b4fc28065036ce87051afe4"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["oxblade-spaceless"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "hedronium/spaceless-blade"
+url = "https://github.com/Hedronium/SpacelessBlade"
+role = "The PHP Blade directives this package ports, following version 3.0.0."
