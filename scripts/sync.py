@@ -36,7 +36,6 @@ import tomllib
 import unicodedata
 from datetime import UTC, datetime
 from functools import cache
-from itertools import groupby
 from urllib.parse import unquote, urlsplit
 
 from dataclasses import dataclass, field, replace
@@ -89,7 +88,11 @@ REPO_RE = re.compile(r"^bowerbird-si/[A-Za-z0-9._-]+$")
 SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
 FENCE_RE = re.compile(r"^( {0,3})(`{3,}|~{3,})(.*)$")
 ATX_RE = re.compile(r"^( {0,3})(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$")
-INLINE_LINK_RE = re.compile(r"(!?)\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\(\s*(<[^>\n]*>|[^)\s]+)((?:\s+\"[^\"]*\"|\s+'[^']*')?)\s*\)")
+# Only the label can span lines; keep the target and its optional title on one line.
+INLINE_LINK_RE = re.compile(
+    r"(!?)\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\([^\S\n]*(<[^>\n]*>|[^)\s]+)"
+    r"""((?:[^\S\n]+"[^"\n]*"|[^\S\n]+'[^'\n]*')?)[^\S\n]*\)"""
+)
 REF_DEF_RE = re.compile(r"^( {0,3}\[[^\]]+\]:[ \t]*)(<[^>\n]*>|\S+)(.*)$")
 HTML_ATTR_RE = re.compile(r"""(\s(?:href|src)\s*=\s*)(["'])(.*?)\2""", re.IGNORECASE)
 WEB_URL_RE = re.compile(r"""(?<![\w+.-])https?://[^\s<>"'`()\[\]\\]+""", re.IGNORECASE)
@@ -542,19 +545,19 @@ def heading_text(markdown: str) -> str:
     return "".join(plain).strip()
 
 
-def mask_code_spans(line: str) -> str:
-    """The line with inline code span contents replaced by 'x', so link regexes skip code. Preserve line breaks."""
-    out = list(line)
+def mask_code_spans(text: str) -> str:
+    """Mask inline code contents while preserving offsets and line breaks."""
+    out = list(text)
     i = 0
-    while i < len(line):
-        if line[i] == "`":
+    while i < len(text):
+        if text[i] == "`":
             j = i
-            while j < len(line) and line[j] == "`":
+            while j < len(text) and text[j] == "`":
                 j += 1
-            ticks = line[i:j]
-            close = line.find(ticks, j)
-            while close != -1 and close + len(ticks) < len(line) and line[close + len(ticks)] == "`":
-                close = line.find(ticks, close + len(ticks) + 1)
+            ticks = text[i:j]
+            close = text.find(ticks, j)
+            while close != -1 and close + len(ticks) < len(text) and text[close + len(ticks)] == "`":
+                close = text.find(ticks, close + len(ticks) + 1)
             if close == -1:
                 i = j
                 continue
@@ -706,15 +709,21 @@ class Rewriter:
         ref = REF_DEF_RE.match(line)
         if ref:
             return ref.group(1) + self.resolve(ref.group(2), source, absolute) + ref.group(3)
-        masked = mask_code_spans(line)
+        return self.rewrite_prose(line, source, absolute)
+
+    def rewrite_prose(self, block: str, source: str, absolute: bool) -> str:
+        # Match inline links across soft line breaks, replacing only the destination.
         out, last = [], 0
-        for m in INLINE_LINK_RE.finditer(masked):
-            start, end = m.span(3)
-            out.append(line[last:start])
-            out.append(self.resolve(line[start:end], source, absolute))
+        for match in INLINE_LINK_RE.finditer(mask_code_spans(block)):
+            start, end = match.span(3)
+            out.append(block[last:start])
+            out.append(self.resolve(block[start:end], source, absolute))
             last = end
-        out.append(line[last:])
-        line = "".join(out)
+        out.append(block[last:])
+        return "\n".join(self.rewrite_html_links(line, source, absolute)
+                         for line in "".join(out).split("\n"))
+
+    def rewrite_html_links(self, line: str, source: str, absolute: bool) -> str:
         masked = mask_code_spans(line)
         out, last = [], 0
         for m in HTML_ATTR_RE.finditer(masked):
@@ -732,30 +741,30 @@ class Rewriter:
         if names.contains(text):
             self.errors.append(f"{doc.rel}: contains a personal name (public sites name no one)")
         zola, twin = [], []
-        fence: tuple[str, int] | None = None
+        unclosed_fence = False
         seen_ids: dict[str, int] = {}
         anchors = self.anchors.setdefault(doc.rel, set())
         title_found = False
         paragraph: list[str] = []
         description_done = False
-        for line in text.splitlines():
-            if fence:
-                zola.append(line)
-                twin.append(line)
-                m = FENCE_RE.match(line)
-                if m and m.group(2)[0] == fence[0] and len(m.group(2)) >= fence[1] and not m.group(3).strip():
-                    fence = None
+        for _, block, kind, info, rewritten_fence in link_blocks(text):
+            if kind != "prose":
+                if kind == "open":
+                    unclosed_fence = rewritten_fence
+                    if rewritten_fence:
+                        m = FENCE_RE.match(block)
+                        assert m is not None
+                        block = f"{m[1]}{m[2]}{highlight_language(fence_language(info))}"
+                    if not description_done and paragraph:
+                        description_done = True
+                elif kind == "close":
+                    unclosed_fence = False
+                zola.append(block)
+                twin.append(block)
                 continue
-            m = FENCE_RE.match(line)
-            if m and not (m.group(2)[0] == "`" and "`" in m.group(3)):
-                fence = (m.group(2)[0], len(m.group(2)))
-                lang = highlight_language(fence_language(m.group(3)))
-                fenced = f"{m.group(1)}{m.group(2)}{lang}"
-                zola.append(fenced)
-                twin.append(fenced)
-                if not description_done and paragraph:
-                    description_done = True
-                continue
+            unclosed_fence = False  # a fence can also end with its surrounding container
+            lines = block.split("\n")
+            line = lines[0]
             h = ATX_RE.match(line)
             if h:
                 level, content = len(h.group(2)), h.group(3)
@@ -777,20 +786,22 @@ class Rewriter:
                 zola.append(f"{'#' * level} {rewritten} {{#{anchor}}}")
                 twin.append(f"{'#' * level} {self.rewrite_line(content, doc.rel, True)}")
                 continue
-            anchors.update(re.findall(r"""<[^<>]+\s+id=["']([^"']+)["']""", mask_code_spans(line)))
-            zola.append(self.rewrite_line(line, doc.rel, False))
-            twin.append(self.rewrite_line(line, doc.rel, True))
-            if not description_done and title_found:
-                stripped = line.strip()
-                if not stripped:
-                    if paragraph:
-                        description_done = True
-                elif stripped[0] in "|<>-*+!" or stripped[0].isdigit() and ". " in stripped[:4]:
-                    if paragraph:
-                        description_done = True
-                else:
-                    paragraph.append(stripped)
-        if fence:
+            rewrite = self.rewrite_line if REF_DEF_RE.match(line) else self.rewrite_prose
+            zola.append(rewrite(block, doc.rel, False))
+            twin.append(rewrite(block, doc.rel, True))
+            for line in lines:
+                anchors.update(re.findall(r"""<[^<>]+\s+id=["']([^"']+)["']""", mask_code_spans(line)))
+                if not description_done and title_found:
+                    stripped = line.strip()
+                    if not stripped:
+                        if paragraph:
+                            description_done = True
+                    elif stripped[0] in "|<>-*+!" or stripped[0].isdigit() and ". " in stripped[:4]:
+                        if paragraph:
+                            description_done = True
+                    else:
+                        paragraph.append(stripped)
+        if unclosed_fence:
             self.errors.append(f"{doc.rel}: unclosed code fence")
         if not title_found:
             self.errors.append(f"{doc.rel}: no '# Title' heading")
@@ -817,7 +828,7 @@ LIST_PREFIX_RE = re.compile(r"^ {0,3}(?:[-+*]|[0-9]{1,9}[.)]) {1,4}(?=\S)")
 
 
 def markdown_lines(text: str):
-    """Yield source lines as prose, fenced code, or a fence opener with its info string.
+    """Yield source lines as prose, fenced code, or a fence opener or closer.
 
     Strip block quote and list container prefixes for fence matching. Inside a
     fence, only its own container prefix and closing marker are significant.
@@ -842,7 +853,9 @@ def markdown_lines(text: str):
             marker = FENCE_RE.match(body)
             if marker and marker[2][0] == fence[0] and len(marker[2]) >= fence[1] and not marker[3].strip():
                 fence = None
-            yield number, line, "code", "", False
+                yield number, line, "close", "", False
+            else:
+                yield number, line, "code", "", False
             continue
         while prefix_marker := QUOTE_PREFIX_RE.match(body) or LIST_PREFIX_RE.match(body):
             prefix = prefix_marker[0]
@@ -854,6 +867,26 @@ def markdown_lines(text: str):
             yield number, line, "open", marker[3], not containers or FENCE_RE.match(line) is not None
         else:
             yield number, line, "prose", "", False
+
+
+def link_blocks(text: str):
+    """Keep soft-wrapped prose together, but do not join separate Markdown blocks."""
+    lines: list[str] = []
+    first = 0
+    for number, line, kind, info, rewritten in markdown_lines(text):
+        standalone = (kind != "prose" or not line.strip() or ATX_RE.match(line) or REF_DEF_RE.match(line)
+                      or line.lstrip().startswith("|"))
+        if lines and (standalone or LIST_PREFIX_RE.match(line)):
+            yield first, "\n".join(lines), "prose", "", False
+            lines.clear()
+        if standalone:
+            yield number, line, kind, info, rewritten
+        else:
+            if not lines:
+                first = number
+            lines.append(line)
+    if lines:
+        yield first, "\n".join(lines), "prose", "", False
 
 
 @cache
@@ -883,11 +916,9 @@ def check_highlight_languages(package: Package, checkout: Path, pages: dict[str,
 
 def prose_without_code(text: str):
     """Yield numbered prose lines, masking inline code even across a soft line break."""
-    for prose, block in groupby(markdown_lines(text), key=lambda row: row[2] == "prose" and bool(row[1].strip())):
-        if prose:
-            lines = list(block)
-            masked = mask_code_spans("\n".join(line for _, line, _, _, _ in lines))
-            yield from enumerate(masked.split("\n"), lines[0][0])
+    for number, block, kind, _, _ in link_blocks(text):
+        if kind == "prose" and block.strip():
+            yield from enumerate(mask_code_spans(block).split("\n"), number)
 
 
 def check_site_links(package: Package, checkout: Path, pages: dict[str, str], catalog: list[Package]) -> None:
@@ -929,21 +960,14 @@ def nav_groups(index_text: str, docs_dir: str, available: set[str]) -> tuple[boo
     """Whether the index uses H2s, plus the nonempty groups of paths and their safe HTML labels."""
     groups: list[tuple[str, list[str]]] = [("", [])]
     seen: set[str] = set()
-    fence: tuple[str, int] | None = None
-    for line in index_text.splitlines():
-        marker = FENCE_RE.match(line)
-        if fence:
-            if marker and marker[2][0] == fence[0] and len(marker[2]) >= fence[1] and not marker[3].strip():
-                fence = None
+    for _, block, kind, _, _ in link_blocks(index_text):
+        if kind != "prose":
             continue
-        if marker and not (marker[2][0] == "`" and "`" in marker[3]):
-            fence = (marker[2][0], len(marker[2]))
-            continue
-        heading = ATX_RE.match(line)
+        heading = ATX_RE.match(block)
         if heading and heading[2] == "##":
             label = re.sub(r"\s*\{#[^}\s]+\}\s*$", "", heading[3])
             groups.append((inline_html(label), []))
-        for m in INLINE_LINK_RE.finditer(mask_code_spans(line)):
+        for m in INLINE_LINK_RE.finditer(mask_code_spans(block)):
             target = m.group(3).strip("<>").split("#")[0].split("?")[0]
             if not target or SCHEME_RE.match(target):
                 continue

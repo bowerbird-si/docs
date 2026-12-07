@@ -205,6 +205,53 @@ class RewriteTest(unittest.TestCase):
         self.line("[e](../../outside.md)")
         self.assertEqual(len(self.rewriter.errors), 4, self.rewriter.errors)
 
+    def convert(self, body: str) -> sync.Doc:
+        doc = sync.Doc(rel="docs/index.md", page="")
+        self.rewriter.convert(f"# Demo\n\n{body}", doc)
+        return doc
+
+    def test_wrapped_links_preserve_breaks_in_both_outputs(self):
+        doc = self.convert("See [the guide](guide.md) for examples and [the\n"
+                           "overview](index.md) for details.\n\n"
+                           '![An example\nimage](img.png "caption")\n')
+        self.assertEqual(doc.zola_body, "See [the guide](@/demo/docs/guide.md) for examples and [the\n"
+                         "overview](@/demo/docs/_index.md) for details.\n\n"
+                         '![An example\nimage](@/demo/docs/img.png "caption")\n')
+        self.assertEqual(doc.twin_body, "See [the guide](https://oss.example/demo/docs/guide/) for examples and [the\n"
+                         "overview](https://oss.example/demo/docs/) for details.\n\n"
+                         '![An example\nimage](https://oss.example/demo/docs/img.png "caption")\n')
+        self.assertEqual(self.rewriter.assets, {"img.png"})
+        self.assertEqual(self.rewriter.errors, [])
+
+    def test_wrapped_link_to_missing_page_is_reported_at_its_source(self):
+        self.convert("See [the missing\npage](missing.md).\n")
+        self.assertIn("docs/index.md: link to docs/missing.md", self.rewriter.errors[0])
+
+    def test_wrapped_links_in_code_are_left_alone(self):
+        body = ("A code span `[a\nb](missing.md)` stays literal.\n\n"
+                "```\n[a\nb](missing.md)\n```\n\n"
+                "> ```\n> [a\n> b](missing.md)\n> ```\n")
+        doc = self.convert(body)
+        self.assertEqual(doc.zola_body, body)
+        self.assertEqual(doc.twin_body, body)
+        self.assertEqual(self.rewriter.errors, [])
+
+    def test_wrapped_code_can_be_part_of_a_link_label(self):
+        doc = self.convert("See [the `[inline\ncode](x)` guide](guide.md).\n")
+        self.assertEqual(doc.zola_body, "See [the `[inline\ncode](x)` guide](@/demo/docs/guide.md).\n")
+        self.assertEqual(self.rewriter.errors, [])
+
+    def test_links_do_not_span_block_boundaries_or_split_the_target(self):
+        body = ("See [the\n \nother](missing.md).\n\n"
+                "- [First item\n- second item](missing.md)\n\n"
+                "| [First row |\n| second row](missing.md) |\n\n"
+                "[Opening bracket\n\n## Section\nclosing bracket](missing.md).\n\n"
+                "[Link]\n(missing.md) and [link](missing\n.md).\n")
+        doc = self.convert(body)
+        self.assertEqual(doc.zola_body, body.replace("## Section", "## Section {#section}"))
+        self.assertEqual(doc.twin_body, body)
+        self.assertEqual(self.rewriter.errors, [])
+
 
 class ConvertTest(unittest.TestCase):
     def test_title_description_ids_and_fences(self):
@@ -252,6 +299,13 @@ class NavigationTest(unittest.TestCase):
             ("Basics for <code>demo</code>", ["docs/b.md", "docs/c.md"]),
             ("Recipes &amp; tips", ["docs/d.md"]),
         ]))
+
+    def test_wrapped_links_are_ordered_within_their_heading_group(self):
+        index = ("# Demo\n\n## Basics\n- [First\n  page](a.md)\n"
+                 "- [Second](b.md)\n- `[Code\n  sample](c.md)`\n"
+                 "## Reference\n[Third\npage](c.md)\n")
+        self.assertEqual(sync.nav_groups(index, "docs", {"docs/a.md", "docs/b.md", "docs/c.md"}),
+                         (True, [("Basics", ["docs/a.md", "docs/b.md"]), ("Reference", ["docs/c.md"])]))
 
     def test_h2s_without_new_links_make_no_empty_groups(self):
         index = "# Demo\n[a](a.md)\n## Reference\n[a again](a.md)\n"
@@ -694,12 +748,15 @@ class CheckPackageSiteLinksTest(unittest.TestCase):
         self.intro = "# Demo\n\nThis overview explains how to set up and use the demo package.\n\n"
         self.catalog = [package(slug="go-fixture", repo="bowerbird-si/laravel-go-fixture")]
 
-    def check(self, body=""):
+    def check(self, body="", *, expect_catalogue=True):
         (self.root / "docs/index.md").write_text(self.intro + body)
         out = io.StringIO()
         with mock.patch.object(sync, "load_catalog", return_value=self.catalog) as load, redirect_stdout(out):
             rc = sync.check_package([str(self.root), "--slug", "demo", "--ecosystem", "tool", "--json"])
-        load.assert_called_once_with(sync.ROOT / "packages.toml", None)
+        if expect_catalogue:
+            load.assert_called_once_with(sync.ROOT / "packages.toml", None)
+        else:
+            load.assert_not_called()
         data = json.loads(out.getvalue())
         self.assertEqual(rc, int(not data["ok"]))
         return data
@@ -739,6 +796,17 @@ class CheckPackageSiteLinksTest(unittest.TestCase):
         self.assertEqual(len(data["errors"]), 3)
         self.assertIn(f"docs/guide.md:5: link {url!r}", data["errors"][1])
         self.assertIn(f"CHANGELOG.md:5: link {url!r}", data["errors"][2])
+
+    def test_rejects_site_link_with_a_wrapped_label_at_the_url_line(self):
+        url = "https://oss.bowerbird.si/unknown-place/"
+        data = self.check(f"[Missing\npage]({url})\n")
+        self.assertFalse(data["ok"])
+        self.assertIn(f"docs/index.md:6: link {url!r}", data["errors"][1])
+
+    def test_check_package_rejects_missing_local_page_in_wrapped_link(self):
+        data = self.check("See [the missing\npage](missing.md).\n", expect_catalogue=False)
+        self.assertFalse(data["ok"])
+        self.assertIn("docs/index.md: link to docs/missing.md", data["errors"][1])
 
     def test_ignores_code_drafts_and_other_hosts(self):
         url = "https://oss.bowerbird.si/not-published/"
