@@ -803,3 +803,46 @@ notice = "NOTICE"
 name = "ssddanbrown/htmldiff"
 url = "https://codeberg.org/danb/HtmlDiff"
 role = "The package this ports: its word diff, block grouping and HTML output, following version 2.0.0."
+
+[[package]]
+slug = "oidc"
+name = "laravel-rust-oidc"
+title = "OpenID Connect"
+summary = "OpenID Connect sign-in for Rust and Laravel for Rust: discovery, PKCE and ID token verification, ported from kovah/laravel-socialite-oidc."
+repo = "bowerbird-si/laravel-rust-oidc"
+ref = "baa000f4de3e83c60dda1cdf890fe1015b5275e0"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-oidc", "laravel-rust-oidc-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "kovah/laravel-socialite-oidc"
+url = "https://github.com/Kovah/laravel-socialite-oidc"
+role = "The Socialite provider this package ports: its discovery, authorization flow and token handling, following version 0.8.0."
+
+[[package]]
+slug = "google2fa"
+name = "laravel-rust-google2fa"
+title = "Google2FA"
+summary = "TOTP and HOTP two-factor authentication for Rust and Laravel for Rust, ported from pragmarx/google2fa-laravel."
+repo = "bowerbird-si/laravel-rust-google2fa"
+ref = "84af153876f9658440621782f4e7dc00ca15b5fa"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-google2fa", "laravel-rust-google2fa-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "pragmarx/google2fa"
+url = "https://github.com/antonioribeiro/google2fa"
+role = "The one-time password library underneath: TOTP and HOTP generation, verification and secret keys, following version 9.1.0."
+
+[[package.based_on]]
+name = "pragmarx/google2fa-laravel"
+url = "https://github.com/antonioribeiro/google2fa-laravel"
+role = "The Laravel package this ports: its configuration and middleware, following version 3.0.1."
