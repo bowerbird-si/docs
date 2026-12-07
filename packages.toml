@@ -875,3 +875,51 @@ role = "The community provider drivers that the social login drivers here are po
 name = "laravel/socialite"
 url = "https://github.com/laravel/socialite"
 role = "The OAuth 1.0a and OAuth 2.0 flows underneath the drivers, following version 5.33.0."
+
+[[package]]
+slug = "ldap"
+name = "laravel-rust-ldap"
+title = "LDAP"
+summary = "LDAP queries and LDAP sign-in for Rust and Laravel for Rust, with RFC 4515 and RFC 4514 escaping, ported from LdapRecord."
+repo = "bowerbird-si/laravel-rust-ldap"
+ref = "25575342fc907290cc1ec5a4db7cd33a1029ee39"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-ldap", "laravel-rust-ldap-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "directorytree/ldaprecord"
+url = "https://github.com/DirectoryTree/LdapRecord"
+role = "The LDAP library underneath: connections, queries, filters and escaping, following version 4.1.3."
+
+[[package.based_on]]
+name = "directorytree/ldaprecord-laravel"
+url = "https://github.com/DirectoryTree/LdapRecord-Laravel"
+role = "The Laravel package this ports: its configuration and authentication integration, following version 4.0.6."
+
+[[package]]
+slug = "saml2"
+name = "laravel-rust-saml2"
+title = "SAML2"
+summary = "SAML 2.0 single sign-on for Rust and Laravel for Rust: a pure-Rust service provider with XML signature verification, ported from scaler-tech/laravel-saml2."
+repo = "bowerbird-si/laravel-rust-saml2"
+ref = "51634ec2ef1a266d6796b84625c142eec05573b0"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-saml2", "laravel-rust-saml2-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "onelogin/php-saml"
+url = "https://github.com/SAML-Toolkits/php-saml"
+role = "The SAML toolkit underneath: requests, responses, metadata and their validation, following version 4.6.0."
+
+[[package.based_on]]
+name = "scaler-tech/laravel-saml2"
+url = "https://github.com/scaler-tech/laravel-saml2"
+role = "The Laravel package this ports: its service provider configuration and sign-in flow, following version 2.7.2."
