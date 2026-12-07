@@ -36,13 +36,15 @@ import tomllib
 import unicodedata
 from datetime import UTC, datetime
 from functools import cache
-from urllib.parse import unquote
+from itertools import groupby
+from urllib.parse import unquote, urlsplit
 
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import facts as package_facts
 import names  # public-site rule: no personal names, checked by hash (rule of 2026-12-04)
+from postbuild import PRODUCTION_BASE, SITE_ENTRIES
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
@@ -51,13 +53,14 @@ BUILD = ROOT / ".build"
 WHY_PUNCTUATION = """.,;:'"()/&+-"""
 WHY_LINK_RE = re.compile(r"(?:https?://|www\.)\S+", re.I)
 SITE_PAGES = ("about", "how-we-build", "testing-against-php", "versioning", "security")
+OPTIONAL_SITE_SECTIONS = ("start", "cookbook")
 TRACKED_CONTENT = {"_index.md", "start.md", "cookbook", *(f"{page}.md" for page in SITE_PAGES)}
 KIT_REPO = "https://github.com/bowerbird-si/package-kit.git"  # the package kit (formerly bowerbird-si/.github)
 DEFAULT_OVERLAY = Path.home() / ".config/bowerbird-oss/packages.preview.toml"
 
 # Top-level URL segments the site itself uses; a package slug may not take one.
 RESERVED_SLUGS = {
-    *SITE_PAGES, "start", "cookbook", "css", "fonts", "img", "js", "pagefind", "search", "static", "llms", "sitemap", "robots",
+    *SITE_PAGES, *OPTIONAL_SITE_SECTIONS, "css", "fonts", "img", "js", "pagefind", "search", "static", "llms", "sitemap", "robots",
     "404", "index", "packages", "api", "version", "badges",
 }
 STATUSES = {"unreleased": "Unreleased", "alpha": "Alpha", "beta": "Beta", "stable": "Stable"}
@@ -89,6 +92,7 @@ ATX_RE = re.compile(r"^( {0,3})(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$")
 INLINE_LINK_RE = re.compile(r"(!?)\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\(\s*(<[^>\n]*>|[^)\s]+)((?:\s+\"[^\"]*\"|\s+'[^']*')?)\s*\)")
 REF_DEF_RE = re.compile(r"^( {0,3}\[[^\]]+\]:[ \t]*)(<[^>\n]*>|\S+)(.*)$")
 HTML_ATTR_RE = re.compile(r"""(\s(?:href|src)\s*=\s*)(["'])(.*?)\2""", re.IGNORECASE)
+WEB_URL_RE = re.compile(r"""(?<![\w+.-])https?://[^\s<>"'`()\[\]\\]+""", re.IGNORECASE)
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 
 
@@ -539,7 +543,7 @@ def heading_text(markdown: str) -> str:
 
 
 def mask_code_spans(line: str) -> str:
-    """The line with inline code span contents replaced by 'x', so link regexes skip code."""
+    """The line with inline code span contents replaced by 'x', so link regexes skip code. Preserve line breaks."""
     out = list(line)
     i = 0
     while i < len(line):
@@ -555,7 +559,8 @@ def mask_code_spans(line: str) -> str:
                 i = j
                 continue
             for k in range(j, close):
-                out[k] = "x"
+                if out[k] != "\n":
+                    out[k] = "x"
             i = close + len(ticks)
         else:
             i += 1
@@ -876,6 +881,46 @@ def check_highlight_languages(package: Package, checkout: Path, pages: dict[str,
         raise SyncError(f"{package.slug}:\n  " + "\n  ".join(errors))
 
 
+def prose_without_code(text: str):
+    """Yield numbered prose lines, masking inline code even across a soft line break."""
+    for prose, block in groupby(markdown_lines(text), key=lambda row: row[2] == "prose" and bool(row[1].strip())):
+        if prose:
+            lines = list(block)
+            masked = mask_code_spans("\n".join(line for _, line, _, _, _ in lines))
+            yield from enumerate(masked.split("\n"), lines[0][0])
+
+
+def check_site_links(package: Package, checkout: Path, pages: dict[str, str], catalog: list[Package]) -> None:
+    """Check only the first segment. The full site build checks destinations and anchors."""
+    host = urlsplit(PRODUCTION_BASE).hostname
+    slugs = {p.slug for p in catalog} | {package.slug}
+    valid = SITE_ENTRIES | {*SITE_PAGES, *OPTIONAL_SITE_SECTIONS, "search", "privacy"} | slugs
+    repo_slugs = {p.repo.rsplit("/", 1)[-1].lower(): p.slug for p in catalog}
+    sources = list(pages)
+    if (checkout / package.home).is_file():
+        sources.append(package.home)
+    errors = []
+    for rel in sources:
+        for number, line in prose_without_code((checkout / rel).read_text()):
+            for match in WEB_URL_RE.finditer(line):
+                url = match[0].rstrip(".,;:!?")
+                try:
+                    parts = urlsplit(url)
+                except ValueError:
+                    continue
+                if parts.hostname != host:
+                    continue
+                segment = unquote(parts.path).lstrip("/").partition("/")[0]
+                slug = segment.removesuffix(".md")
+                if not segment or segment in valid or slug in slugs:
+                    continue
+                suggestion = repo_slugs.get(slug.lower())
+                hint = f" Use the catalogue slug `{suggestion}` instead." if suggestion else ""
+                errors.append(f"{rel}:{number}: link {url!r} has unknown site segment {segment!r}.{hint}")
+    if errors:
+        raise SyncError(f"{package.slug}:\n  " + "\n  ".join(errors))
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # One package
 
@@ -988,6 +1033,9 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
     except package_facts.FactsError as error:
         raise SyncError(str(error)) from error
     home = load_home(package, checkout)
+    if local_check:
+        # check-package validates public links and a candidate slug, without a preview mode.
+        check_site_links(package, checkout, pages, load_catalog(ROOT / "packages.toml", None))
     check_unreleased_installs(package, facts.version, checkout, pages,
                              released_artifacts=set(facts.artifact_versions) if package.independent_crates else None)
     check_released_docs(package, facts.version, checkout, pages,
@@ -1996,7 +2044,7 @@ def check_package(argv: list[str]) -> int:
         package = check_entry(checkout, args.slug, args.ecosystem, args.entry)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            built = build_package(package, checkout, "https://oss.bowerbird.si", content_root=root / "content",
+            built = build_package(package, checkout, PRODUCTION_BASE, content_root=root / "content",
                                   build_root=root / "build", check_registry=True if args.registry else set(args.registry_artifact), local_check=True,
                                   kit_dir=args.kit_dir.resolve() if args.kit_dir else None)
             pages = built["pages"]

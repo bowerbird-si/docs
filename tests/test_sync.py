@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import io
 import json
 import re
 import subprocess
@@ -12,6 +13,7 @@ import sys
 import tempfile
 import tomllib
 import unittest
+from contextlib import redirect_stdout
 from dataclasses import replace
 from pathlib import Path
 from unittest import mock
@@ -680,6 +682,85 @@ class CheckPackageGuardsTest(unittest.TestCase):
                     self.assertEqual(data["pages"], [])
                     self.assertIn("docs/index.md:5:", data["errors"][1])
                     self.assertIn(expected, data["errors"][1])
+
+
+class CheckPackageSiteLinksTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        (self.root / "docs").mkdir()
+        (self.root / "LICENSE").write_text("MIT License\n")
+        self.intro = "# Demo\n\nThis overview explains how to set up and use the demo package.\n\n"
+        self.catalog = [package(slug="go-fixture", repo="bowerbird-si/laravel-go-fixture")]
+
+    def check(self, body=""):
+        (self.root / "docs/index.md").write_text(self.intro + body)
+        out = io.StringIO()
+        with mock.patch.object(sync, "load_catalog", return_value=self.catalog) as load, redirect_stdout(out):
+            rc = sync.check_package([str(self.root), "--slug", "demo", "--ecosystem", "tool", "--json"])
+        load.assert_called_once_with(sync.ROOT / "packages.toml", None)
+        data = json.loads(out.getvalue())
+        self.assertEqual(rc, int(not data["ok"]))
+        return data
+
+    def test_accepts_catalogue_and_candidate_slugs_and_leaves_deeper_paths_to_the_build(self):
+        data = self.check(
+            "[Reference](http://OSS.BOWERBIRD.SI/go-fixture/docs/a-page/#an-anchor)\n"
+            "<https://oss.bowerbird.si/demo>\n"
+            "[twin]: https://oss.bowerbird.si/go-fixture.md?plain=1\n"
+        )
+        self.assertTrue(data["ok"], data["errors"])
+        self.assertEqual(len(data["pages"]), 2)
+
+    def test_accepts_the_root_site_pages_and_output_entries(self):
+        paths = ("", "/", "/how-we-build/", "/start", "/cookbook/recipe/", "/privacy/",
+                 "/search", "/pagefind/pagefind.js", "/llms.txt", "/sitemap.xml")
+        data = self.check("\n".join(f"[Link](https://oss.bowerbird.si{path})" for path in paths))
+        self.assertTrue(data["ok"], data["errors"])
+
+    def test_suggests_catalogue_slug_for_repository_name(self):
+        url = "https://oss.bowerbird.si/laravel-go-fixture/"
+        data = self.check(f"[Other package]({url})\n")
+        self.assertFalse(data["ok"])
+        self.assertEqual(data["pages"], [])
+        self.assertIn(f"docs/index.md:5: link {url!r}", data["errors"][1])
+        self.assertIn("Use the catalogue slug `go-fixture` instead.", data["errors"][1])
+
+    def test_rejects_unknown_segment_in_published_docs_and_changelog(self):
+        url = "https://oss.bowerbird.si/unknown-place/"
+        wrong_link = f'<a href="{url}">Missing</a>'
+        (self.root / "docs/guide.md").write_text(self.intro + wrong_link)
+        (self.root / "CHANGELOG.md").write_text(
+            f"# Changelog\n\n## [0.1.0] - 2026-01-01\n\n- [Missing]({url})\n"
+        )
+        data = self.check("[Guide](guide.md)\n")
+        self.assertFalse(data["ok"])
+        self.assertEqual(len(data["errors"]), 3)
+        self.assertIn(f"docs/guide.md:5: link {url!r}", data["errors"][1])
+        self.assertIn(f"CHANGELOG.md:5: link {url!r}", data["errors"][2])
+
+    def test_ignores_code_drafts_and_other_hosts(self):
+        url = "https://oss.bowerbird.si/not-published/"
+        for name in ("_draft.md", ".hidden.md"):
+            (self.root / "docs" / name).write_text(self.intro + f"[Draft]({url})")
+        data = self.check(
+            f"> ```text\n> [Sample]({url})\n> ```\n\n"
+            f"``[Inline sample]({url})``\n\n"
+            f"`A wrapped code span containing\n{url}`\n\n"
+            "[Different host](https://oss.bowerbird.si.example.invalid/not-published/)\n"
+        )
+        self.assertTrue(data["ok"], data["errors"])
+
+    def test_rejects_home_toml_url_at_its_source_line(self):
+        url = "https://oss.bowerbird.si/nowhere/"
+        (self.root / "docs/home.toml").write_text(
+            'tagline = "A demo package that documents the example workflow."\n'
+            f'lead = "Visit {url} for more information."\n'
+        )
+        data = self.check()
+        self.assertFalse(data["ok"])
+        self.assertIn(f"docs/home.toml:2: link {url!r}", data["errors"][1])
 
 
 class LocalFetchTest(unittest.TestCase):
