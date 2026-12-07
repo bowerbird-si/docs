@@ -846,3 +846,32 @@ role = "The one-time password library underneath: TOTP and HOTP generation, veri
 name = "pragmarx/google2fa-laravel"
 url = "https://github.com/antonioribeiro/google2fa-laravel"
 role = "The Laravel package this ports: its configuration and middleware, following version 3.0.1."
+
+[[package]]
+slug = "socialite-providers"
+name = "laravel-rust-socialite-providers"
+title = "Socialite Providers"
+summary = "OAuth 2.0 and OAuth 1.0a social login drivers for Rust and Laravel for Rust, ported from socialiteproviders/manager and laravel/socialite."
+repo = "bowerbird-si/laravel-rust-socialite-providers"
+ref = "832935588fddd91092c95862a54540b5fb9cf773"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-socialite-providers", "laravel-rust-socialite-providers-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "socialiteproviders/manager"
+url = "https://github.com/SocialiteProviders/Manager"
+role = "The provider manager this package ports: driver registration and configuration, following version 4.10.0."
+
+[[package.based_on]]
+name = "SocialiteProviders/Providers"
+url = "https://github.com/SocialiteProviders/Providers"
+role = "The community provider drivers that the social login drivers here are ported from."
+
+[[package.based_on]]
+name = "laravel/socialite"
+url = "https://github.com/laravel/socialite"
+role = "The OAuth 1.0a and OAuth 2.0 flows underneath the drivers, following version 5.33.0."
