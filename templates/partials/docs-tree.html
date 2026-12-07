@@ -1,0 +1,31 @@
+{#- Sidebar for packages whose docs have sections. The sync has already ordered both levels. -#}
+{% for group in pkg.extra.nav_tree %}
+{% set group_id = "docs-nav-group-" ~ loop.index %}
+{% if group.label_html %}<p class="docs-nav__group" id="{{ group_id }}">{{ group.label_html | safe }}</p>{% endif %}
+<ul class="docs-nav__list" role="list"{% if group.label_html %} aria-labelledby="{{ group_id }}"{% endif %}>
+  {% for item in group.items %}
+  {% if item.groups is defined %}
+  {% set section_id = group_id ~ "-section-" ~ loop.index %}
+  <li>
+    <details class="docs-nav__section"{% if current_path == item.url or (doc.extra.parent_section is defined and doc.extra.parent_section.url == item.url) %} open{% endif %}>
+      <summary>{{ item.title }}</summary>
+      <ul class="docs-nav__list" role="list">
+        <li><a href="{{ item.url }}"{% if current_path == item.url %} aria-current="page"{% endif %}>Overview</a></li>
+      </ul>
+      {% for subgroup in item.groups %}
+      {% set label_id = section_id ~ "-" ~ loop.index %}
+      {% if subgroup.label_html %}<p class="docs-nav__group" id="{{ label_id }}">{{ subgroup.label_html | safe }}</p>{% endif %}
+      <ul class="docs-nav__list" role="list"{% if subgroup.label_html %} aria-labelledby="{{ label_id }}"{% endif %}>
+        {% for p in subgroup.items %}
+        <li><a href="{{ p.url }}"{% if current_path == p.url %} aria-current="page"{% endif %}>{{ p.title }}</a></li>
+        {% endfor %}
+      </ul>
+      {% endfor %}
+    </details>
+  </li>
+  {% else %}
+  <li><a href="{{ item.url }}"{% if current_path == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+  {% endif %}
+  {% endfor %}
+</ul>
+{% endfor %}

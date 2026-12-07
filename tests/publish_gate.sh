@@ -104,8 +104,48 @@ sed -e "s|file://$fixture|file://$public_fixture|" -e "s/$sha/$public_sha/" \
 app_slug=zebraquokka-app
 app_fixture="$work/$app_slug"
 mkdir -p "$app_fixture/docs"
-printf '# Fixture application\n\nThis fixture serves team notes through a sample wiki application.\n' \
-  >"$app_fixture/docs/index.md"
+mkdir -p "$app_fixture/docs/examples" "$app_fixture/docs/setup"
+cat >"$app_fixture/docs/index.md" <<'MD'
+# Fixture application
+
+This fixture serves team notes through a sample wiki application.
+
+- [Setup](setup/index.md)
+- [Examples](examples/)
+MD
+cat >"$app_fixture/docs/setup/index.md" <<'MD'
+# Setup
+
+Prepare the fixture application for its first use.
+
+- [Install](install.md)
+MD
+cat >"$app_fixture/docs/setup/install.md" <<'MD'
+# Install
+
+These steps install the fixture application for a team.
+
+See [the sample
+output](<../examples/sample.md#output>) after installation.
+MD
+cat >"$app_fixture/docs/examples/index.md" <<'MD'
+# Examples
+
+These examples show what the fixture application can do.
+
+## Basic tasks
+
+- [Sample](sample.md)
+MD
+cat >"$app_fixture/docs/examples/sample.md" <<'MD'
+# Sample
+
+This example illustrates a basic fixture application task.
+
+## Output
+
+This is sample output for the fixture application.
+MD
 sed "s/$NAME/$app_slug/" "$fixture/Cargo.toml" >"$app_fixture/Cargo.toml"
 printf '\n[dependencies]\nfixture-lib = { package = "%s", version = "0.1.0" }\n' "$NAME" >>"$app_fixture/Cargo.toml"
 cp "$fixture/LICENSE" "$app_fixture/"
@@ -214,6 +254,30 @@ assert "## Related packages" not in (public / "zebraquokka/docs.md").read_text()
 assert ">Related packages</h2>" not in (public / "format/index.html").read_text()
 docs = (public / "zebraquokka-app/docs/index.html").read_text()
 assert 'Laravel for Rust · Application' in docs
+assert 'data-search-package="zebraquokka-app"' in app
+assert 'data-search-package="zebraquokka-app"' in docs
+assert 'class="docs-nav__section" open' not in docs
+examples = (public / "zebraquokka-app/docs/examples/index.html").read_text()
+assert examples.count('class="docs-nav__section" open') == 1
+assert 'href="/zebraquokka-app/docs/examples/" aria-current="page">Overview' in examples
+assert 'href="/zebraquokka-app/docs/setup/install/"><span>Previous</span>Install' in examples
+assert 'href="/zebraquokka-app/docs/examples/sample/"><span>Next</span>Sample' in examples
+assert '>In this section</h2>' in examples
+assert '<span class="doc-list__text">This example illustrates a basic fixture application task.</span>' in examples
+sample = (public / "zebraquokka-app/docs/examples/sample/index.html").read_text()
+assert 'href="/zebraquokka-app/docs/examples/sample/" aria-current="page">Sample' in sample
+assert '<li><a href="/zebraquokka-app/docs/examples/">Examples</a></li>' in sample
+assert '>Basic tasks</p>' in sample
+ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', sample, re.S)[1])["@graph"]
+crumbs = next(row["itemListElement"] for row in ld if row["@type"] == "BreadcrumbList")
+assert [row["name"] for row in crumbs] == ["Packages", "zebraquokka-app", "Docs", "Examples", "Sample"]
+assert [row["position"] for row in crumbs] == [1, 2, 3, 4, 5]
+assert "http://preview.invalid/zebraquokka-app/docs/examples/sample/#output" in (
+    public / "zebraquokka-app/docs/setup/install/index.html").read_text()
+assert "## In this section" in (public / "zebraquokka-app/docs/examples.md").read_text()
+assert 'http://preview.invalid/zebraquokka-app/docs/examples/sample.md)' in (public / "llms.txt").read_text()
+assert 'http://preview.invalid/zebraquokka-app/docs/examples/sample/' in (public / "sitemap.xml").read_text()
+assert "/:package/docs/:section/:page.md" in (public / "_headers").read_text()
 badge = json.loads((public / "badges/zebraquokka-app/parity.json").read_text())
 assert badge["message"] == "core · 1,204 fixtures · github.com/example/wiki v2.0", badge
 PY2

@@ -7,7 +7,9 @@
       <summary class="docs-nav__summary">{{ meta.short_title }}: docs</summary>
       <ul class="docs-nav__list">
         <li><a class="docs-nav__home" href="{{ home.permalink }}">← {{ meta.name }}</a></li>
-        <li><a href="{{ pkg.permalink }}"{% if is_overview %} aria-current="page"{% endif %}>Overview</a></li>{% if pkg.extra.nav_groups is defined %}
+        <li><a href="{{ pkg.permalink }}"{% if is_overview %} aria-current="page"{% endif %}>Overview</a></li>{% if pkg.extra.nav_tree is defined %}
+      </ul>
+      {% include "partials/docs-tree.html" %}{% elif pkg.extra.nav_groups is defined %}
       </ul>
       {% for group in pkg.extra.nav_groups %}
         {% set group_id = loop.index %}
@@ -46,14 +48,21 @@
         <li><span aria-current="page">Docs</span></li>
         {% else %}
         <li><a href="{{ pkg.permalink }}">Docs</a></li>
-        <li><span aria-current="page">{{ doc.title }}</span></li>
+        {% if doc.extra.parent_section is defined %}<li><a href="{{ doc.extra.parent_section.url }}">{{ doc.extra.parent_section.title }}</a></li>
+        {% endif %}<li><span aria-current="page">{{ doc.title }}</span></li>
         {% endif %}
       </ol>
     </nav>
     <h1 class="doc-title" data-pagefind-meta="title">{{ doc.title }}</h1>
     {{ <package_header meta={meta} url={home.permalink} overview={is_overview} /> }}
     <article class="prose" data-pagefind-body data-pagefind-filter="package:{{ meta.name }}">
-      {{ doc.content | safe }}
+      {{ doc.content | safe }}{% if doc.extra.section_pages is defined and doc.extra.section_pages %}
+      <h2>In this section</h2>
+      <ul class="doc-list" role="list">
+        {% for p in doc.extra.section_pages %}
+        <li><a href="{{ p.url }}"><span class="doc-list__title">{{ p.title }}</span><span class="doc-list__text">{{ p.description }}</span></a></li>
+        {% endfor %}
+      </ul>{% endif %}
     </article>
     <footer class="doc-foot">
       <p class="doc-foot__source">
@@ -61,7 +70,12 @@
         · <a href="{{ doc.extra.twin }}">Markdown</a>
         · Updated {{ doc.extra.updated }}
       </p>
-      {% if not is_overview %}
+      {% if pkg.extra.nav_tree is defined %}
+      <nav class="pager" aria-label="Previous and next page">
+        {% if doc.extra.prev_page is defined %}<a class="pager__prev" href="{{ doc.extra.prev_page.url }}"><span>Previous</span>{{ doc.extra.prev_page.title }}</a>{% endif %}
+        {% if doc.extra.next_page is defined %}<a class="pager__next" href="{{ doc.extra.next_page.url }}"><span>Next</span>{{ doc.extra.next_page.title }}</a>{% endif %}
+      </nav>
+      {% elif not is_overview %}
       <nav class="pager" aria-label="Previous and next page">
         {% if doc.lower %}<a class="pager__prev" href="{{ doc.lower.permalink }}"><span>Previous</span>{{ doc.lower.title }}</a>{% else %}<a class="pager__prev" href="{{ pkg.permalink }}"><span>Previous</span>Overview</a>{% endif %}
         {% if doc.higher %}<a class="pager__next" href="{{ doc.higher.permalink }}"><span>Next</span>{{ doc.higher.title }}</a>{% endif %}

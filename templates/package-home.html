@@ -17,6 +17,7 @@
 {{ <jsonld graph={graph} /> }}
 {% endblock head %}
 
+{% block search_scope %} data-search-package="{{ section.extra.name }}"{% endblock search_scope %}
 {% block issues_url %}{{ section.extra.issues_url }}{% endblock issues_url %}
 {% block disclaimer %}{% if section.extra.laravel %}{% include "partials/laravel-disclaimer.html" %}{% endif %}{% endblock disclaimer %}
 
@@ -32,7 +33,7 @@
       </p>
       <h1 class="pkg-hero__name" data-pagefind-meta="title">{{ meta.name }}</h1>
       <p class="pkg-hero__tagline">{% if meta.tagline_html %}{{ meta.tagline_html | safe }}{% else %}{{ meta.summary }}{% endif %}</p>
-      {% if meta.lead_html %}<p class="pkg-hero__lead" data-pagefind-body>{{ meta.lead_html | safe }}</p>{% endif %}
+      {% if meta.lead_html %}<p class="pkg-hero__lead" data-pagefind-body data-pagefind-filter="package:{{ meta.name }}">{{ meta.lead_html | safe }}</p>{% endif %}
       <p class="pkg-hero__actions">
         <a class="button button--primary" href="{{ docs.permalink }}">Read the docs</a>
         <a class="button" href="{{ meta.repo_url }}">Source on GitHub</a>{% if meta.has_cookbook is defined %}
@@ -156,9 +157,14 @@
     <h2 id="docs-title" class="pkg-section__title">Documentation</h2>
     <ul class="doc-list">
       <li><a href="{{ docs.permalink }}"><span class="doc-list__title">Overview</span><span class="doc-list__text">{{ docs.description }}</span></a></li>
-      {% for p in docs.pages %}
-      <li><a href="{{ p.permalink }}"><span class="doc-list__title">{{ p.title }}</span><span class="doc-list__text">{{ p.description }}</span></a></li>
+      {% if docs.extra.nav_tree is defined %}{% for group in docs.extra.nav_tree %}
+      {% for p in group.items %}
+      <li><a href="{{ p.url }}"><span class="doc-list__title">{{ p.title }}</span><span class="doc-list__text">{{ p.description }}</span></a></li>
       {% endfor %}
+      {% endfor %}
+      {% else %}{% for p in docs.pages %}
+      <li><a href="{{ p.permalink }}"><span class="doc-list__title">{{ p.title }}</span><span class="doc-list__text">{{ p.description }}</span></a></li>
+      {% endfor %}{% endif %}
     </ul>
   </section>
 </main>

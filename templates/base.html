@@ -88,7 +88,7 @@
     </div>
   </footer>
 
-  <dialog class="search" data-search aria-label="Search the docs">
+  <dialog class="search" data-search aria-label="Search the docs"{% block search_scope %}{% endblock search_scope %}>
     <form class="search__form" method="dialog" role="search">
       <svg viewBox="0 0 20 20" aria-hidden="true" width="18" height="18"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m13 13 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <input class="search__input" type="search" name="q" placeholder="Search the docs" autocomplete="off" spellcheck="false" aria-label="Search the docs" aria-controls="search-results" data-search-input>

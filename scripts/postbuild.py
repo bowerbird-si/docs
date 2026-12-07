@@ -157,6 +157,9 @@ def write_headers(manifest: dict, base: str) -> None:
         "  Content-Type: text/plain; charset=utf-8",
         "",
     ]
+    if any("/" in page["page"] for pkg in manifest["packages"] for page in pkg["pages"]):
+        rules += ["/:package/docs/:section/:page.md",
+                  f'  Link: <{base}/:package/docs/:section/:page/>; rel="canonical"', ""]
     for pkg in manifest["packages"]:
         rules += [f"/{pkg['slug']}.md", f"  Link: <{base}/{pkg['slug']}/>; rel=\"canonical\"", ""]
     # The project's pages.dev hosts are copies of the site: keep them out of search indexes.

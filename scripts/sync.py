@@ -609,6 +609,19 @@ def toml_str(value: str) -> str:
     return json.dumps(value, ensure_ascii=False)
 
 
+def markdown_text(value: str) -> str:
+    return re.sub(r"([\\`*_\[\]<>~&])", r"\\\1", value)
+
+
+def nav_toml(value: dict | list | str) -> str:
+    """Serialize navigation data (plain strings, arrays and inline tables) for Zola extras."""
+    if isinstance(value, dict):
+        return "{ " + ", ".join(f"{key} = {nav_toml(item)}" for key, item in value.items()) + " }"
+    if isinstance(value, list):
+        return "[" + ", ".join(map(nav_toml, value)) + "]"
+    return toml_str(value)
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # Rewriting one document
 
@@ -616,7 +629,7 @@ def toml_str(value: str) -> str:
 @dataclass
 class Doc:
     rel: str            # path inside the repository, e.g. docs/dates.md
-    page: str           # "" for the package overview, else the page slug
+    page: str           # "" for the docs overview, else a slug or section/slug
     title: str = ""
     description: str = ""
     lead: str = ""      # the whole first paragraph as plain text; description is its search-length summary
@@ -629,11 +642,14 @@ class Doc:
 class Rewriter:
     """Resolves one package's links against its checkout and the site's page map."""
 
-    def __init__(self, package: Package, checkout: Path, base_url: str, pages: dict[str, str]):
+    def __init__(self, package: Package, checkout: Path, base_url: str, pages: dict[str, str],
+                 *, section_indexes: dict[str, str] | None = None):
         self.package = package
         self.checkout = checkout
         self.base_url = base_url.rstrip("/")
         self.pages = pages  # repository path -> page slug ("" for the overview)
+        self.section_indexes = section_indexes or {}
+        self.sections = {pages[index] for index in self.section_indexes.values()}
         self.assets: set[str] = set()
         self.errors: list[str] = []
         self.anchors: dict[str, set[str]] = {}
@@ -644,7 +660,7 @@ class Rewriter:
         return self.base_url + path if absolute else path
 
     def zola_ref(self, page: str) -> str:
-        return f"@/{self.package.slug}/docs/" + (f"{page}.md" if page else "_index.md")
+        return f"@/{self.package.slug}/docs/" + doc_target(page, self.sections)
 
     def github_url(self, path: str) -> str:
         kind = "tree" if (self.checkout / path).is_dir() else "blob"
@@ -679,6 +695,7 @@ class Rewriter:
         if full.is_symlink():
             self.errors.append(f"{source}: link {raw!r} points at a symlink")
             return target
+        resolved = self.section_indexes.get(resolved, resolved)
         if resolved in self.pages:
             if fragment:
                 self.fragments.add((source, resolved, unquote(fragment)))
@@ -690,11 +707,15 @@ class Rewriter:
             return f"<{out}>" if wrapped else out
         docs_prefix = self.package.docs_dir + "/"
         if resolved.startswith(docs_prefix) and resolved.endswith(".md"):
+            index = posixpath.join(posixpath.dirname(resolved), "index.md")
+            if resolved.endswith("/index.md"):
+                index = docs_prefix + "index.md"
             self.errors.append(f"{source}: link to {resolved}, which is not a published page (link it from "
-                               f"{docs_prefix}index.md or list it in extra_pages)")
+                               f"{index} or list it in extra_pages)")
             return target
-        if resolved.startswith(docs_prefix) and Path(resolved).suffix.lower() in ASSET_EXTENSIONS and full.is_file():
-            asset = resolved[len(docs_prefix):]
+        asset = resolved.removeprefix(docs_prefix)
+        if (resolved.startswith(docs_prefix) and not hidden_doc_path(Path(asset))
+                and Path(resolved).suffix.lower() in ASSET_EXTENSIONS and full.is_file()):
             self.assets.add(asset)
             out = (f"{self.base_url}/{self.package.slug}/docs/{asset}" if absolute
                    else f"@/{self.package.slug}/docs/{asset}") + suffix
@@ -956,7 +977,24 @@ def check_site_links(package: Package, checkout: Path, pages: dict[str, str], ca
 # One package
 
 
-def nav_groups(index_text: str, docs_dir: str, available: set[str]) -> tuple[bool, list[tuple[str, list[str]]]]:
+def doc_target(page: str, sections: set[str]) -> str:
+    if not page:
+        return "_index.md"
+    return f"{page}/_index.md" if page in sections else f"{page}.md"
+
+
+def hidden_doc_path(path: Path) -> bool:
+    return any(part.startswith(("_", ".")) for part in path.parts)
+
+
+def section_index_paths(docs_dir: str, paths: set[str]) -> dict[str, str]:
+    return {posixpath.dirname(path): path for path in paths
+            if path.startswith(docs_dir + "/") and path.removeprefix(docs_dir + "/").count("/") == 1
+            and path.endswith("/index.md")}
+
+
+def nav_groups(index_text: str, docs_dir: str, available: set[str], section_indexes: dict[str, str] | None = None
+               ) -> tuple[bool, list[tuple[str, list[str]]]]:
     """Whether the index uses H2s, plus the nonempty groups of paths and their safe HTML labels."""
     groups: list[tuple[str, list[str]]] = [("", [])]
     seen: set[str] = set()
@@ -972,10 +1010,108 @@ def nav_groups(index_text: str, docs_dir: str, available: set[str]) -> tuple[boo
             if not target or SCHEME_RE.match(target):
                 continue
             path = posixpath.normpath(posixpath.join(docs_dir, target))
+            if section_indexes:
+                path = section_indexes.get(path, path)
             if path in available and path not in seen:
                 groups[-1][1].append(path)
                 seen.add(path)
     return len(groups) > 1, [(label, paths) for label, paths in groups if paths]
+
+
+def ordered_index(package: Package, checkout: Path, index: str, children: set[str], extras: list[str],
+                  section_indexes: dict[str, str] | None = None
+                  ) -> tuple[bool, list[tuple[str, list[str]]], list[str]]:
+    folder = posixpath.dirname(index)
+    grouped, groups = nav_groups((checkout / index).read_text(), folder, children, section_indexes)
+    listed = {rel for _, paths in groups for rel in paths}
+    trailing = list(dict.fromkeys(rel for rel in extras if rel in children and rel not in listed))
+    unlisted = sorted(children - listed - set(trailing))
+    if unlisted:
+        raise SyncError(f"{package.slug}: pages not linked from {index}: {', '.join(unlisted)} "
+                        "(link them, or list them in extra_pages or exclude)")
+    return grouped, groups, trailing
+
+
+def page_slug(package: Package, name: str, kind: str) -> str:
+    slug = name.lower()
+    if slug in {"changelog", "index"} or not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", slug):
+        raise SyncError(f"{package.slug}: {kind} name {slug!r} is reserved or not URL-safe")
+    return slug
+
+
+def scan_docs(package: Package, checkout: Path, docs: Path) -> set[str]:
+    available = set()
+    for path in sorted(docs.rglob("*")):
+        relative = path.relative_to(docs)
+        if hidden_doc_path(relative):
+            continue  # drafts and notes are never published
+        rel = path.relative_to(checkout).as_posix()
+        if path.is_symlink():
+            raise SyncError(f"{package.slug}: {rel} is a symlink; package docs must be regular files")
+        if path.suffix == ".md" and path.is_file():
+            if len(relative.parts) > 2:
+                raise SyncError(f"{package.slug}: {rel}: docs support only one level of sections")
+            if relative.as_posix() not in package.exclude:
+                available.add(rel)
+    return available
+
+
+def doc_navigation(package: Package, checkout: Path, available: set[str]):
+    """Return the flat source-to-URL map in reading order and each index's navigation groups."""
+    root = package.docs_dir
+    index = f"{root}/index.md"
+    if index not in available:
+        raise SyncError(f"{package.slug}: {index} is required (the package overview and its navigation)")
+    section_indexes = section_index_paths(root, available)
+    section_rels = set(section_indexes.values())
+    top = {rel for rel in available if posixpath.dirname(rel) == root} - {index}
+    children: dict[str, set[str]] = {}
+    for rel in available - top - {index}:
+        children.setdefault(posixpath.dirname(rel), set()).add(rel)
+    for folder in sorted(children.keys() - section_indexes.keys()):
+        raise SyncError(f"{package.slug}: {folder}/index.md is required for a docs section")
+
+    extras = []
+    for extra in package.extra_pages:
+        rel = f"{root}/{extra}"
+        if rel not in available:
+            raise SyncError(f"{package.slug}: extra_pages entry {extra!r} does not exist")
+        extras.append(rel)
+
+    slugs = {}
+    for rel in sorted(top | section_rels):
+        is_section = rel in section_rels
+        name = Path(rel).parent.name if is_section else Path(rel).stem
+        slugs[rel] = page_slug(package, name, "section" if is_section else "page")
+    by_slug = {}
+    for rel, slug in slugs.items():
+        if slug in by_slug:
+            raise SyncError(f"{package.slug}: docs URL collision between {by_slug[slug]} and {rel} ({slug}/)")
+        by_slug[slug] = rel
+
+    grouped, groups, trailing = ordered_index(package, checkout, index, set(slugs), extras, section_indexes)
+    ordered = [rel for _, paths in groups for rel in paths] + trailing
+    pages = {index: ""}
+    sections = {}
+    for rel in ordered:
+        slug = slugs[rel]
+        pages[rel] = slug
+        if rel not in section_rels:
+            continue
+        _, subgroups, extra_children = ordered_index(package, checkout, rel,
+                                                     children[posixpath.dirname(rel)] - {rel}, extras)
+        if extra_children:
+            subgroups.append(("", extra_children))
+        sections[rel] = subgroups
+        sub_slugs = set()
+        for _, paths in subgroups:
+            for child in paths:
+                sub_slug = page_slug(package, Path(child).stem, "page")
+                if sub_slug in sub_slugs:
+                    raise SyncError(f"{package.slug}: {child}: docs URL collision ({slug}/{sub_slug}/)")
+                sub_slugs.add(sub_slug)
+                pages[child] = f"{slug}/{sub_slug}"
+    return pages, grouped, groups, trailing, sections
 
 
 def build_package(package: Package, checkout: Path, base_url: str, *, content_root: Path = CONTENT,
@@ -986,49 +1122,20 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
     docs = checkout / package.docs_dir
     if not docs.is_dir() or docs.is_symlink():
         raise SyncError(f"{package.slug}: {package.docs_dir}/ is missing at {package.ref[:12]}")
-    available: set[str] = set()
-    for path in sorted(docs.rglob("*")):
-        rel = path.relative_to(checkout).as_posix()
-        if any(part.startswith(("_", ".")) for part in path.relative_to(docs).parts):
-            continue  # _drafts/, _notes.md, .github/: never published; links to them go to GitHub
-        if path.is_symlink():
-            raise SyncError(f"{package.slug}: {rel} is a symlink; package docs must be regular files")
-        if path.suffix == ".md" and path.is_file():
-            if path.parent != docs:
-                raise SyncError(f"{package.slug}: {rel}: nested docs folders are not supported yet")
-            if path.name not in package.exclude:
-                available.add(rel)
-    index_rel = f"{package.docs_dir}/index.md"
-    if index_rel not in available:
-        raise SyncError(f"{package.slug}: {index_rel} is required (the package overview and its navigation)")
-    grouped, groups = nav_groups((checkout / index_rel).read_text(), package.docs_dir, available - {index_rel})
-    ordered = [rel for _, paths in groups for rel in paths]
+    pages, grouped, groups, trailing, sections = doc_navigation(package, checkout, scan_docs(package, checkout, docs))
     group_by_path = {rel: i for i, (_, paths) in enumerate(groups, 1) for rel in paths} if grouped else {}
-    for extra in package.extra_pages:
-        rel = f"{package.docs_dir}/{extra}"
-        if rel not in available:
-            raise SyncError(f"{package.slug}: extra_pages entry {extra!r} does not exist")
-        if rel not in ordered:
-            ordered.append(rel)
-    unlisted = sorted(available - set(ordered) - {index_rel})
-    if unlisted:
-        raise SyncError(f"{package.slug}: pages not linked from {index_rel}: {', '.join(unlisted)} "
-                        "(link them, or list them in extra_pages or exclude)")
-    pages = {index_rel: ""}
-    for rel in ordered:
-        slug = Path(rel).stem.lower()
-        if slug in {"changelog", "index"} or not re.match(r"^[a-z0-9][a-z0-9-_]*$", slug):
-            raise SyncError(f"{package.slug}: page name {slug!r} is reserved or not URL-safe")
-        pages[rel] = slug
+    section_index_by_dir = {posixpath.dirname(rel): rel for rel in sections}
     changelog_rel = None
     if package.changelog:
         changelog_rel = posixpath.normpath(package.changelog)
         if not (checkout / changelog_rel).is_file() or (checkout / changelog_rel).is_symlink():
             raise SyncError(f"{package.slug}: changelog {package.changelog} is missing")
+        if changelog_rel in pages:
+            raise SyncError(f"{package.slug}: changelog {changelog_rel} is already a docs page")
         pages[changelog_rel] = "changelog"
 
     check_highlight_languages(package, checkout, pages)
-    rewriter = Rewriter(package, checkout, base_url, pages)
+    rewriter = Rewriter(package, checkout, base_url, pages, section_indexes=section_index_by_dir)
     docs_out: list[Doc] = []
     for weight, (rel, page) in enumerate(pages.items()):
         doc = Doc(rel=rel, page=page, weight=weight)
@@ -1161,17 +1268,50 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
         "url": f"{base_url}/{package.slug}/", "twin": f"{base_url}/{package.slug}.md",
         "source_url": package.web_url,
     }]
+    docs_by_rel = {doc.rel: doc for doc in docs_out}
+
+    def nav_item(rel: str) -> dict:
+        item = docs_by_rel[rel]
+        return {"title": item.title, "url": docs_path(package.slug, item.page),
+                "description": item.description or package.summary}
+
+    def nav_tree(rows: list[tuple[str, list[str]]]) -> list[dict]:
+        return [{"label_html": label, "items": [
+            dict(nav_item(rel), groups=nav_tree(sections[rel])) if rel in sections else nav_item(rel)
+            for rel in paths
+        ]} for label, paths in rows]
+
+    if changelog_rel:
+        trailing.append(changelog_rel)
+    tree = nav_tree(groups + ([("", trailing)] if trailing else [])) if sections else []
     for doc in docs_out:
         source_url = rewriter.github_url(doc.rel)
         description = doc.description or package.summary
         front = ["+++", f"title = {toml_str(doc.title)}", f"description = {toml_str(description)}"]
-        if doc.page == "":
+        if not doc.page or doc.rel in sections:
             front += ['sort_by = "weight"', 'template = "package.html"', 'page_template = "package-page.html"']
         else:
             front += [f"updated = {updated}", f"weight = {doc.weight}"]
         front += ["[extra]", *common, f"source_url = {toml_str(source_url)}",
                   f"twin = {toml_str(twin_path(package.slug, doc.page))}"]
-        if doc.page == "" and grouped:
+        section_pages = []
+        if sections:
+            if not doc.page:
+                front.append(f"nav_tree = {nav_toml(tree)}")
+            if doc.rel in sections:
+                section_pages = [nav_item(rel) for _, paths in sections[doc.rel] for rel in paths]
+                front.append(f"section_pages = {nav_toml(section_pages)}")
+            elif "/" in doc.page:
+                parent = section_index_by_dir[posixpath.dirname(doc.rel)]
+                front.append(f"parent_section = {nav_toml(nav_item(parent))}")
+            if doc.weight > 0:
+                prev = nav_item(docs_out[doc.weight - 1].rel)
+                if doc.weight == 1:
+                    prev["title"] = "Overview"
+                front.append(f"prev_page = {nav_toml(prev)}")
+            if doc.weight + 1 < len(docs_out):
+                front.append(f"next_page = {nav_toml(nav_item(docs_out[doc.weight + 1].rel))}")
+        elif doc.page == "" and grouped:
             if not groups:
                 front.append("nav_groups = []")
             for label, _ in groups:
@@ -1179,8 +1319,14 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
         elif doc.rel in group_by_path:
             front.append(f"nav_group = {group_by_path[doc.rel]}")
         front.append("+++")
-        target = out_dir / ("_index.md" if doc.page == "" else f"{doc.page}.md")
+        target = out_dir / doc_target(doc.page, rewriter.sections)
+        target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text("\n".join(front) + "\n\n" + doc.zola_body)
+        if section_pages:
+            doc.twin_body += "\n## In this section\n\n" + "\n".join(
+                f"- [{markdown_text(item['title'])}]({base_url}{item['url']}) — {markdown_text(item['description'])}"
+                for item in section_pages
+            ) + "\n"
         write_twin(package, doc, description, source_url, base_url, facts, build_root, parity_summary)
         manifest_pages.append({
             "page": doc.page or "overview", "title": doc.title, "description": description,

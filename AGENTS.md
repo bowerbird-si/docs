@@ -11,7 +11,7 @@ The generator choice is recorded in [docs/decisions/0001-static-site-generator.m
 | Path | What |
 | --- | --- |
 | `packages.toml` | The public catalog of approved packages and their pinned commits. |
-| `scripts/sync.py` | Fetches each package at its pinned commit and writes its home page (`content/<slug>/_index.md`, from the package's `docs/home.toml`), its docs (`content/<slug>/docs/`, from `docs/*.md`) and the Markdown twins |
+| `scripts/sync.py` | Fetches each package at its pinned commit and writes its home page (`content/<slug>/_index.md`, from the package's `docs/home.toml`), its docs (`content/<slug>/docs/`, from `docs/`) and the Markdown twins |
 | `scripts/facts.py` | Each package's facts (latest release, maintenance, framework range, MSRV, licence, links), read from its files at the pinned commit and checked against the catalog |
 | `scripts/build.sh` | sync → Zola → twins, `llms.txt`, `_headers` → Pagefind → strict checks (`scripts/postbuild.py`) |
 | `scripts/check.sh` | Everything a PR needs: unit tests, the publish-gate test, syntax, a strict production build |
@@ -28,8 +28,10 @@ The generator choice is recorded in [docs/decisions/0001-static-site-generator.m
 | `/<slug>/` | The package's home page: tagline, install, features, examples, credits, the docs index | `docs/home.toml` (optional; without it the catalog entry) |
 | `/<slug>/docs/` | The docs overview, the entry point of the docs | `docs/index.md`; its links set the navigation order |
 | `/<slug>/docs/<page>/` | One docs page | `docs/<page>.md` |
+| `/<slug>/docs/<section>/` | Section overview and its page list | `docs/<section>/index.md` |
+| `/<slug>/docs/<section>/<page>/` | A page in a section | `docs/<section>/<page>.md` |
 | `/<slug>/docs/changelog/` | The changelog | `CHANGELOG.md` (when `changelog` is set) |
-| `/<slug>.md`, `/<slug>/docs.md`, `/<slug>/docs/<page>.md` | Markdown twins, linked from `llms.txt` | |
+| `/<slug>.md`, `/<slug>/docs.md`, `/<slug>/docs/<page>.md` | Markdown twins, linked from `llms.txt` (section overview is `docs/<section>.md`; children are `docs/<section>/<page>.md`) | |
 
 The optional `/start/` uses the ordinary site-page template. The `/cookbook/` intro lives at
 `content/cookbook/_index.md`. A recipe in `content/cookbook/<slug>.md` uses normal Markdown with TOML
@@ -39,6 +41,15 @@ Use versions from the public catalog's current release line: the same minor befo
 major after that. Preview-only packages cannot be used in recipes.
 
 Files and folders in `docs/` whose name starts with `_` or `.` (drafts, notes) are never published.
+
+### Sections
+
+For larger docs, add a folder such as `docs/examples/` with its own `index.md` and pages. Link to it
+from `docs/index.md` as `examples/index.md` or `examples/`. Each index orders its own entries by link
+order and can use H2 headings to group them. The section overview also lists its pages with their
+descriptions. Do not nest sections or reuse a top-level page name as a section name. To publish an
+unlinked page, list its path relative to `docs/` in `extra_pages` (for example, `examples/quickstart.md`).
+
 
 ## Rules
 

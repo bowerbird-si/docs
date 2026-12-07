@@ -312,6 +312,189 @@ class NavigationTest(unittest.TestCase):
         self.assertEqual(sync.nav_groups(index, "docs", {"docs/a.md"}), (True, [("", ["docs/a.md"])]))
 
 
+class SectionNavigationTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.checkout = self.root / "fixture"
+        self.content = self.root / "content"
+        self.build_root = self.root / "build"
+        self.package = package(ecosystem="tool")
+        self.base = "https://example.invalid"
+        self.write("LICENSE", "MIT License\n")
+        self.write("docs/index.md", self.doc("Fixture", """
+## Start here
+
+[Setup](setup.md)
+[Guide
+overview](<guide/index.md>)
+
+## More
+
+[Examples](examples/)
+[Reference](reference.md)
+"""))
+        self.write("docs/setup.md", self.doc("Setup", "\nRead the [first step](guide/first.md#steps).\n"))
+        self.write("docs/guide/index.md", self.doc("Guide", """
+## Basic `tasks`
+
+[Second](second.md)
+[First](first.md)
+
+## More tasks
+
+[Third](third.md)
+"""))
+        self.write("docs/guide/second.md", self.doc("Second", "\nSee [Setup](../setup.md).\n"))
+        self.write("docs/guide/first.md", self.doc("First", """
+## Steps
+
+See the [example
+output](<../examples/sample.md#output>) and the [examples overview](../examples/).
+"""))
+        self.write("docs/guide/third.md", self.doc("Third"))
+        self.write("docs/examples/index.md", self.doc("Examples", "\n[Sample](sample.md)\n"))
+        self.write("docs/examples/sample.md", self.doc("Sample", "\n## Output\n\nExample output.\n"))
+        self.write("docs/reference.md", self.doc("Reference"))
+        self.write("docs/_draft/deep/notes.md", self.doc("Draft"))
+        self.write("docs/guide/.hidden/notes.md", self.doc("Hidden"))
+        self.write("docs/guide/_draft.md", self.doc("Draft"))
+
+    def write(self, rel, text):
+        target = self.checkout / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text)
+
+    def doc(self, title, body=""):
+        return f"# {title}\n\nThis page explains how to work with the example package.\n{body}"
+
+    def build(self, **kwargs):
+        return sync.build_package(self.package, self.checkout, self.base, content_root=self.content,
+                                  build_root=self.build_root, check_registry=False, **kwargs)
+
+    def front(self, name):
+        return tomllib.loads((self.content / "demo/docs" / name).read_text().split("+++", 2)[1])["extra"]
+
+    def test_nav_and_pager_follow_both_index_levels(self):
+        built = self.build()
+        tree = self.front("_index.md")["nav_tree"]
+        self.assertEqual([[p["title"] for p in group["items"]] for group in tree],
+                         [["Setup", "Guide"], ["Examples", "Reference"]])
+        guide = tree[0]["items"][1]
+        self.assertEqual([group["label_html"] for group in guide["groups"]],
+                         ["Basic <code>tasks</code>", "More tasks"])
+        self.assertEqual([[p["title"] for p in group["items"]] for group in guide["groups"]],
+                         [["Second", "First"], ["Third"]])
+        self.assertEqual([p["page"] for p in built["pages"]], [
+            "home", "overview", "setup", "guide", "guide/second", "guide/first", "guide/third",
+            "examples", "examples/sample", "reference",
+        ])
+        for name, prev, nxt in [
+            ("_index.md", None, "Setup"),
+            ("setup.md", "Overview", "Guide"),
+            ("guide/_index.md", "Setup", "Second"),
+            ("guide/third.md", "First", "Examples"),
+            ("examples/_index.md", "Third", "Sample"),
+            ("examples/sample.md", "Examples", "Reference"),
+            ("reference.md", "Sample", None),
+        ]:
+            with self.subTest(page=name):
+                extra = self.front(name)
+                self.assertEqual(extra.get("prev_page", {}).get("title"), prev)
+                self.assertEqual(extra.get("next_page", {}).get("title"), nxt)
+        self.assertEqual(self.front("guide/first.md")["parent_section"]["url"], "/demo/docs/guide/")
+
+    def test_section_listing_is_template_data_and_a_list_in_the_twin(self):
+        self.build()
+        pages = self.front("guide/_index.md")["section_pages"]
+        self.assertEqual([p["title"] for p in pages], ["Second", "First", "Third"])
+        self.assertEqual(pages[0]["description"], "This page explains how to work with the example package.")
+        docs = self.build_root / "twins/demo/docs"
+        overview = (docs / "guide.md").read_text()
+        self.assertIn("## In this section\n", overview)
+        self.assertIn(f"- [Second]({self.base}/demo/docs/guide/second/) — {pages[0]['description']}", overview)
+        self.assertTrue((docs / "guide/second.md").is_file())
+        self.assertNotIn("In this section", (self.content / "demo/docs/guide/_index.md").read_text())
+
+    def test_relative_and_wrapped_links_between_sections_and_flat_pages(self):
+        self.build()
+        out = self.content / "demo/docs"
+        self.assertIn("[examples overview](@/demo/docs/examples/_index.md)", (out / "guide/first.md").read_text())
+        self.assertIn("output](<@/demo/docs/examples/sample.md#output>)", (out / "guide/first.md").read_text())
+        self.assertIn("[Setup](@/demo/docs/setup.md)", (out / "guide/second.md").read_text())
+        self.assertIn("[first step](@/demo/docs/guide/first.md#steps)", (out / "setup.md").read_text())
+
+    def test_bad_cross_section_anchor(self):
+        self.write("docs/guide/first.md", self.doc("First",
+                   "\n## Steps\n\n[Missing](../examples/sample.md#missing)\n"))
+        with self.assertRaisesRegex(sync.SyncError, "docs/examples/sample.md#missing points at a missing anchor"):
+            self.build()
+
+    def test_deep_markdown_is_rejected(self):
+        self.write("docs/guide/deep/index.md", self.doc("Deep"))
+        with self.assertRaisesRegex(sync.SyncError, "docs/guide/deep/index.md: docs support only one level"):
+            self.build()
+
+    def test_section_requires_index(self):
+        self.write("docs/other/page.md", self.doc("Other"))
+        with self.assertRaisesRegex(sync.SyncError, "docs/other/index.md is required"):
+            self.build()
+
+    def test_page_and_section_cannot_share_slug(self):
+        self.write("docs/GUIDE.md", self.doc("Other guide"))
+        with self.assertRaisesRegex(sync.SyncError, "docs URL collision between docs/GUIDE.md and docs/guide/index.md"):
+            self.build()
+
+    def test_section_extra_and_unlisted_checks_use_its_own_index(self):
+        self.write("docs/guide/extra.md", self.doc("Extra"))
+        with self.assertRaisesRegex(sync.SyncError, "not linked from docs/guide/index.md: docs/guide/extra.md"):
+            self.build()
+        self.package.extra_pages = ["guide/extra.md"]
+        self.build()
+        self.assertEqual(self.front("guide/_index.md")["section_pages"][-1]["title"], "Extra")
+        self.assertEqual(self.front("guide/extra.md")["next_page"]["title"], "Examples")
+
+    def test_excluded_section_page_is_not_published_or_linkable(self):
+        self.package.exclude = ["guide/third.md"]
+        with self.assertRaisesRegex(sync.SyncError, "docs/guide/third.md, which is not a published page"):
+            self.build()
+
+    def test_check_package_accepts_sections(self):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            rc = sync.check_package([str(self.checkout), "--slug", "demo", "--ecosystem", "tool", "--json"])
+        self.assertEqual(rc, 0, out.getvalue())
+        result = json.loads(out.getvalue())
+        self.assertIn("guide/first", [page["page"] for page in result["pages"]])
+
+    def test_install_and_release_guards_include_nested_pages(self):
+        self.package = package(artifacts=["demo-crate"], ecosystem="rust")
+        self.write("Cargo.toml", '[package]\nname = "demo-crate"\nversion = "0.1.0"\nlicense = "MIT"\n')
+        self.write("docs/guide/third.md", self.doc("Third", "\n```sh\ncargo add demo-crate\n```\n"))
+        with self.assertRaisesRegex(sync.SyncError, "docs/guide/third.md:.*cargo add demo-crate"):
+            self.build()
+        self.package.status = "alpha"
+        self.package.changelog = "CHANGELOG.md"
+        self.write("CHANGELOG.md", "# Changelog\n\n## [0.1.0] - 2026-01-01\n\n- Demo release.\n")
+        self.write("docs/guide/third.md", self.doc("Third", "\nThe package is pre-release.\n"))
+        with self.assertRaisesRegex(sync.SyncError, "docs/guide/third.md:.*Update the wording"):
+            self.build()
+
+    def test_check_package_checks_nested_code_languages_and_site_links(self):
+        args = [str(self.checkout), "--slug", "demo", "--ecosystem", "tool", "--json"]
+        for body, expected in (
+                ("\n```env\nKEY=value\n```\n", "Use `dotenv` instead."),
+                ("\nSee [a package](https://oss.bowerbird.si/imaginary-package/).\n", "unknown site segment")):
+            with self.subTest(expected=expected):
+                self.write("docs/guide/third.md", self.doc("Third", body))
+                out = io.StringIO()
+                with redirect_stdout(out):
+                    self.assertEqual(sync.check_package(args), 1)
+                self.assertIn("docs/guide/third.md", out.getvalue())
+                self.assertIn(expected, out.getvalue())
+
+
 class CatalogTest(unittest.TestCase):
     def test_catalog_rejects_bad_entries(self):
         good = {

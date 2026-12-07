@@ -102,7 +102,9 @@ const results = document.querySelector("[data-search-results]");
 const status = document.querySelector("[data-search-status]");
 let pagefind = null;
 let selected = -1;
-let lastQuery = "";
+const searchPackage = dialog?.dataset.searchPackage;
+let allPackages;
+let searchRequest = 0;
 
 async function loadPagefind() {
   if (pagefind) return pagefind;
@@ -158,18 +160,19 @@ function select(index) {
 }
 
 async function runSearch(query) {
-  lastQuery = query;
+  const request = ++searchRequest;
+  const options = searchPackage && !allPackages.checked ? { filters: { package: searchPackage } } : {};
   if (!query.trim()) {
     results.replaceChildren();
     status.textContent = "";
     return;
   }
   const pf = await loadPagefind();
-  if (!pf) return;
-  const search = await pf.debouncedSearch(query, {}, 120);
-  if (search === null || query !== lastQuery) return;
+  if (!pf || request !== searchRequest) return;
+  const search = await pf.debouncedSearch(query, options, 120);
+  if (search === null || request !== searchRequest) return;
   const top = await Promise.all(search.results.slice(0, 8).map((r) => r.data()));
-  if (query !== lastQuery) return;
+  if (request !== searchRequest) return;
   selected = -1;
   status.textContent = top.length ? "" : `No results for “${query}”.`;
   results.replaceChildren(...top.map((item) => {
@@ -187,6 +190,23 @@ async function runSearch(query) {
 }
 
 if (dialog) {
+  if (searchPackage) {
+    input.placeholder = `Search ${searchPackage}`;
+    input.setAttribute("aria-label", input.placeholder);
+    const scope = document.createElement("label");
+    scope.className = "search__scope";
+    allPackages = document.createElement("input");
+    allPackages.type = "checkbox";
+    scope.append(allPackages, "Search all packages");
+    status.before(scope);
+    allPackages.addEventListener("change", () => {
+      input.placeholder = allPackages.checked ? "Search the docs" : `Search ${searchPackage}`;
+      input.setAttribute("aria-label", input.placeholder);
+      results.replaceChildren();
+      status.textContent = "";
+      runSearch(input.value);
+    });
+  }
   document.querySelectorAll("[data-search-open]").forEach((b) => b.addEventListener("click", openSearch));
   document.addEventListener("keydown", (event) => {
     const typing = event.target instanceof HTMLElement && event.target.closest("input, textarea, [contenteditable]");
