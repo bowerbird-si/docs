@@ -628,6 +628,7 @@ a:has(> code:only-child) { text-decoration: none; }
 .doc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 .doc-list a { display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); text-decoration: none; }
 .doc-list a:hover { border-color: var(--brand); }
+.prose .doc-list li + li { margin-top: 0; }
 .doc-list__title { font-weight: 600; }
 .doc-list__text { color: var(--ink-muted); font-size: 0.88rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .pkg-related .doc-list { overflow-wrap: anywhere; }

@@ -57,8 +57,8 @@
     {{ <package_header meta={meta} url={home.permalink} overview={is_overview} /> }}
     <article class="prose" data-pagefind-body data-pagefind-filter="package:{{ meta.name }}">
       {{ doc.content | safe }}{% if doc.extra.section_pages is defined and doc.extra.section_pages %}
-      <h2>In this section</h2>
-      <ul class="doc-list" role="list">
+      <h2 data-pagefind-ignore>In this section</h2>
+      <ul class="doc-list" role="list" data-pagefind-ignore>
         {% for p in doc.extra.section_pages %}
         <li><a href="{{ p.url }}"><span class="doc-list__title">{{ p.title }}</span><span class="doc-list__text">{{ p.description }}</span></a></li>
         {% endfor %}
