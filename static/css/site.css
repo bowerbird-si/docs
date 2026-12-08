@@ -619,6 +619,8 @@ a:has(> code:only-child) { text-decoration: none; }
 .pkg-examples__body h3 { margin: 1.6em 0 0.5em; font-size: 1.1rem; }
 .pkg-examples__body h3:first-child { margin-top: 0; }
 .pkg-credits { margin-top: 56px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--paper); }
+/* A package with no features, parity or examples: the hero continues straight into the credits. */
+.pkg-hero + .pkg-credits { margin-top: 0; border-top: 0; }
 .pkg-credits__inner { max-width: 960px; margin: 0 auto; padding: 40px 20px; }
 .credits--large li + li { margin-top: 8px; }
 .pkg-credits__facts { margin: 18px 0 0; font-size: 0.92rem; color: var(--ink-muted); }
