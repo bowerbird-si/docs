@@ -1091,3 +1091,32 @@ changelog = "CHANGELOG.md"
 name = "Leptos"
 url = "https://github.com/leptos-rs/leptos"
 role = "The Rust web framework this package brings into Laravel for Rust: its server rendering, islands, server functions and router."
+
+[[package]]
+slug = "go-countries"
+name = "laravel-go-countries"
+title = "Countries"
+summary = "ISO 3166-1 country data for Go and Laravel for Go: names, currencies, languages, flags, divisions and validation rules, ported from rinvex/countries."
+repo = "bowerbird-si/laravel-go-countries"
+ref = "4a9f645ca5ac608ac972d8ba5010c3da8e193951"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-countries"]
+license = "MIT AND ODbL-1.0"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "rinvex/countries"
+url = "https://github.com/rinvex/countries"
+role = "The package this ports: country data, currencies, filters and validation rules, following version 9.1.0."
+
+[[package.based_on]]
+name = "mledoze/countries"
+url = "https://github.com/mledoze/countries"
+role = "The translations and GeoJSON boundaries bundled in the module, under the Open Database License 1.0."
+
+[[package.based_on]]
+name = "countries/countries"
+url = "https://github.com/countries/countries"
+role = "The country data, regions and divisions the upstream package ships."
