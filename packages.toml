@@ -923,3 +923,22 @@ role = "The SAML toolkit underneath: requests, responses, metadata and their val
 name = "scaler-tech/laravel-saml2"
 url = "https://github.com/scaler-tech/laravel-saml2"
 role = "The Laravel package this ports: its service provider configuration and sign-in flow, following version 2.7.2."
+
+[[package]]
+slug = "rijksregisternummer"
+name = "laravel-rust-rijksregisternummer"
+title = "Rijksregisternummer"
+summary = "Validate, format, parse and create Belgian national register numbers in Rust and Laravel for Rust, ported from setbased/rijksregisternummer."
+repo = "bowerbird-si/laravel-rust-rijksregisternummer"
+ref = "c6761579c65617f9fd42d71186db7c5fc619076b"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-rijksregisternummer"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "setbased/rijksregisternummer"
+url = "https://github.com/SetBased/php-rijksregisternummer"
+role = "The package this ports: its validation, formatting, parsing and creation of national register numbers, following version 1.6.1."
