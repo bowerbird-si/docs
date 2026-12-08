@@ -1043,3 +1043,33 @@ role = "The package this ports: the validation rule, domain list, update command
 name = "disposable/disposable-email-domains"
 url = "https://github.com/disposable/disposable-email-domains"
 role = "The list of disposable email domains bundled with the package, at the same commit the PHP package ships."
+
+[[package]]
+slug = "countries"
+name = "laravel-rust-countries"
+title = "Countries"
+summary = "ISO 3166-1 country data for Laravel for Rust: names, currencies, languages, flags, divisions and validation rules, ported from rinvex/countries."
+repo = "bowerbird-si/laravel-rust-countries"
+ref = "1dd5ef1649fd29c058904dbb92d411d66ef4a5e4"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-countries", "laravel-rust-countries-core"]
+license = "MIT"
+artifact_licenses = { laravel-rust-countries-core = "MIT AND ODbL-1.0" }
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "rinvex/countries"
+url = "https://github.com/rinvex/countries"
+role = "The package this ports: country data, currencies, filters and validation rules, following version 9.1.0."
+
+[[package.based_on]]
+name = "mledoze/countries"
+url = "https://github.com/mledoze/countries"
+role = "The translations and GeoJSON boundaries bundled in the core crate, under the Open Database License 1.0."
+
+[[package.based_on]]
+name = "countries/countries"
+url = "https://github.com/countries/countries"
+role = "The country data, regions and divisions the upstream package ships."
