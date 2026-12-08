@@ -1019,3 +1019,27 @@ notice = "NOTICE"
 name = "BookStack"
 url = "https://github.com/BookStackApp/BookStack"
 role = "The application this ports: its books, chapters, pages, permissions and API, following version v26.09.3."
+
+[[package]]
+slug = "go-disposable-domains"
+name = "laravel-go-disposable-domains"
+title = "Disposable email domains"
+summary = "A Laravel for Go validation rule that rejects disposable email domains, with a bundled list, updates and a whitelist, ported from laravel-disposable-email."
+repo = "bowerbird-si/laravel-go-disposable-domains"
+ref = "c5c73ba05b7fe4f4942d8e3a2e8c32688e0b5b3f"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-disposable-domains"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "propaganistas/laravel-disposable-email"
+url = "https://github.com/Propaganistas/Laravel-Disposable-Email"
+role = "The package this ports: the validation rule, domain list, update command and whitelist, following version 3.0.1."
+
+[[package.based_on]]
+name = "disposable/disposable-email-domains"
+url = "https://github.com/disposable/disposable-email-domains"
+role = "The list of disposable email domains bundled with the package, at the same commit the PHP package ships."
