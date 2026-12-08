@@ -961,3 +961,22 @@ notice = "NOTICE"
 name = "setbased/rijksregisternummer"
 url = "https://github.com/SetBased/php-rijksregisternummer"
 role = "The package this ports: its validation, formatting, parsing and creation of Belgian national register numbers, following version 1.6.1."
+
+[[package]]
+slug = "go-gravatar"
+name = "laravel-go-gravatar"
+title = "Gravatar"
+summary = "Gravatar image URLs, configuration groups and existence checks in Go and Laravel for Go, ported from creativeorange/gravatar."
+repo = "bowerbird-si/laravel-go-gravatar"
+ref = "6acd3e4661a3f464e881dd162953ab671c0589f2"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-gravatar"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "creativeorange/gravatar"
+url = "https://github.com/brainpink/gravatar"
+role = "The Gravatar package this ports: image URLs, configuration groups and the existence check, following version 1.0.26."
