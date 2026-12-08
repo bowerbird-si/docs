@@ -1050,12 +1050,12 @@ name = "laravel-rust-countries"
 title = "Countries"
 summary = "ISO 3166-1 country data for Laravel for Rust: names, currencies, languages, flags, divisions and validation rules, ported from rinvex/countries."
 repo = "bowerbird-si/laravel-rust-countries"
-ref = "19d1ed513b37ca823e731d3854b5364dd7e599e2"
+ref = "f5a6f7fb88ded7297ed28101697f8493a63017d0"
 docs_dir = "docs"
 ecosystem = "laravel-rust"
 artifacts = ["laravel-rust-countries", "laravel-rust-countries-core"]
 license = "MIT"
-artifact_licenses = { laravel-rust-countries-core = "MIT AND ODbL-1.0" }
+artifact_licenses = { laravel-rust-countries-core = "MIT AND ODbL-1.0 AND Unicode-DFS-2016" }
 changelog = "CHANGELOG.md"
 notice = "NOTICE"
 
@@ -1098,11 +1098,11 @@ name = "laravel-go-countries"
 title = "Countries"
 summary = "ISO 3166-1 country data for Go and Laravel for Go: names, currencies, languages, flags, divisions and validation rules, ported from rinvex/countries."
 repo = "bowerbird-si/laravel-go-countries"
-ref = "4a9f645ca5ac608ac972d8ba5010c3da8e193951"
+ref = "b8dec459e324035c5106a16a889644f24310383e"
 docs_dir = "docs"
 ecosystem = "laravel-go"
 artifacts = ["github.com/bowerbird-si/laravel-go-countries"]
-license = "MIT AND ODbL-1.0"
+license = "MIT AND ODbL-1.0 AND Unicode-DFS-2016"
 changelog = "CHANGELOG.md"
 notice = "NOTICE"
 
