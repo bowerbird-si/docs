@@ -1139,3 +1139,22 @@ notice = "NOTICE"
 name = "livewire/livewire"
 url = "https://github.com/livewire/livewire"
 role = "The component model oxwire follows and the JavaScript bundles it ships unmodified, following version 4.4.11."
+
+[[package]]
+slug = "turnstile"
+name = "laravel-rust-turnstile"
+title = "Cloudflare Turnstile"
+summary = "Verify Cloudflare Turnstile tokens on the server in Rust and Laravel for Rust, with a fail-closed validation rule, the widget and script tags, and a test fake."
+repo = "bowerbird-si/laravel-rust-turnstile"
+ref = "688cf2a2d76686524bc8fe147879d656c0fe0f51"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-turnstile", "laravel-rust-turnstile-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "Laravel Cloudflare Turnstile"
+url = "https://github.com/ryangjchandler/laravel-cloudflare-turnstile"
+role = "The PHP package this ports: the client, the validation rule, the views, the translations and the fake, following version 3.0.4."
