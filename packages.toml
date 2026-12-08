@@ -1120,3 +1120,22 @@ role = "The translations and GeoJSON boundaries bundled in the module, under the
 name = "countries/countries"
 url = "https://github.com/countries/countries"
 role = "The country data, regions and divisions the upstream package ships."
+
+[[package]]
+slug = "oxwire"
+name = "oxwire"
+title = "Oxwire"
+summary = "Server-driven, reactive components for Laravel for Rust, rendered with oxblade and driven by Livewire's own JavaScript."
+repo = "bowerbird-si/oxwire"
+ref = "e81412dbec43dca09a36a5c8ede68e6c60840fd4"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["oxwire", "oxwire-core", "oxwire-macros"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "livewire/livewire"
+url = "https://github.com/livewire/livewire"
+role = "The component model oxwire follows and the JavaScript bundles it ships unmodified, following version 4.4.11."
