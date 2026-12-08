@@ -980,3 +980,22 @@ notice = "NOTICE"
 name = "creativeorange/gravatar"
 url = "https://github.com/brainpink/gravatar"
 role = "The Gravatar package this ports: image URLs, configuration groups and the existence check, following version 1.0.26."
+
+[[package]]
+slug = "go-avatar"
+name = "laravel-go-avatar"
+title = "Avatars"
+summary = "Initials avatars as SVG, PNG, JPEG or WebP, with a Gravatar fallback, in Go and Laravel for Go, ported from laravolt/avatar."
+repo = "bowerbird-si/laravel-go-avatar"
+ref = "48a0a3ea3fa7b80e61cf79927f17a9b6ec670ef3"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-avatar"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "laravolt/avatar"
+url = "https://github.com/laravolt/avatar"
+role = "The package this ports: avatars from initials, their shapes, colours and output formats, following version 8.0.2."
