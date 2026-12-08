@@ -1073,3 +1073,21 @@ role = "The translations and GeoJSON boundaries bundled in the core crate, under
 name = "countries/countries"
 url = "https://github.com/countries/countries"
 role = "The country data, regions and divisions the upstream package ships."
+
+[[package]]
+slug = "leptos"
+name = "laravel-rust-leptos"
+title = "Leptos"
+summary = "Leptos server rendering, islands, server functions and routing for Laravel for Rust."
+repo = "bowerbird-si/laravel-rust-leptos"
+ref = "1ea5c015c7d3d0883c1e6e86933d57129cd48c72"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-leptos"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+
+[[package.based_on]]
+name = "Leptos"
+url = "https://github.com/leptos-rs/leptos"
+role = "The Rust web framework this package brings into Laravel for Rust: its server rendering, islands, server functions and router."
