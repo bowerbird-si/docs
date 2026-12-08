@@ -2144,6 +2144,10 @@ def check_entry(checkout: Path, slug: str, ecosystem: str, entry_path: Path | No
             raise SyncError(f"{entry_path}: expected a single [[package]] entry")
         overrides = packages[0]
     where = str(entry_path or checkout)
+    if "ref" in overrides and "based_on" not in overrides:
+        # A full catalogue entry (one that pins a commit) must credit its upstream like packages.toml does; the
+        # placeholder credit below only stands in for partial overrides and inferred defaults.
+        raise SyncError(f"{where}: based_on must credit at least one upstream project")
     ecosystem = overrides.get("ecosystem", ecosystem)
     name = checkout.name
     license_ = "MIT"

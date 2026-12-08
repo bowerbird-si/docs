@@ -121,6 +121,18 @@ why = "Optional tools for the demo"
                 self.assertEqual(data["pages"], [])
                 self.assertIn("declares licence 'MIT', the catalog 'Apache-2.0'", data["errors"][0])
 
+    def test_full_catalogue_entry_must_credit_upstream(self):
+        entry = self.root / "entry.toml"
+        ref = "a" * 40
+        entry.write_text(f'[[package]]\nref = "{ref}"\n')
+        result = self.check("--entry", str(entry))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("based_on must credit at least one upstream project", result.stderr)
+        entry.write_text(f'[[package]]\nref = "{ref}"\n\n[[package.based_on]]\nname = "upstream"\n'
+                         'url = "https://example.invalid/"\nrole = "The upstream project."\n')
+        result = self.check("--entry", str(entry))
+        self.assertEqual(result.returncode, 0, result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
