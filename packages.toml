@@ -942,3 +942,22 @@ notice = "NOTICE"
 name = "setbased/rijksregisternummer"
 url = "https://github.com/SetBased/php-rijksregisternummer"
 role = "The package this ports: its validation, formatting, parsing and creation of national register numbers, following version 1.6.1."
+
+[[package]]
+slug = "go-rijksregisternummer"
+name = "laravel-go-rijksregisternummer"
+title = "Rijksregisternummer"
+summary = "Validate, format, parse and create Belgian national register numbers in Go and Laravel for Go, ported from setbased/rijksregisternummer."
+repo = "bowerbird-si/laravel-go-rijksregisternummer"
+ref = "ddc32ed4ef2cfde11491a71f1a3cb60fb0588358"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-rijksregisternummer"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "setbased/rijksregisternummer"
+url = "https://github.com/SetBased/php-rijksregisternummer"
+role = "The package this ports: its validation, formatting, parsing and creation of Belgian national register numbers, following version 1.6.1."
