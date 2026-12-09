@@ -1158,3 +1158,27 @@ notice = "NOTICE"
 name = "Laravel Cloudflare Turnstile"
 url = "https://github.com/ryangjchandler/laravel-cloudflare-turnstile"
 role = "The PHP package this ports: the client, the validation rule, the views, the translations and the fake, following version 3.0.4."
+
+[[package]]
+slug = "hashids"
+name = "laravel-rust-hashids"
+title = "Hashids"
+summary = "Short, reversible IDs from integers in Rust and Laravel for Rust, ported from vinkla/hashids."
+repo = "bowerbird-si/laravel-rust-hashids"
+ref = "357a62d2d1304958b607f2be2c0c6d536a20de57"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-hashids", "laravel-rust-hashids-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "vinkla/hashids"
+url = "https://github.com/vinkla/laravel-hashids"
+role = "The Laravel package this ports: its connections, configuration and manager, following version 14.0.0."
+
+[[package.based_on]]
+name = "hashids/hashids"
+url = "https://github.com/vinkla/hashids"
+role = "The Hashids library underneath: encoding and decoding integers, alphabets, salts and minimum lengths, following version 5.0.2."
