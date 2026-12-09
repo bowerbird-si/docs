@@ -1701,6 +1701,17 @@ def check_released_docs(package: Package, version: str, checkout: Path, pages: d
         for number, statement in unreleased_statements(package, artifacts, prose):
             errors.append(f"{rel}:{number}: {statement!r} describes {package.slug} as unreleased, but {version} "
                           "is released. Update the wording to describe the released package.")
+    home = checkout / package.home
+    if home.is_file():
+        # The home page's install command is the headline one, shown with a copy button: once released, it must
+        # install the release, never a source checkout, even when a registry install is documented elsewhere.
+        headline = tomllib.loads(home.read_text()).get("install")
+        if isinstance(headline, str):
+            for _, artifact, source, example in documented_installs(package, artifacts, headline):
+                if source:
+                    errors.append(f"{package.home}: install = {headline!r} installs {artifact!r} from source, but "
+                                  f"{version} is released. Use the registry install, or drop the key for the "
+                                  "site's default.")
     for rel, number, artifact, example in source_installs:
         if artifact not in registry_installs:
             if package.ecosystem in package_facts.RUST:

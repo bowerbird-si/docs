@@ -814,6 +814,16 @@ class ReleasedDocsTest(unittest.TestCase):
         with self.assertRaisesRegex(sync.SyncError, "demo-cli crate is not released yet"):
             self.check_docs()
 
+    def test_home_install_must_be_a_registry_install_once_released(self):
+        self.index.write_text("```sh\ncargo add demo\n```\n")
+        home = self.root / "docs/home.toml"
+        home.write_text('install = "cargo add demo --git https://example.invalid/demo"\n')
+        self.check_docs(version="")
+        with self.assertRaisesRegex(sync.SyncError, "docs/home.toml: install = .* installs 'demo' from source"):
+            self.check_docs()
+        home.write_text('install = "cargo add demo"\n')
+        self.check_docs()
+
     def test_go_commits_branches_and_tagged_alternatives(self):
         module = "example.invalid/demo"
         self.package = package(ecosystem="go", artifacts=[module])
