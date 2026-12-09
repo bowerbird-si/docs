@@ -1274,3 +1274,22 @@ notice = "NOTICE"
 name = "fahlisaputra/laravel-minify"
 url = "https://github.com/fahlisaputra/laravel-minify"
 role = "The Laravel package this ports: its response middleware, asset route and minifiers, following version 1.2.5."
+
+[[package]]
+slug = "oxblade-matice"
+name = "oxblade-matice"
+title = "Oxblade Matice"
+summary = "Use your Laravel for Rust translations in JavaScript, with a Blade directive that ships them to the page. A port of genl/matice."
+repo = "bowerbird-si/oxblade-matice"
+ref = "5519e55ab98daca1028706faacb02846676c629d"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["oxblade-matice"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "genl/matice"
+url = "https://github.com/GENL/matice"
+role = "The Laravel package this ports: its translation export, Blade directive and JavaScript helpers, following version 1.3.0."
