@@ -1231,3 +1231,27 @@ notice = "NOTICE"
 name = "laravolt/avatar"
 url = "https://github.com/laravolt/avatar"
 role = "The package this ports: avatars from initials, their shapes, colours and output formats, following version 8.0.2."
+
+[[package]]
+slug = "disposable-domains"
+name = "laravel-rust-disposable-domains"
+title = "Disposable email domains"
+summary = "A Laravel for Rust validation rule that rejects disposable email domains, with a bundled list, updates and a whitelist, ported from laravel-disposable-email."
+repo = "bowerbird-si/laravel-rust-disposable-domains"
+ref = "8757e7f83b7db74c51f18ae86c2fe82e5f2a2bde"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-disposable-domains", "laravel-rust-disposable-domains-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "propaganistas/laravel-disposable-email"
+url = "https://github.com/Propaganistas/Laravel-Disposable-Email"
+role = "The package this ports: the validation rule, domain list, update command and whitelist, following version 3.0.1."
+
+[[package.based_on]]
+name = "disposable/disposable-email-domains"
+url = "https://github.com/disposable/disposable-email-domains"
+role = "The list of disposable email domains bundled with the package, at the same commit the PHP package ships."
