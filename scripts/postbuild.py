@@ -38,6 +38,24 @@ PRODUCTION_BASE = "https://oss.bowerbird.si"
 DISCLAIMER = "Community package, not affiliated with Laravel."
 MAILTO_LINK = re.compile(r"""href\s*=\s*["']?\s*mailto:|\]\(\s*<?mailto:|<mailto:""", re.IGNORECASE)
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+# The deploy tool's link check reads href/src attributes with this regex on the raw HTML, not with a parser.
+DEPLOY_ATTRIBUTE_RE = re.compile(r"""\s(?:href|src)\s*=\s*("([^"]*)"|'([^']*)')""", re.IGNORECASE)
+CODE_ELEMENT_RE = re.compile(r"(<code\b[^>]*>)(.*?)(</code>)", re.IGNORECASE | re.DOTALL)
+TAG_RE = re.compile(r"(<[^>]*>)")
+
+
+def escape_code_quotes(text: str) -> str:
+    """Escape quotes in the text inside <code> elements.
+
+    Inline code such as `<a href="/a">` renders as text with its quotes raw. The page shows the same either way, but
+    the deploy tool's regex would read the raw text as a link and fail the deploy on it.
+    """
+    def code(match: re.Match) -> str:
+        parts = TAG_RE.split(match[2])
+        parts[::2] = [part.replace('"', "&quot;").replace("'", "&#39;") for part in parts[::2]]
+        return match[1] + "".join(parts) + match[3]
+
+    return CODE_ELEMENT_RE.sub(code, text)
 TEXT_SUFFIXES = {".html", ".md", ".txt", ".xml", ".json", ".css", ".js", ".svg", ".webmanifest", ""}
 # Top-level output entries the site itself produces; anything else must be a published package.
 SITE_ENTRIES = {
@@ -207,6 +225,11 @@ def cmd_write(args: argparse.Namespace) -> int:
             dest = PUBLIC / "badges" / pkg["slug"] / "parity.json"
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(badge, encoding="utf-8")
+    for page in PUBLIC.rglob("*.html"):
+        text = page.read_text(encoding="utf-8")
+        escaped = escape_code_quotes(text)
+        if escaped != text:
+            page.write_text(escaped, encoding="utf-8")
     write_llms(manifest, base)
     write_headers(manifest, base)
     print(f"wrote twins, llms.txt, _headers and parity badges for {len(manifest['packages'])} package(s)")
@@ -236,6 +259,24 @@ class TagHrefs(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         self.hrefs.extend(value for key, value in attrs if key == "href" and value)
+
+
+class TagReferences(HTMLParser):
+    """href and src attributes of real tags, as the deploy tool reads them."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.references: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.references.extend(value for key, value in attrs if key in ("href", "src") and value)
+
+
+def tag_references(text: str) -> list[str]:
+    parser = TagReferences()
+    parser.feed(text)
+    parser.close()
+    return parser.references
 
 
 def tag_hrefs(text: str) -> list[str]:
@@ -396,6 +437,12 @@ def cmd_check(args: argparse.Namespace) -> int:
                     json.loads(block)
                 except json.JSONDecodeError as error:
                     findings.append(f"{rel}: invalid JSON-LD ({error})")
+        real = set(tag_references(text))
+        for match in DEPLOY_ATTRIBUTE_RE.finditer(text):
+            reference = html.unescape(match[2] if match[2] is not None else match[3])
+            if reference.startswith("/") and not reference.startswith("//") and reference not in real:
+                findings.append(f"{rel}: text {match[0].strip()!r} reads as a link to the deploy tool's check; "
+                                "escape its quotes")
         for href in tag_hrefs(text):  # HTMLParser already unescapes attribute values
             parts = urlsplit(href)
             if parts.scheme in ("http", "https") and parts.netloc != host:
