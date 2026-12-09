@@ -2184,7 +2184,9 @@ def check_entry(checkout: Path, slug: str, ecosystem: str, entry_path: Path | No
     entry = {
         "slug": slug, "ecosystem": ecosystem, "name": name, "artifacts": artifacts, "repo": f"bowerbird-si/{name}",
         "ref": head.stdout.strip() if head.returncode == 0 else "0" * 40, "docs_dir": "docs",
-        "license": license_, "artifact_licenses": artifact_licenses, "changelog": changelog,
+        # A full catalogue entry states its own per-crate licences, as packages.toml must; only a partial override
+        # or a guessed entry borrows the ones read from the manifests.
+        "license": license_, "artifact_licenses": {} if "ref" in overrides else artifact_licenses, "changelog": changelog,
         "notice": "NOTICE" if (checkout / "NOTICE").is_file() else None,
         "title": name, "summary": name,
         "based_on": [{"name": "upstream", "url": "https://example.invalid/", "role": "check-package placeholder"}],

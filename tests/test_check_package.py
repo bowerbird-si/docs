@@ -133,6 +133,24 @@ why = "Optional tools for the demo"
         result = self.check("--entry", str(entry))
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_full_catalogue_entry_states_its_artifact_licences(self):
+        (self.root / "core").mkdir()
+        (self.root / "core/Cargo.toml").write_text(
+            '[package]\nname = "demo-core"\nversion = "0.1.0"\nlicense = "MIT AND Apache-2.0"\n')
+        entry = self.root / "entry.toml"
+        full = (f'[[package]]\nref = "{"a" * 40}"\n{{licences}}'
+                '\n[[package.based_on]]\nname = "upstream"\nurl = "https://example.invalid/"\n'
+                'role = "The upstream project."\n')
+        entry.write_text(full.format(licences=""))
+        result = self.check("--entry", str(entry))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("demo-core declares licence 'MIT AND Apache-2.0', the catalog 'MIT'", result.stderr)
+        entry.write_text(full.format(licences='artifact_licenses = { demo-core = "MIT AND Apache-2.0" }\n'))
+        result = self.check("--entry", str(entry))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        # Without a full entry the licences read from the manifests still stand in.
+        self.assertEqual(self.check().returncode, 0)
+
 
 if __name__ == "__main__":
     unittest.main()
