@@ -1255,3 +1255,22 @@ role = "The package this ports: the validation rule, domain list, update command
 name = "disposable/disposable-email-domains"
 url = "https://github.com/disposable/disposable-email-domains"
 role = "The list of disposable email domains bundled with the package, at the same commit the PHP package ships."
+
+[[package]]
+slug = "oxblade-minify"
+name = "oxblade-minify"
+title = "Oxblade Minify"
+summary = "Minify HTML responses with their inline CSS and JS, and serve minified CSS and JS assets, in Laravel for Rust. A port of fahlisaputra/laravel-minify."
+repo = "bowerbird-si/oxblade-minify"
+ref = "fd7959a774637d7994e5e1f6ffe77573f42ccef6"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["oxblade-minify"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "fahlisaputra/laravel-minify"
+url = "https://github.com/fahlisaputra/laravel-minify"
+role = "The Laravel package this ports: its response middleware, asset route and minifiers, following version 1.2.5."
