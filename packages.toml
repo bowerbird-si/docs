@@ -1355,3 +1355,22 @@ notice = "NOTICE"
 name = "ryangjchandler/blade-cache-directive"
 url = "https://github.com/ryangjchandler/blade-cache-directive"
 role = "The Laravel package this ports: its @cache directive and cache key handling, following version 1.1.1."
+
+[[package]]
+slug = "oxblade-filters"
+name = "oxblade-filters"
+title = "Oxblade Filters"
+summary = "Pipe filters inside Blade echoes, such as {{ name | upper }}, for oxblade and Laravel for Rust. A port of conedevelopment/blade-filters."
+repo = "bowerbird-si/oxblade-filters"
+ref = "4862e88c40976a028058d1d5d5b3d161160752a0"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["oxblade-filters"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "conedevelopment/blade-filters"
+url = "https://github.com/conedevelopment/blade-filters"
+role = "The Laravel package this ports: its pipe filter syntax in Blade echoes and its built-in filters, following version 1.2.0."
