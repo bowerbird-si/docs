@@ -1312,3 +1312,27 @@ notice = "NOTICE"
 name = "appstract/laravel-blade-directives"
 url = "https://github.com/appstract/laravel-blade-directives"
 role = "The Laravel package this ports: its set of Blade directives, following version 1.14.0."
+
+[[package]]
+slug = "oxblade-mobile-detect"
+name = "oxblade-mobile-detect"
+title = "Oxblade Mobile Detect"
+summary = "Device detection Blade directives for oxblade in Laravel for Rust: @desktop, @mobile, @tablet and @handheld. A port of riverskies/laravel-mobile-detect."
+repo = "bowerbird-si/oxblade-mobile-detect"
+ref = "63528faf4d9c8fcc9fcb70a3839f8746bcd443dc"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["oxblade-mobile-detect"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "riverskies/laravel-mobile-detect"
+url = "https://github.com/riverskies/laravel-mobile-detect"
+role = "The Laravel package this ports: its device detection Blade directives, following version 1.3."
+
+[[package.based_on]]
+name = "Mobile Detect"
+url = "https://github.com/serbanghita/Mobile-Detect"
+role = "The device detection rules underneath, translated from version 2.8.47."
