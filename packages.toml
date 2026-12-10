@@ -1417,3 +1417,22 @@ notice = "NOTICE"
 name = "diglactic/laravel-breadcrumbs"
 url = "https://github.com/diglactic/laravel-breadcrumbs"
 role = "The Laravel package this ports: its breadcrumb definitions, trail generation and views, following version 10.1.0."
+
+[[package]]
+slug = "oxblade-capture"
+name = "oxblade-capture"
+title = "Oxblade Capture"
+summary = "Inline partials with parameters for oxblade: @capture stores a block in a variable that the template calls later. A port of ryangjchandler/blade-capture-directive."
+repo = "bowerbird-si/oxblade-capture"
+ref = "95347fc7e53debcdc5f6acc414ac1cc7cc1ac474"
+docs_dir = "docs"
+ecosystem = "rust"
+artifacts = ["oxblade-capture"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "ryangjchandler/blade-capture-directive"
+url = "https://github.com/ryangjchandler/blade-capture-directive"
+role = "The Laravel package this ports: its @capture directive for inline partials, following version 1.1.1."
