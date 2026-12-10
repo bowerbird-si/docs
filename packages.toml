@@ -1374,3 +1374,27 @@ notice = "NOTICE"
 name = "conedevelopment/blade-filters"
 url = "https://github.com/conedevelopment/blade-filters"
 role = "The Laravel package this ports: its pipe filter syntax in Blade echoes and its built-in filters, following version 1.2.0."
+
+[[package]]
+slug = "oxblade-string"
+name = "oxblade-string"
+title = "Oxblade String"
+summary = "Render Blade templates from strings and model fields with oxblade, with a restricted engine for untrusted authors. A port of wpb/string-blade-compiler."
+repo = "bowerbird-si/oxblade-string"
+ref = "a4182f504afedf5e45142cd8c2ae544ee6bb5d6e"
+docs_dir = "docs"
+ecosystem = "rust"
+artifacts = ["oxblade-string"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "wpb/string-blade-compiler"
+url = "https://github.com/TerrePorter/StringBladeCompiler"
+role = "The Laravel package this ports: rendering Blade templates from strings, following version 6.0.3."
+
+[[package.based_on]]
+name = "flynsarmy/db-blade-compiler"
+url = "https://github.com/Flynsarmy/laravel-db-blade-compiler"
+role = "The Laravel package whose rendering of Blade templates from model fields this follows, at version 9.0.2."
