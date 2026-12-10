@@ -1336,3 +1336,22 @@ role = "The Laravel package this ports: its device detection Blade directives, f
 name = "Mobile Detect"
 url = "https://github.com/serbanghita/Mobile-Detect"
 role = "The device detection rules underneath, translated from version 2.8.47."
+
+[[package]]
+slug = "oxblade-cache"
+name = "oxblade-cache"
+title = "Oxblade Cache"
+summary = "Cache parts of a view with @cache and @endcache in oxblade and Laravel for Rust. A port of ryangjchandler/blade-cache-directive."
+repo = "bowerbird-si/oxblade-cache"
+ref = "ed48f3b3d0a8f20db8eff9bff90ebca4583c094f"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["oxblade-cache"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "ryangjchandler/blade-cache-directive"
+url = "https://github.com/ryangjchandler/blade-cache-directive"
+role = "The Laravel package this ports: its @cache directive and cache key handling, following version 1.1.1."
