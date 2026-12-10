@@ -1398,3 +1398,22 @@ role = "The Laravel package this ports: rendering Blade templates from strings, 
 name = "flynsarmy/db-blade-compiler"
 url = "https://github.com/Flynsarmy/laravel-db-blade-compiler"
 role = "The Laravel package whose rendering of Blade templates from model fields this follows, at version 9.0.2."
+
+[[package]]
+slug = "oxblade-breadcrumbs"
+name = "oxblade-breadcrumbs"
+title = "Oxblade Breadcrumbs"
+summary = "Breadcrumb trails for Laravel for Rust, defined in Rust and rendered with oxblade. A port of diglactic/laravel-breadcrumbs."
+repo = "bowerbird-si/oxblade-breadcrumbs"
+ref = "17ed6f7fc5c9e8f2bbda3db557915fef61e8f9a3"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["oxblade-breadcrumbs"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "diglactic/laravel-breadcrumbs"
+url = "https://github.com/diglactic/laravel-breadcrumbs"
+role = "The Laravel package this ports: its breadcrumb definitions, trail generation and views, following version 10.1.0."
