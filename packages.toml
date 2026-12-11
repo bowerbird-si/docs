@@ -1494,3 +1494,22 @@ role = "The list of locales the package knows, following version 20.2.0."
 name = "laravel-lang/locale-names"
 url = "https://github.com/Laravel-Lang/locale-names"
 role = "The names of every locale in every language, following version 20.2.0."
+
+[[package]]
+slug = "country-names"
+name = "laravel-rust-country-names"
+title = "Country names"
+summary = "The country of every locale, named in its own language and in yours, for Rust and Laravel for Rust, ported from laravel-lang/native-country-names."
+repo = "bowerbird-si/laravel-rust-country-names"
+ref = "0b4a880710b8130c287daacb9b50470477bbbb4f"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-country-names", "laravel-rust-country-names-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "laravel-lang/native-country-names"
+url = "https://github.com/Laravel-Lang/native-country-names"
+role = "The package this ports: country names for every locale, in their own language and in others, following version 1.8.0."
