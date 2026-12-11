@@ -1532,3 +1532,22 @@ notice = "NOTICE"
 name = "laravel-lang/native-country-names"
 url = "https://github.com/Laravel-Lang/native-country-names"
 role = "The package this ports: country names for every locale, in their own language and in others, following version 1.8.0."
+
+[[package]]
+slug = "fcm"
+name = "laravel-rust-fcm"
+title = "Firebase Cloud Messaging"
+summary = "Firebase Cloud Messaging push notifications for Rust and Laravel for Rust, ported from laravel-notification-channels/fcm."
+repo = "bowerbird-si/laravel-rust-fcm"
+ref = "bd40006304a02279b52e6d11ca20a24eeb439955"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-fcm", "laravel-rust-fcm-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "laravel-notification-channels/fcm"
+url = "https://github.com/laravel-notification-channels/fcm"
+role = "The package this ports: the FCM message builder and notification channel, following version 6.2.0."
