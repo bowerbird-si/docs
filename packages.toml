@@ -1551,3 +1551,22 @@ notice = "NOTICE"
 name = "laravel-notification-channels/fcm"
 url = "https://github.com/laravel-notification-channels/fcm"
 role = "The package this ports: the FCM message builder and notification channel, following version 6.2.0."
+
+[[package]]
+slug = "go-fcm"
+name = "laravel-go-fcm"
+title = "Firebase Cloud Messaging"
+summary = "Firebase Cloud Messaging push notifications for Go and Laravel for Go, ported from laravel-notification-channels/fcm."
+repo = "bowerbird-si/laravel-go-fcm"
+ref = "8743907d767c8a93808cb7d526c3a8b96eac41bd"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-fcm"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "laravel-notification-channels/fcm"
+url = "https://github.com/laravel-notification-channels/fcm"
+role = "The package this ports: the FCM message builder and notification channel, following version 6.2.0."
