@@ -1609,3 +1609,22 @@ notice = "NOTICE"
 name = "laravel-notification-channels/telegram"
 url = "https://github.com/laravel-notification-channels/telegram"
 role = "The package this ports: the Telegram notification channel and its message builders, following version 8.0.0."
+
+[[package]]
+slug = "go-telegram"
+name = "laravel-go-telegram"
+title = "Telegram notifications"
+summary = "Telegram Bot API notifications for Go and Laravel for Go: messages, media, locations, polls and contacts, ported from laravel-notification-channels/telegram."
+repo = "bowerbird-si/laravel-go-telegram"
+ref = "cd991f570a29f46c4e70c478e772070765e78337"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-telegram"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "laravel-notification-channels/telegram"
+url = "https://github.com/laravel-notification-channels/telegram"
+role = "The package this ports: the Telegram notification channel and its message builders, following version 8.0.0."
