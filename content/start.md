@@ -16,16 +16,16 @@ Rust packages are published to crates.io. Most ports ship as two crates:
 
 ### 1. Add a crate
 
-Install the adapter crate with `cargo add`. Each package's page shows the `laravel-rust` versions it supports and its minimum Rust version:
+Install the adapter crate with `cargo add`, which picks the latest release. Each package's page shows the `laravel-rust` versions it supports and its minimum Rust version:
 
 ```sh
-cargo add laravel-rust-ogm@0.1
+cargo add laravel-rust-ogm
 ```
 
 Or add the core crate directly when you do not need framework wiring:
 
 ```sh
-cargo add laravel-rust-iban-core@0.1
+cargo add laravel-rust-iban-core
 ```
 
 ### 2. Wire providers or validation rules
@@ -58,10 +58,10 @@ Go packages live under `github.com/bowerbird-si/laravel-go-<name>`. Each package
 
 ### 1. Add a module
 
-Pin a released tag with `go get`:
+Add the latest release with `go get`:
 
 ```sh
-go get github.com/bowerbird-si/laravel-go-ogm@v0.1.0
+go get github.com/bowerbird-si/laravel-go-ogm@latest
 ```
 
 ### 2. Register packages or attach validation rules
