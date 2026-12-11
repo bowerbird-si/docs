@@ -1552,6 +1552,11 @@ name = "laravel-notification-channels/fcm"
 url = "https://github.com/laravel-notification-channels/fcm"
 role = "The package this ports: the FCM message builder and notification channel, following version 6.2.0."
 
+[[package.based_on]]
+name = "kreait/firebase-php"
+url = "https://github.com/kreait/firebase-php"
+role = "The Firebase SDK the PHP package sends through: the APNs changes made to a message and the failure made of each FCM reply follow it, at version 8.8.0."
+
 [[package]]
 slug = "go-fcm"
 name = "laravel-go-fcm"
@@ -1570,3 +1575,8 @@ notice = "NOTICE"
 name = "laravel-notification-channels/fcm"
 url = "https://github.com/laravel-notification-channels/fcm"
 role = "The package this ports: the FCM message builder and notification channel, following version 6.2.0."
+
+[[package.based_on]]
+name = "kreait/firebase-php"
+url = "https://github.com/kreait/firebase-php"
+role = "The Firebase SDK the PHP package sends through: the APNs changes made to a message and the failure made of each FCM reply follow it, at version 8.8.0."
