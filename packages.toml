@@ -1532,3 +1532,27 @@ notice = "NOTICE"
 name = "laravel-lang/native-country-names"
 url = "https://github.com/Laravel-Lang/native-country-names"
 role = "The package this ports: country names for every locale, in their own language and in others, following version 1.8.0."
+
+[[package]]
+slug = "oxblade-basecoat"
+name = "oxblade-basecoat"
+title = "Oxblade Basecoat"
+summary = "Basecoat UI components for oxblade templates and Laravel for Rust: accessible, Tailwind-based buttons, forms, dialogs and more."
+repo = "bowerbird-si/oxblade-basecoat"
+ref = "1d599b11d5c7f319af3e49e1ce0cd7836f7660fd"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["oxblade-basecoat"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "Basecoat UI"
+url = "https://github.com/hunvreus/basecoat"
+role = "The component markup, CSS and JavaScript runtime these Blade components render, following version 1.3.0."
+
+[[package.based_on]]
+name = "Tailwind CSS"
+url = "https://github.com/tailwindlabs/tailwindcss"
+role = "The utility CSS that Basecoat's stylesheet is built with."
