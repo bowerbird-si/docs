@@ -1513,3 +1513,22 @@ notice = "NOTICE"
 name = "laravel-lang/native-country-names"
 url = "https://github.com/Laravel-Lang/native-country-names"
 role = "The package this ports: country names for every locale, in their own language and in others, following version 1.8.0."
+
+[[package]]
+slug = "go-country-names"
+name = "laravel-go-country-names"
+title = "Country names"
+summary = "The country of every locale, named in its own language and in yours, for Go and Laravel for Go, ported from laravel-lang/native-country-names."
+repo = "bowerbird-si/laravel-go-country-names"
+ref = "d585d44e51f1176aa7401b262eac820e6c604273"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-country-names"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "laravel-lang/native-country-names"
+url = "https://github.com/Laravel-Lang/native-country-names"
+role = "The package this ports: country names for every locale, in their own language and in others, following version 1.8.0."
