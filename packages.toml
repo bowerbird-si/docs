@@ -1436,3 +1436,32 @@ notice = "NOTICE"
 name = "ryangjchandler/blade-capture-directive"
 url = "https://github.com/ryangjchandler/blade-capture-directive"
 role = "The Laravel package this ports: its @capture directive for inline partials, following version 1.1.1."
+
+[[package]]
+slug = "locales"
+name = "laravel-rust-locales"
+title = "Locales"
+summary = "Locale codes, their names in every language, installed locales and aliases for Rust and Laravel for Rust, ported from laravel-lang/locales."
+repo = "bowerbird-si/laravel-rust-locales"
+ref = "2ed16706776531fa8e22c9ab515940499dd81398"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-locales", "laravel-rust-locales-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "laravel-lang/locales"
+url = "https://github.com/Laravel-Lang/locales"
+role = "The package this ports: locale codes, installed locales, aliases and the Laravel integration, following version 20.2.0."
+
+[[package.based_on]]
+name = "laravel-lang/locale-list"
+url = "https://github.com/Laravel-Lang/locale-list"
+role = "The list of locales the package knows, following version 20.2.0."
+
+[[package.based_on]]
+name = "laravel-lang/locale-names"
+url = "https://github.com/Laravel-Lang/locale-names"
+role = "The names of every locale in every language, following version 20.2.0."
