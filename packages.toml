@@ -1628,3 +1628,22 @@ notice = "NOTICE"
 name = "laravel-notification-channels/telegram"
 url = "https://github.com/laravel-notification-channels/telegram"
 role = "The package this ports: the Telegram notification channel and its message builders, following version 8.0.0."
+
+[[package]]
+slug = "discord"
+name = "laravel-rust-discord"
+title = "Discord notifications"
+summary = "Discord bot notifications for Rust and Laravel for Rust: a message builder, direct-message channel lookup and a gateway setup command, ported from laravel-notification-channels/discord."
+repo = "bowerbird-si/laravel-rust-discord"
+ref = "4cf91da3443c9b7f5de116e825870c2f0ab651df"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-discord", "laravel-rust-discord-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "laravel-notification-channels/discord"
+url = "https://github.com/laravel-notification-channels/discord"
+role = "The package this ports: the Discord notification channel, its message builder and the setup command, following version 1.8.0."
