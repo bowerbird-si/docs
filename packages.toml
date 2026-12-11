@@ -1465,3 +1465,32 @@ role = "The list of locales the package knows, following version 20.2.0."
 name = "laravel-lang/locale-names"
 url = "https://github.com/Laravel-Lang/locale-names"
 role = "The names of every locale in every language, following version 20.2.0."
+
+[[package]]
+slug = "go-locales"
+name = "laravel-go-locales"
+title = "Locales"
+summary = "Locale codes, their names in every language, installed locales and aliases for Go and Laravel for Go, ported from laravel-lang/locales."
+repo = "bowerbird-si/laravel-go-locales"
+ref = "cc0bb18aca11d73cd0031d658d0aab53acbea623"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-locales"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "laravel-lang/locales"
+url = "https://github.com/Laravel-Lang/locales"
+role = "The package this ports: locale codes, installed locales, aliases and the Laravel integration, following version 20.2.0."
+
+[[package.based_on]]
+name = "laravel-lang/locale-list"
+url = "https://github.com/Laravel-Lang/locale-list"
+role = "The list of locales the package knows, following version 20.2.0."
+
+[[package.based_on]]
+name = "laravel-lang/locale-names"
+url = "https://github.com/Laravel-Lang/locale-names"
+role = "The names of every locale in every language, following version 20.2.0."
