@@ -1466,6 +1466,11 @@ name = "laravel-lang/locale-names"
 url = "https://github.com/Laravel-Lang/locale-names"
 role = "The names of every locale in every language, following version 20.2.0."
 
+[[package.based_on]]
+name = "laravel-lang/native-locale-names"
+url = "https://github.com/Laravel-Lang/native-locale-names"
+role = "The name of every locale in its own language, following version 2.10.0."
+
 [[package]]
 slug = "go-locales"
 name = "laravel-go-locales"
@@ -1494,6 +1499,11 @@ role = "The list of locales the package knows, following version 20.2.0."
 name = "laravel-lang/locale-names"
 url = "https://github.com/Laravel-Lang/locale-names"
 role = "The names of every locale in every language, following version 20.2.0."
+
+[[package.based_on]]
+name = "laravel-lang/native-locale-names"
+url = "https://github.com/Laravel-Lang/native-locale-names"
+role = "The name of every locale in its own language, following version 2.10.0."
 
 [[package]]
 slug = "country-names"
