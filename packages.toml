@@ -1590,3 +1590,22 @@ role = "The package this ports: the FCM message builder and notification channel
 name = "kreait/firebase-php"
 url = "https://github.com/kreait/firebase-php"
 role = "The Firebase SDK the PHP package sends through: the APNs changes made to a message and the failure made of each FCM reply follow it, at version 8.8.0."
+
+[[package]]
+slug = "telegram"
+name = "laravel-rust-telegram"
+title = "Telegram notifications"
+summary = "Telegram Bot API notifications for Rust and Laravel for Rust: messages, media, locations, polls and contacts, ported from laravel-notification-channels/telegram."
+repo = "bowerbird-si/laravel-rust-telegram"
+ref = "e944cbb504507681caf2a26e814b388d46cf511c"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-telegram", "laravel-rust-telegram-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "laravel-notification-channels/telegram"
+url = "https://github.com/laravel-notification-channels/telegram"
+role = "The package this ports: the Telegram notification channel and its message builders, following version 8.0.0."
