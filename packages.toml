@@ -1752,3 +1752,22 @@ role = "The reCAPTCHA v2 package this ports: verification, the captcha rule and 
 name = "josiasmontag/laravel-recaptchav3"
 url = "https://github.com/josiasmontag/laravel-recaptchav3"
 role = "The reCAPTCHA v3 package this ports: score verification, the recaptchav3 rule and the field helpers, following version 1.0.5."
+
+[[package]]
+slug = "belgian-postcodes"
+name = "laravel-rust-belgian-postcodes"
+title = "Belgian postcodes"
+summary = "Belgian postcodes, municipalities, provinces and regions for Rust and Laravel for Rust, with lookups in both directions, ported from optiosteam/belgian-region-zip."
+repo = "bowerbird-si/laravel-rust-belgian-postcodes"
+ref = "5f7c2e6394ca6262e985f8fe065e0ee80f82202b"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-belgian-postcodes", "laravel-rust-belgian-postcodes-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "optiosteam/belgian-region-zip"
+url = "https://github.com/optiosteam/belgian-region-zip"
+role = "The package this ports: the postcode, municipality and region data and its three lookups, following version 1.0.0."
