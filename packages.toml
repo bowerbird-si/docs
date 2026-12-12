@@ -1885,3 +1885,22 @@ notice = "NOTICE"
 name = "fedeisas/laravel-mail-css-inliner"
 url = "https://github.com/fedeisas/laravel-mail-css-inliner"
 role = "The package this ports: CSS inlining for Laravel mail, its configuration and its stylesheet handling, following version 6.0.0."
+
+[[package]]
+slug = "go-mail-css-inliner"
+name = "laravel-go-mail-css-inliner"
+title = "Mail CSS inliner"
+summary = "Inline CSS into HTML emails in Go and Laravel for Go, from style blocks, configured CSS files and allowlisted stylesheet links, ported from fedeisas/laravel-mail-css-inliner."
+repo = "bowerbird-si/laravel-go-mail-css-inliner"
+ref = "aee5b170e7ed1540f273f919411dc0a2c5e9cb72"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-mail-css-inliner"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "fedeisas/laravel-mail-css-inliner"
+url = "https://github.com/fedeisas/laravel-mail-css-inliner"
+role = "The package this ports: CSS inlining for Laravel mail, its configuration and its stylesheet handling, following version 6.0.0."
