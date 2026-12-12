@@ -1685,3 +1685,22 @@ notice = "NOTICE"
 name = "ashallendesign/laravel-config-validator"
 url = "https://github.com/ash-jc-allen/laravel-config-validator"
 role = "The package this ports: config rulesets, the validator and the config:validate command, following version 3.0.0."
+
+[[package]]
+slug = "go-config-validator"
+name = "laravel-go-config-validator"
+title = "Config validator"
+summary = "Validate application configuration at boot or with config:validate, without printing secret values, for Go and Laravel for Go, ported from ashallendesign/laravel-config-validator."
+repo = "bowerbird-si/laravel-go-config-validator"
+ref = "63e216035b763fd3190c6fb0a93c2fe6297c45e1"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-config-validator"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "ashallendesign/laravel-config-validator"
+url = "https://github.com/ash-jc-allen/laravel-config-validator"
+role = "The package this ports: config rulesets, the validator and the config:validate command, following version 3.0.0."
