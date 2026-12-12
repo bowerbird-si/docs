@@ -1704,3 +1704,27 @@ notice = "NOTICE"
 name = "ashallendesign/laravel-config-validator"
 url = "https://github.com/ash-jc-allen/laravel-config-validator"
 role = "The package this ports: config rulesets, the validator and the config:validate command, following version 3.0.0."
+
+[[package]]
+slug = "recaptcha"
+name = "laravel-rust-recaptcha"
+title = "reCAPTCHA"
+summary = "Google reCAPTCHA v2 and v3 for Rust and Laravel for Rust: verification, validation rules, template helpers and a testing fake, ported from anhskohbo/no-captcha and josiasmontag/laravel-recaptchav3."
+repo = "bowerbird-si/laravel-rust-recaptcha"
+ref = "b8df9517841720df28d16356dc1032949ed4d0fc"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-recaptcha", "laravel-rust-recaptcha-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "anhskohbo/no-captcha"
+url = "https://github.com/anhskohbo/no-captcha"
+role = "The reCAPTCHA v2 package this ports: verification, the captcha rule and the widget helpers, following version 3.8.0."
+
+[[package.based_on]]
+name = "josiasmontag/laravel-recaptchav3"
+url = "https://github.com/josiasmontag/laravel-recaptchav3"
+role = "The reCAPTCHA v3 package this ports: score verification, the recaptchav3 rule and the field helpers, following version 1.0.5."
