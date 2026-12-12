@@ -1961,3 +1961,22 @@ notice = "NOTICE"
 name = "renatomarinho/laravel-page-speed"
 url = "https://github.com/vinkius-labs/laravel-page-speed"
 role = "The package this ports: the HTML optimisation and API middleware, following version 4.4.4."
+
+[[package]]
+slug = "go-page-speed"
+name = "laravel-go-page-speed"
+title = "Page speed"
+summary = "HTML optimisation and API performance middleware for Go and Laravel for Go: minify, inline CSS, defer scripts, compress and cache responses, ported from renatomarinho/laravel-page-speed."
+repo = "bowerbird-si/laravel-go-page-speed"
+ref = "7c3925f70325ac32307bd4f46fff6231a8b38144"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-page-speed"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "renatomarinho/laravel-page-speed"
+url = "https://github.com/vinkius-labs/laravel-page-speed"
+role = "The package this ports: the HTML optimisation and API middleware, following version 4.4.4."
