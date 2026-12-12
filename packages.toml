@@ -1728,3 +1728,27 @@ role = "The reCAPTCHA v2 package this ports: verification, the captcha rule and 
 name = "josiasmontag/laravel-recaptchav3"
 url = "https://github.com/josiasmontag/laravel-recaptchav3"
 role = "The reCAPTCHA v3 package this ports: score verification, the recaptchav3 rule and the field helpers, following version 1.0.5."
+
+[[package]]
+slug = "go-recaptcha"
+name = "laravel-go-recaptcha"
+title = "reCAPTCHA"
+summary = "Google reCAPTCHA v2 and v3 for Go and Laravel for Go: verification, validation rules, template helpers and a testing fake, ported from anhskohbo/no-captcha and josiasmontag/laravel-recaptchav3."
+repo = "bowerbird-si/laravel-go-recaptcha"
+ref = "6f14f78e5239d5854cba0915a3ed5aa4553a5200"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-recaptcha"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "anhskohbo/no-captcha"
+url = "https://github.com/anhskohbo/no-captcha"
+role = "The reCAPTCHA v2 package this ports: verification, the captcha rule and the widget helpers, following version 3.8.0."
+
+[[package.based_on]]
+name = "josiasmontag/laravel-recaptchav3"
+url = "https://github.com/josiasmontag/laravel-recaptchav3"
+role = "The reCAPTCHA v3 package this ports: score verification, the recaptchav3 rule and the field helpers, following version 1.0.5."
