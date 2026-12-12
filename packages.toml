@@ -1647,3 +1647,22 @@ notice = "NOTICE"
 name = "laravel-notification-channels/discord"
 url = "https://github.com/laravel-notification-channels/discord"
 role = "The package this ports: the Discord notification channel, its message builder and the setup command, following version 1.8.0."
+
+[[package]]
+slug = "go-discord"
+name = "laravel-go-discord"
+title = "Discord notifications"
+summary = "Discord bot notifications for Go and Laravel for Go: a message builder, direct-message channel lookup and a gateway setup command, ported from laravel-notification-channels/discord."
+repo = "bowerbird-si/laravel-go-discord"
+ref = "20b20c11050bd5566af27536be5f6786d49cc19d"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-discord"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "laravel-notification-channels/discord"
+url = "https://github.com/laravel-notification-channels/discord"
+role = "The package this ports: the Discord notification channel, its message builder and the setup command, following version 1.8.0."
