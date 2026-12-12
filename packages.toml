@@ -1828,3 +1828,22 @@ notice = "NOTICE"
 name = "codelicious/php-coda-parser"
 url = "https://github.com/wimverstuyf/php-coda-parser"
 role = "The PHP package whose behaviour this package independently implements, following version 2.8. It was written from public specifications and from the observed behaviour of the PHP package, and contains no code from it."
+
+[[package]]
+slug = "graphiql"
+name = "laravel-rust-graphiql"
+title = "GraphiQL"
+summary = "The GraphiQL 4 explorer for Rust and Laravel for Rust: configurable routes, SRI-pinned assets, CSP nonces and an asset downloader, ported from mll-lab/laravel-graphiql."
+repo = "bowerbird-si/laravel-rust-graphiql"
+ref = "6f865681270a6639cd071f406093318111a49df5"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-graphiql", "laravel-rust-graphiql-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "mll-lab/laravel-graphiql"
+url = "https://github.com/mll-lab/laravel-graphiql"
+role = "The package this ports: the GraphiQL routes, view and asset handling, following version 4.2.0."
