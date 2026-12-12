@@ -1980,3 +1980,22 @@ notice = "NOTICE"
 name = "renatomarinho/laravel-page-speed"
 url = "https://github.com/vinkius-labs/laravel-page-speed"
 role = "The package this ports: the HTML optimisation and API middleware, following version 4.4.4."
+
+[[package]]
+slug = "clamav"
+name = "laravel-rust-clamav"
+title = "ClamAV"
+summary = "ClamAV virus scan validation for uploaded files in Rust and Laravel for Rust, ported from sunspikes/clamav-validator."
+repo = "bowerbird-si/laravel-rust-clamav"
+ref = "b93fed749c4ef8de3d6757253bb8f02fc546bd56"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-clamav", "laravel-rust-clamav-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "sunspikes/clamav-validator"
+url = "https://github.com/sunspikes/clamav-validator"
+role = "The package this ports: the ClamAV validation rule, following version 4.0.0."
