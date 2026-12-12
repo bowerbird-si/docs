@@ -80,6 +80,42 @@ class ParityTest(unittest.TestCase):
         self.assertEqual(result["port_of"], "Rust port of mews/captcha")
         self.assertTrue(page["description"].startswith("Rust port of mews/captcha: "))
 
+    def build_home(self, name):
+        package = sync.check_entry(self.port, "captcha", "rust", None)
+        out = self.root / name
+        result = sync.build_package(package, self.port, "https://oss.bowerbird.si", content_root=out,
+                                    build_root=self.root / f"build-{name}", kit_dir=self.kit, local_check=True)
+        return result, tomllib.loads((out / "captcha/_index.md").read_text().split("+++")[1])
+
+    def test_independent_implementations_never_read_as_ports(self):
+        # The kit's classifier: MIT-style licences allow a translation, every other licence means an
+        # independent implementation of the upstream's behaviour.
+        (self.kit / "kit/licences.py").write_text(
+            'def classify(expression):\n    return "translate" if expression == "MIT" else "independent"\n')
+        result, page = self.build_home("mit")
+        self.assertEqual(result["port_of"], "Rust port of mews/captcha")
+        sync.KIT_PARITY.clear()
+        (self.port / "parity.toml").write_text(PARITY.replace('license = "MIT"', 'license = "GPL-2.0"'))
+        result, page = self.build_home("gpl")
+        lead = "Independent Rust implementation of the behaviour of mews/captcha"
+        self.assertEqual(result["port_of"], lead)
+        self.assertEqual(page["extra"]["port_of"], lead)
+        self.assertTrue(page["description"].startswith(lead + ": "))
+        self.assertNotIn("port of", page["extra"]["page_title"])
+        self.assertLessEqual(len(page["extra"]["page_title"]), sync.TITLE_LIMIT)
+
+    def test_porting_override_marks_an_independent_implementation(self):
+        # Without kit.licences (an older kit), only the maintainer's override decides.
+        (self.port / "parity.toml").write_text(PARITY.replace('license = "MIT"', 'license = "MIT"\nporting = "independent"'))
+        result, _ = self.build_home("override")
+        self.assertEqual(result["port_of"], "Independent Rust implementation of the behaviour of mews/captcha")
+
+    def test_page_title_shortens_independent_leads(self):
+        package = replace(sync.check_entry(self.port, "captcha", "rust", None), name="laravel-rust-coda")
+        lead = sync.port_lead("Rust", "codelicious/php-coda-parser", True)
+        self.assertEqual(sync.page_title(package, lead, "codelicious/php-coda-parser", "Rust", True),
+                         "laravel-rust-coda: Independent Rust implementation of php-coda-parser")
+
     def check_package(self, *args):
         return subprocess.run([sys.executable, str(SCRIPTS / "sync.py"), "check-package", str(self.port),
                                "--slug", "captcha", "--ecosystem", "rust", "--kit-dir", str(self.kit), "--json", *args],

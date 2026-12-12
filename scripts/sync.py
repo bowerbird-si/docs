@@ -478,11 +478,33 @@ def import_kit_parity(root: Path, ref: str):
         # each pin resolves against its own checkout.
         clear_kit_modules()
         module = importlib.import_module("kit.parity")
+        # The kit's licence classifier decides whether a port may translate its upstream's code or must be an
+        # independent implementation. Kits from before it existed have no kit.licences.
+        KIT_LICENCES[key] = (importlib.import_module("kit.licences")
+                             if (root / "kit/licences.py").is_file() else None)
     finally:
         sys.path[:] = previous_path
         clear_kit_modules()
     KIT_PARITY[key] = module
     return module
+
+
+def independent_port(port, licences) -> bool:
+    """True when the package is an independent implementation of its upstream's behaviour rather than a
+    translation of its code: the maintainer said so (`porting = "independent"`), or the pinned kit doesn't
+    classify the upstream's licence as one that allows translating (an MIT-style licence)."""
+    if getattr(port, "porting", "") == "independent":
+        return True
+    if licences is None:
+        return False
+    return licences.classify(port.license) != "translate"
+
+
+def port_lead(language: str, upstream: str, independent: bool) -> str:
+    """How a page names the PHP package it follows (package standards §16), in the kit's wording."""
+    if independent:
+        return f"Independent {language} implementation of the behaviour of {upstream}"
+    return f"{language} port of {upstream}"
 
 
 def clear_kit_modules() -> None:
@@ -492,6 +514,7 @@ def clear_kit_modules() -> None:
 
 
 KIT_PARITY: dict = {}
+KIT_LICENCES: dict = {}
 
 
 def commit_date(checkout: Path) -> str:
@@ -1176,10 +1199,10 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
         install_package = replace(package, artifacts=[facts.primary_artifact, *(
             name for name in package.artifacts if name != facts.primary_artifact)])
     home["install"] = install_command(install_package, facts.version, home["install"])
-    port, badge = read_parity(package, checkout, kit_ref, kit_dir, local_check, allow_local)
+    port, badge, independent = read_parity(package, checkout, kit_ref, kit_dir, local_check, allow_local)
     parity_summary = port_summary(port) if port else ""
-    # Findability (package standards §16): a port names the PHP package it ports in its title and description.
-    port_of = f"{facts.language} port of {port.package}" if port else ""
+    # Findability (package standards §16): a port names the PHP package it follows in its title and description.
+    port_of = port_lead(facts.language, port.package, independent) if port else ""
     pkg_dir = content_root / package.slug
     out_dir = pkg_dir / "docs"
     out_dir.mkdir(parents=True)
@@ -1235,7 +1258,7 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
         f"install = {toml_str(home['install'])}",
         f"has_home = {str(home['present']).lower()}",
         f"port_of = {toml_str(port_of)}",
-        f"page_title = {toml_str(page_title(package, port_of, port.package if port else ''))}",
+        f"page_title = {toml_str(page_title(package, port_of, port.package if port else '', facts.language, independent))}",
         *facts_front(facts),
     ]
     if pages.get(f"{package.docs_dir}/cookbook.md") == "cookbook":
@@ -1395,12 +1418,15 @@ def _plain(value, where: str, limit: int, required: bool = False) -> str:
 TITLE_LIMIT = 80  # postbuild.py fails a <title> longer than this
 
 
-def page_title(package: Package, port_of: str, ported: str) -> str:
+def page_title(package: Package, port_of: str, ported: str, language: str = "", independent: bool = False) -> str:
     """The home page's <title>: the name and what the package is, shortened to fit TITLE_LIMIT. A port keeps its
     language and the upstream's name (dropping the vendor or GitHub host and owner first)."""
     if port_of:
-        language = port_of.split(" port of ", 1)[0]
-        candidates = [f"{package.name}: {port_of}", f"{package.name}: {language} port of {ported.rsplit('/', 1)[-1]}"]
+        language = language or port_of.split(" port of ", 1)[0]
+        short = ported.rsplit('/', 1)[-1]
+        candidates = [f"{package.name}: {port_of}", f"{package.name}: {port_lead(language, short, independent)}"]
+        if independent:
+            candidates.append(f"{package.name}: Independent {language} implementation of {short}")
     else:
         candidates = [f"{package.name}: {package.title} for {package.eco['label']}"]
     candidates += [f"{package.name}: {package.title}", package.name]
@@ -1884,7 +1910,7 @@ def package_kit_metadata(package: Package, checkout: Path, local_check: bool, *,
 def read_parity(package: Package, checkout: Path, ref: str, kit_dir: Path | None, local_check: bool,
                 allow_local: bool):
     if not ref:
-        return None, ""
+        return None, "", False
     path = checkout / "parity.toml"
     if path.is_symlink() or not path.is_file():
         raise SyncError(f"{package.slug}: parity.toml must be a regular file")
@@ -1897,6 +1923,7 @@ def read_parity(package: Package, checkout: Path, ref: str, kit_dir: Path | None
         port = kit.load(checkout)
         problems = kit.validate(port)
         badge = kit.badge(port) if not problems else {}
+        independent = independent_port(port, KIT_LICENCES.get((root, ref)))
     except Exception as error:
         raise SyncError(f"{package.slug}: {error}") from error
     if problems:
@@ -1919,7 +1946,7 @@ def read_parity(package: Package, checkout: Path, ref: str, kit_dir: Path | None
     published.extend(f"{row.id} {row.upstream} {row.reason}" for row in port.abilities)
     if any(EMAIL_RE.search(text) or "mailto:" in text.lower() for text in published):
         raise SyncError(f"{package.slug}: parity data contains an email address or mailto: link")
-    return port, json.dumps(badge, ensure_ascii=False)
+    return port, json.dumps(badge, ensure_ascii=False), independent
 
 
 def port_summary(port) -> str:
