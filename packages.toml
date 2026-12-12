@@ -1999,3 +1999,22 @@ notice = "NOTICE"
 name = "sunspikes/clamav-validator"
 url = "https://github.com/sunspikes/clamav-validator"
 role = "The package this ports: the ClamAV validation rule, following version 4.0.0."
+
+[[package]]
+slug = "go-clamav"
+name = "laravel-go-clamav"
+title = "ClamAV"
+summary = "ClamAV virus scan validation for uploaded files in Go and Laravel for Go, ported from sunspikes/clamav-validator."
+repo = "bowerbird-si/laravel-go-clamav"
+ref = "f81cbeae827d6132a505348f5514d84e11519f37"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-clamav"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "sunspikes/clamav-validator"
+url = "https://github.com/sunspikes/clamav-validator"
+role = "The package this ports: the ClamAV validation rule, following version 4.0.0."
