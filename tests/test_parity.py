@@ -104,10 +104,32 @@ class ParityTest(unittest.TestCase):
         self.assertNotIn("port of", page["extra"]["page_title"])
         self.assertLessEqual(len(page["extra"]["page_title"]), sync.TITLE_LIMIT)
 
-    def test_porting_override_marks_an_independent_implementation(self):
-        # Without kit.licences (an older kit), only the maintainer's override decides.
+    def test_porting_override_decides_only_unknown_licences(self):
+        # The kit's rule: the override settles a licence the kit can't classify, never an MIT-style one.
+        classify = ('def classify(expression):\n'
+                    '    return {"MIT": "translate", "GPL-2.0": "independent"}.get(expression, "unknown")\n')
+        (self.kit / "kit/licences.py").write_text(classify)
+        port_lead = "Rust port of mews/captcha"
+        independent = "Independent Rust implementation of the behaviour of mews/captcha"
+        for licence, porting, expected in [("MIT", "independent", port_lead), ("Odd-1.0", "", port_lead),
+                                           ("Odd-1.0", "independent", independent)]:
+            with self.subTest(licence=licence, porting=porting):
+                sync.KIT_PARITY.clear()
+                extra = '\nporting = "independent"' if porting else ""
+                (self.port / "parity.toml").write_text(PARITY.replace('license = "MIT"', f'license = "{licence}"{extra}'))
+                result, _ = self.build_home(f"{licence}-{porting or 'none'}")
+                self.assertEqual(result["port_of"], expected)
+
+    def test_uses_the_kits_porting_kind_when_it_has_one(self):
+        (self.kit / "kit/licences.py").write_text(
+            'def classify(expression):\n    return "translate"\n'
+            'def porting_kind(expression, porting=""):\n    return "independent"\n')
+        result, _ = self.build_home("porting-kind")
+        self.assertEqual(result["port_of"], "Independent Rust implementation of the behaviour of mews/captcha")
+
+    def test_older_kits_without_licences_follow_the_override(self):
         (self.port / "parity.toml").write_text(PARITY.replace('license = "MIT"', 'license = "MIT"\nporting = "independent"'))
-        result, _ = self.build_home("override")
+        result, _ = self.build_home("old-kit")
         self.assertEqual(result["port_of"], "Independent Rust implementation of the behaviour of mews/captcha")
 
     def test_page_title_shortens_independent_leads(self):

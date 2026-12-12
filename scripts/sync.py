@@ -491,13 +491,16 @@ def import_kit_parity(root: Path, ref: str):
 
 def independent_port(port, licences) -> bool:
     """True when the package is an independent implementation of its upstream's behaviour rather than a
-    translation of its code: the maintainer said so (`porting = "independent"`), or the pinned kit doesn't
-    classify the upstream's licence as one that allows translating (an MIT-style licence)."""
-    if getattr(port, "porting", "") == "independent":
-        return True
+    translation of its code, by the pinned kit's rule: the kit classifies the upstream's licence, and a
+    maintainer's `porting = "independent"` decides only a licence the kit can't classify. Kits from v0.3.21
+    expose that rule as kit.licences.porting_kind; older ones get the same rule from classify."""
+    porting = getattr(port, "porting", "")
     if licences is None:
-        return False
-    return licences.classify(port.license) != "translate"
+        return porting == "independent"
+    if hasattr(licences, "porting_kind"):
+        return licences.porting_kind(port.license, porting=porting) == "independent"
+    kind = licences.classify(port.license)
+    return kind == "independent" or (kind == "unknown" and porting == "independent")
 
 
 def port_lead(language: str, upstream: str, independent: bool) -> str:
