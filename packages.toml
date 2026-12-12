@@ -1847,3 +1847,22 @@ notice = "NOTICE"
 name = "mll-lab/laravel-graphiql"
 url = "https://github.com/mll-lab/laravel-graphiql"
 role = "The package this ports: the GraphiQL routes, view and asset handling, following version 4.2.0."
+
+[[package]]
+slug = "go-graphiql"
+name = "laravel-go-graphiql"
+title = "GraphiQL"
+summary = "The GraphiQL 4 explorer for Go and Laravel for Go: configurable routes, SRI-pinned assets, CSP nonces and an asset downloader, ported from mll-lab/laravel-graphiql."
+repo = "bowerbird-si/laravel-go-graphiql"
+ref = "8c3b8b6ab130a219cee2e2250535474394c0d3df"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-graphiql"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "mll-lab/laravel-graphiql"
+url = "https://github.com/mll-lab/laravel-graphiql"
+role = "The package this ports: the GraphiQL routes, view and asset handling, following version 4.2.0."
