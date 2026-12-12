@@ -1866,3 +1866,22 @@ notice = "NOTICE"
 name = "mll-lab/laravel-graphiql"
 url = "https://github.com/mll-lab/laravel-graphiql"
 role = "The package this ports: the GraphiQL routes, view and asset handling, following version 4.2.0."
+
+[[package]]
+slug = "mail-css-inliner"
+name = "laravel-rust-mail-css-inliner"
+title = "Mail CSS inliner"
+summary = "Inline CSS into HTML emails in Rust and Laravel for Rust, from style blocks, configured CSS files and allowlisted stylesheet links, ported from fedeisas/laravel-mail-css-inliner."
+repo = "bowerbird-si/laravel-rust-mail-css-inliner"
+ref = "d9ef2cc5e65b6f4540a197cb552a9a8fb6f632ca"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-mail-css-inliner", "laravel-rust-mail-css-inliner-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "fedeisas/laravel-mail-css-inliner"
+url = "https://github.com/fedeisas/laravel-mail-css-inliner"
+role = "The package this ports: CSS inlining for Laravel mail, its configuration and its stylesheet handling, following version 6.0.0."
