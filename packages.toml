@@ -1904,3 +1904,22 @@ notice = "NOTICE"
 name = "fedeisas/laravel-mail-css-inliner"
 url = "https://github.com/fedeisas/laravel-mail-css-inliner"
 role = "The package this ports: CSS inlining for Laravel mail, its configuration and its stylesheet handling, following version 6.0.0."
+
+[[package]]
+slug = "userstamps"
+name = "laravel-rust-userstamps"
+title = "Userstamps"
+summary = "Maintain created_by, updated_by and deleted_by columns on Rust and Laravel for Rust models, ported from wildside/userstamps."
+repo = "bowerbird-si/laravel-rust-userstamps"
+ref = "0c37d16809ba9bb356d6ff1aca74d6d7db6d5aa6"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-userstamps", "laravel-rust-userstamps-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "wildside/userstamps"
+url = "https://github.com/mattiverse/Laravel-Userstamps"
+role = "The package this ports: the userstamp columns, the model hooks and the creator, editor and destroyer relations, following version 4.0.0."
