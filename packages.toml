@@ -1942,3 +1942,22 @@ notice = "NOTICE"
 name = "wildside/userstamps"
 url = "https://github.com/mattiverse/Laravel-Userstamps"
 role = "The package this ports: the userstamp columns, the model hooks and the creator, editor and destroyer relations, following version 4.0.0."
+
+[[package]]
+slug = "page-speed"
+name = "laravel-rust-page-speed"
+title = "Page speed"
+summary = "HTML optimisation and API performance middleware for Rust and Laravel for Rust: minify, inline CSS, defer scripts, compress and cache responses, ported from renatomarinho/laravel-page-speed."
+repo = "bowerbird-si/laravel-rust-page-speed"
+ref = "0dd482f065ba24e15e62841cf34a33a1ba4548c1"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-page-speed", "laravel-rust-page-speed-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "renatomarinho/laravel-page-speed"
+url = "https://github.com/vinkius-labs/laravel-page-speed"
+role = "The package this ports: the HTML optimisation and API middleware, following version 4.4.4."
