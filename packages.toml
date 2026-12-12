@@ -1809,3 +1809,22 @@ notice = "NOTICE"
 name = "codelicious/php-coda-parser"
 url = "https://github.com/wimverstuyf/php-coda-parser"
 role = "The PHP package whose behaviour this package independently implements, following version 2.8. It was written from public specifications and from the observed behaviour of the PHP package, and contains no code from it."
+
+[[package]]
+slug = "go-coda"
+name = "laravel-go-coda"
+title = "CODA bank statements"
+summary = "Parse Belgian CODA bank statement files into typed statements, accounts, transactions and messages in Go and Laravel for Go, matching the behaviour of codelicious/php-coda-parser."
+repo = "bowerbird-si/laravel-go-coda"
+ref = "5a0150729587ed54d932ef062cc65610f5b2af46"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-coda"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "codelicious/php-coda-parser"
+url = "https://github.com/wimverstuyf/php-coda-parser"
+role = "The PHP package whose behaviour this package independently implements, following version 2.8. It was written from public specifications and from the observed behaviour of the PHP package, and contains no code from it."
