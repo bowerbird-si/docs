@@ -1666,3 +1666,22 @@ notice = "NOTICE"
 name = "laravel-notification-channels/discord"
 url = "https://github.com/laravel-notification-channels/discord"
 role = "The package this ports: the Discord notification channel, its message builder and the setup command, following version 1.8.0."
+
+[[package]]
+slug = "config-validator"
+name = "laravel-rust-config-validator"
+title = "Config validator"
+summary = "Validate application configuration at boot or with config:validate, without printing secret values, for Rust and Laravel for Rust, ported from ashallendesign/laravel-config-validator."
+repo = "bowerbird-si/laravel-rust-config-validator"
+ref = "4a4b55fd6a68e6f80f78a74a065fde55942b9c72"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-config-validator", "laravel-rust-config-validator-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "ashallendesign/laravel-config-validator"
+url = "https://github.com/ash-jc-allen/laravel-config-validator"
+role = "The package this ports: config rulesets, the validator and the config:validate command, following version 3.0.0."
