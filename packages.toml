@@ -1790,3 +1790,22 @@ notice = "NOTICE"
 name = "optiosteam/belgian-region-zip"
 url = "https://github.com/optiosteam/belgian-region-zip"
 role = "The package this ports: the postcode, municipality and region data and its three lookups, following version 1.0.0."
+
+[[package]]
+slug = "coda"
+name = "laravel-rust-coda"
+title = "CODA bank statements"
+summary = "Parse Belgian CODA bank statement files into typed statements, accounts, transactions and messages in Rust and Laravel for Rust, matching the behaviour of codelicious/php-coda-parser."
+repo = "bowerbird-si/laravel-rust-coda"
+ref = "cf5c10e0c2e64839c5dbc1d7766d8a7b1852a1d8"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-coda", "laravel-rust-coda-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "codelicious/php-coda-parser"
+url = "https://github.com/wimverstuyf/php-coda-parser"
+role = "The PHP package whose behaviour this package independently implements, following version 2.8. It was written from public specifications and from the observed behaviour of the PHP package, and contains no code from it."
