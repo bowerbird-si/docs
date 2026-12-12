@@ -1771,3 +1771,22 @@ notice = "NOTICE"
 name = "optiosteam/belgian-region-zip"
 url = "https://github.com/optiosteam/belgian-region-zip"
 role = "The package this ports: the postcode, municipality and region data and its three lookups, following version 1.0.0."
+
+[[package]]
+slug = "go-belgian-postcodes"
+name = "laravel-go-belgian-postcodes"
+title = "Belgian postcodes"
+summary = "Belgian postcodes, municipalities, provinces and regions for Go and Laravel for Go, with lookups in both directions, ported from optiosteam/belgian-region-zip."
+repo = "bowerbird-si/laravel-go-belgian-postcodes"
+ref = "808164870c0a69d3d3956f476fd3726b7f230d93"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-belgian-postcodes"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "optiosteam/belgian-region-zip"
+url = "https://github.com/optiosteam/belgian-region-zip"
+role = "The package this ports: the postcode, municipality and region data and its three lookups, following version 1.0.0."
