@@ -1923,3 +1923,22 @@ notice = "NOTICE"
 name = "wildside/userstamps"
 url = "https://github.com/mattiverse/Laravel-Userstamps"
 role = "The package this ports: the userstamp columns, the model hooks and the creator, editor and destroyer relations, following version 4.0.0."
+
+[[package]]
+slug = "go-userstamps"
+name = "laravel-go-userstamps"
+title = "Userstamps"
+summary = "Maintain created_by, updated_by and deleted_by columns on Go and Laravel for Go models, ported from wildside/userstamps."
+repo = "bowerbird-si/laravel-go-userstamps"
+ref = "11b6917ed7056fe59d14436cb2c17851d6b617ef"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-userstamps"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "wildside/userstamps"
+url = "https://github.com/mattiverse/Laravel-Userstamps"
+role = "The package this ports: the userstamp columns, the model hooks and the creator, editor and destroyer relations, following version 4.0.0."
