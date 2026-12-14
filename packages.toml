@@ -2211,3 +2211,51 @@ notice = "NOTICE"
 name = "ssddanbrown/htmldiff"
 url = "https://codeberg.org/danb/HtmlDiff"
 role = "The package this ports: its word diff, block grouping and HTML output, following version 2.0.0."
+
+[[package]]
+slug = "go-google2fa"
+name = "laravel-go-google2fa"
+title = "Google2FA"
+summary = "TOTP and HOTP two-factor authentication for Go and Laravel for Go, ported from pragmarx/google2fa-laravel."
+repo = "bowerbird-si/laravel-go-google2fa"
+ref = "12b76d41222c929c49be514c7012e91f18ab4c80"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-google2fa"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "pragmarx/google2fa"
+url = "https://github.com/antonioribeiro/google2fa"
+role = "The one-time password library underneath: TOTP and HOTP generation, verification and secret keys, following version 9.1.0."
+
+[[package.based_on]]
+name = "pragmarx/google2fa-laravel"
+url = "https://github.com/antonioribeiro/google2fa-laravel"
+role = "The Laravel package this ports: its configuration and middleware, following version 3.0.1."
+
+[[package]]
+slug = "go-markdown"
+name = "laravel-go-markdown"
+title = "Markdown"
+summary = "CommonMark Markdown rendering and Goblade integration for Go and Laravel for Go, ported from graham-campbell/markdown."
+repo = "bowerbird-si/laravel-go-markdown"
+ref = "6ed42a4048208338ec50d597dff3efe0e0ebec22"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-markdown"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "graham-campbell/markdown"
+url = "https://github.com/GrahamCampbell/Laravel-Markdown"
+role = "The package this ports: its converter, configuration and Blade integration, following version 16.1.0."
+
+[[package.based_on]]
+name = "League CommonMark"
+url = "https://github.com/thephpleague/commonmark"
+role = "Reference behaviour for Markdown in the PHP oracle (version 2.10.11); Goldmark renders Markdown in Go."
