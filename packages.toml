@@ -2688,3 +2688,50 @@ notice = "NOTICE"
 name = "ryangjchandler/blade-cache-directive"
 url = "https://github.com/ryangjchandler/blade-cache-directive"
 role = "The Laravel package this ports: its @cache directive and cache key handling, following version 1.1.1."
+
+[[package]]
+slug = "mjml"
+name = "laravel-rust-mjml"
+title = "MJML"
+summary = "Compile MJML emails to HTML in Rust and Laravel for Rust, with mrml and CSS inlining through laravel-rust-mail-css-inliner."
+repo = "bowerbird-si/laravel-rust-mjml"
+ref = "8a16a6e79dd1727b3756e132a1181857b2f97dce"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-mjml"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+
+[[package.based_on]]
+name = "MJML"
+url = "https://documentation.mjml.io/"
+role = "The email markup language this package compiles."
+
+[[package.based_on]]
+name = "mrml"
+url = "https://github.com/jdrouet/mrml"
+role = "The Rust MJML renderer this package builds on, version 7."
+
+[[package]]
+slug = "goblade-mobile-detect"
+name = "goblade-mobile-detect"
+title = "Goblade Mobile Detect"
+summary = "Device detection Blade directives for goblade in Laravel for Go: @desktop, @mobile, @tablet and @handheld. A port of riverskies/laravel-mobile-detect."
+repo = "bowerbird-si/goblade-mobile-detect"
+ref = "292864b46d430574137f546ac84dfe271f2dc1b6"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/goblade-mobile-detect"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "riverskies/laravel-mobile-detect"
+url = "https://github.com/riverskies/laravel-mobile-detect"
+role = "The Laravel package this ports: its device detection Blade directives, following version 1.3."
+
+[[package.based_on]]
+name = "Mobile Detect"
+url = "https://github.com/serbanghita/Mobile-Detect"
+role = "The device detection rules underneath, translated from version 2.8.47."
