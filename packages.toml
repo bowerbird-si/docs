@@ -2387,3 +2387,27 @@ notice = "NOTICE"
 name = "akaunting/laravel-money"
 url = "https://github.com/akaunting/laravel-money"
 role = "The package this ports: its money and currency objects, arithmetic, formatting and view helpers, following version 6.1.0."
+
+[[package]]
+slug = "goblade-string"
+name = "goblade-string"
+title = "Goblade String"
+summary = "Render Blade templates from strings and model fields with goblade, with a restricted engine for untrusted authors. A port of wpb/string-blade-compiler."
+repo = "bowerbird-si/goblade-string"
+ref = "5ba9a42bfd9e8c9c6d2ab9ad56783041efb0dfcf"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/goblade-string"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "wpb/string-blade-compiler"
+url = "https://github.com/TerrePorter/StringBladeCompiler"
+role = "The Laravel package this ports: rendering Blade templates from strings, following version 6.0.3."
+
+[[package.based_on]]
+name = "flynsarmy/db-blade-compiler"
+url = "https://github.com/Flynsarmy/laravel-db-blade-compiler"
+role = "The Laravel package whose rendering of Blade templates from model fields this follows, at version 9.0.2."
