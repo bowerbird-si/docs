@@ -1869,6 +1869,14 @@ def package_kit_metadata(package: Package, checkout: Path, local_check: bool, *,
     ecosystem = f"laravel-{language}" if laravel else language
     if package.ecosystem != ecosystem:
         raise SyncError(f"{where}: catalogue ecosystem must be {ecosystem!r}")
+    licence = meta.get("license")
+    if licence is not None:
+        if not isinstance(licence, str) or not licence.strip():
+            raise SyncError(f"{where}: [package] license must be a non-empty string")
+        # Go has no manifest licence field, so kit.toml is where a Go package declares it. Rust packages declare it
+        # in Cargo.toml, which facts.py checks per crate.
+        if language == "go" and licence != package.license:
+            raise SyncError(f"{where}: [package] license is {licence!r}, the catalogue {package.license!r}")
     kind = meta.get("kind")
     if kind not in ("port", "app-port", "original"):
         raise SyncError(f"{where}: [package] kind must be port, app-port or original")

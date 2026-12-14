@@ -134,6 +134,43 @@ class AppPortTest(unittest.TestCase):
         self.assertEqual(home["parity"]["commit"], "aaaaaaaaaaaa")
 
 
+class KitLicenceTest(unittest.TestCase):
+    """Go has no manifest licence, so a Go package's kit.toml licence must match the catalogue."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.checkout = Path(tmp.name)
+        (self.checkout / "parity.toml").touch()
+
+    def metadata(self, language: str, licence: str | None, catalogue: str):
+        config = (KIT_CONFIG.format(ref=SHA, name="laravel-x-demo", slug="demo")
+                  .replace('language = "rust"', f'language = "{language}"')
+                  .replace("laravel = false", "laravel = true"))
+        if licence is not None:
+            config = config.replace('kind = "port"', f'kind = "port"\nlicense = "{licence}"')
+        (self.checkout / "kit.toml").write_text(config)
+        pkg = package(name="laravel-x-demo", ecosystem=f"laravel-{language}", license=catalogue,
+                      status="unreleased", maintenance="active")
+        pkg.catalog_claims.clear()
+        return sync.package_kit_metadata(pkg, self.checkout, local_check=True)
+
+    def test_go_kit_licence_must_match_the_catalogue(self):
+        self.metadata("go", "MIT AND CC-BY-4.0", "MIT AND CC-BY-4.0")
+        with self.assertRaisesRegex(sync.SyncError, r"license is 'MIT AND CC-BY-4.0', the catalogue 'MIT'"):
+            self.metadata("go", "MIT AND CC-BY-4.0", "MIT")
+
+    def test_without_a_kit_licence_the_licence_file_still_decides(self):
+        self.metadata("go", None, "MIT")
+
+    def test_rust_licences_come_from_cargo(self):
+        self.metadata("rust", "MIT AND CC-BY-4.0", "MIT")
+
+    def test_kit_licence_must_be_a_non_empty_string(self):
+        with self.assertRaisesRegex(sync.SyncError, "non-empty string"):
+            self.metadata("go", " ", "MIT")
+
+
 class GithubSlugTest(unittest.TestCase):
     def slug(self, *texts: str) -> list[str]:
         seen: dict[str, int] = {}
