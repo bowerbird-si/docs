@@ -20,7 +20,7 @@ umask 022
 step=start
 trap 'echo "release.sh: FAILED during \"$step\" (exit $?); nothing was recorded, the live site is unchanged unless the deploy step finished" >&2' ERR
 
-GINGER_SITES_REF=8d0a1fdc281ca753800528002920a80922fae679
+GINGER_SITES_REF=adab3399d6d8600a6d97e6671dd84f7eb41cdad4
 GINGER_SITES_REPO=${GINGER_SITES_REPO:-$HOME/Projects/ginger-sites}
 TOKEN_FILE=${TOKEN_FILE:-$HOME/Projects/ginger-infra/.secrets/cloudflare-ginger-sites.env}
 
