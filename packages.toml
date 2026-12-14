@@ -2802,3 +2802,27 @@ notice = "NOTICE"
 name = "ryangjchandler/blade-capture-directive"
 url = "https://github.com/ryangjchandler/blade-capture-directive"
 role = "The Laravel package this ports: its @capture directive for inline partials, following version 1.1.1."
+
+[[package]]
+slug = "goblade-adminlte"
+name = "goblade-adminlte"
+title = "Goblade AdminLTE"
+summary = "AdminLTE v4 dashboard layouts, menus, plugins and auth form views for goblade and Laravel for Go."
+repo = "bowerbird-si/goblade-adminlte"
+ref = "3e4889af34dc43d615382a69131eb9f2e554f3da"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/goblade-adminlte"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "jeroennoten/laravel-adminlte"
+url = "https://github.com/jeroennoten/Laravel-AdminLTE"
+role = "The PHP package whose dashboard layout, menu, asset and plugin behavior this port follows, at version 4.1.0."
+
+[[package.based_on]]
+name = "AdminLTE"
+url = "https://github.com/ColorlibHQ/AdminLTE"
+role = "The dashboard frontend used by applications. The package does not bundle the distribution."
