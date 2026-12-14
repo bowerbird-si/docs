@@ -2321,3 +2321,22 @@ notice = "NOTICE"
 name = "appstract/laravel-blade-directives"
 url = "https://github.com/appstract/laravel-blade-directives"
 role = "The Laravel package this ports: its set of Blade directives, following version 1.14.0."
+
+[[package]]
+slug = "validation"
+name = "laravel-rust-validation"
+title = "Validation"
+summary = "42 standalone validation rules for Rust and Laravel for Rust, ported from intervention/validation."
+repo = "bowerbird-si/laravel-rust-validation"
+ref = "63081e37fae0be8c9515875d14bd1f8d1e59177d"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-validation", "laravel-rust-validation-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "intervention/validation"
+url = "https://github.com/Intervention/validation"
+role = "The package this ports: its validation rules and messages, following version 4.7.0."
