@@ -2259,3 +2259,22 @@ role = "The package this ports: its converter, configuration and Blade integrati
 name = "League CommonMark"
 url = "https://github.com/thephpleague/commonmark"
 role = "Reference behaviour for Markdown in the PHP oracle (version 2.10.11); Goldmark renders Markdown in Go."
+
+[[package]]
+slug = "go-validation"
+name = "laravel-go-validation"
+title = "Validation"
+summary = "42 standalone validation rules for Go and Laravel for Go, ported from intervention/validation."
+repo = "bowerbird-si/laravel-go-validation"
+ref = "26759851f36d987714c4e07149efefdc91f636e2"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-validation"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "intervention/validation"
+url = "https://github.com/Intervention/validation"
+role = "The package this ports: its validation rules and messages, following version 4.7.0."
