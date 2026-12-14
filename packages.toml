@@ -2368,3 +2368,22 @@ role = "A specification this package implements: the Atom Syndication Format."
 name = "JSON Feed 1.1"
 url = "https://www.jsonfeed.org/version/1.1/"
 role = "A specification this package implements: the JSON Feed format, version 1.1."
+
+[[package]]
+slug = "go-money"
+name = "laravel-go-money"
+title = "Money"
+summary = "Exact decimal money, ISO 4217 currencies, allocation and formatting for Go and Laravel for Go, ported from akaunting/laravel-money."
+repo = "bowerbird-si/laravel-go-money"
+ref = "ebae9b2d034424de66e1d91d776c53a51f51c8d2"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-money"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "akaunting/laravel-money"
+url = "https://github.com/akaunting/laravel-money"
+role = "The package this ports: its money and currency objects, arithmetic, formatting and view helpers, following version 6.1.0."
