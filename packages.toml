@@ -2997,3 +2997,37 @@ notice = "NOTICE"
 name = "laravel-notification-channels/twilio"
 url = "https://github.com/laravel-notification-channels/twilio"
 role = "The package this ports: the Twilio notification channel and its message builders, following version 4.2.0."
+
+[[package]]
+slug = "go-ldap"
+name = "laravel-go-ldap"
+title = "LDAP"
+summary = "LDAP queries and LDAP sign-in for Go and Laravel for Go, with RFC 4515 and RFC 4514 escaping, ported from LdapRecord."
+repo = "bowerbird-si/laravel-go-ldap"
+ref = "10e3eb6cea381765e0a7c56bac43d2930f287969"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-ldap"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "directorytree/ldaprecord"
+url = "https://github.com/DirectoryTree/LdapRecord"
+role = "The LDAP library underneath: connections, queries, filters and escaping, following version 4.1.3."
+
+[[package.based_on]]
+name = "directorytree/ldaprecord-laravel"
+url = "https://github.com/DirectoryTree/LdapRecord-Laravel"
+role = "The Laravel package this ports: its configuration and authentication integration, following version 4.0.6."
+
+[[package.based_on]]
+name = "go-ldap/ldap"
+url = "https://github.com/go-ldap/ldap"
+role = "The pure-Go LDAPv3 client it builds on, version 3.4."
+
+[[package.based_on]]
+name = "go-asn1-ber/asn1-ber"
+url = "https://github.com/go-asn1-ber/asn1-ber"
+role = "The ASN.1 BER encoding the LDAP client uses, version 1.5."
