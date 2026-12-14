@@ -2173,3 +2173,41 @@ changelog = "CHANGELOG.md"
 name = "Prometheus exposition formats"
 url = "https://prometheus.io/docs/instrumenting/exposition_formats/"
 role = "The specification this package implements: the Prometheus text exposition format 0.0.4."
+
+[[package]]
+slug = "go-html-to-markdown"
+name = "laravel-go-html-to-markdown"
+title = "HTML to Markdown"
+summary = "Convert HTML to Markdown in Go and Laravel for Go, ported from league/html-to-markdown."
+repo = "bowerbird-si/laravel-go-html-to-markdown"
+ref = "cdef464cbd65e7a705a0ea219074fb24c692239c"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-html-to-markdown"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "league/html-to-markdown"
+url = "https://github.com/thephpleague/html-to-markdown"
+role = "The package this ports: its converters, options and Markdown output, following version 5.2.4."
+
+[[package]]
+slug = "go-htmldiff"
+name = "laravel-go-htmldiff"
+title = "HTML Diff"
+summary = "Visual HTML diffs in Go and Laravel for Go, ported from ssddanbrown/htmldiff."
+repo = "bowerbird-si/laravel-go-htmldiff"
+ref = "81b4719adec13d95c27c091270bde104a78eaa6e"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-htmldiff"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "ssddanbrown/htmldiff"
+url = "https://codeberg.org/danb/HtmlDiff"
+role = "The package this ports: its word diff, block grouping and HTML output, following version 2.0.0."
