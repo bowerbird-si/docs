@@ -2929,3 +2929,22 @@ role = "The specification of the documents it builds and validates."
 name = "schemars"
 url = "https://github.com/GREsau/schemars"
 role = "The optional JSON Schema (Draft 2020-12) derivation it builds on, version 1."
+
+[[package]]
+slug = "go-twilio"
+name = "laravel-go-twilio"
+title = "Twilio notifications"
+summary = "Twilio notifications for Go and Laravel for Go: SMS, MMS, Content Templates and voice calls, ported from laravel-notification-channels/twilio."
+repo = "bowerbird-si/laravel-go-twilio"
+ref = "66edb51bf916c1cf2c9ea7925f954161ee1650c9"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-twilio"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "laravel-notification-channels/twilio"
+url = "https://github.com/laravel-notification-channels/twilio"
+role = "The package this ports: the Twilio notification channel and its message builders, following version 4.2.0."
