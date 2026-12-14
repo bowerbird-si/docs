@@ -2887,3 +2887,22 @@ role = "The specification it implements: passkey registration and authentication
 name = "webauthn-rs"
 url = "https://github.com/kanidm/webauthn-rs"
 role = "The Rust WebAuthn library it builds on, version 0.6."
+
+[[package]]
+slug = "go-microsoft-teams"
+name = "laravel-go-microsoft-teams"
+title = "Microsoft Teams notifications"
+summary = "Microsoft Teams notifications for Go and Laravel for Go: Adaptive Cards sent over incoming webhooks, ported from laravel-notification-channels/microsoft-teams."
+repo = "bowerbird-si/laravel-go-microsoft-teams"
+ref = "8769438f4c17a469595e5492d5ceb5cb92c3a560"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-microsoft-teams"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "laravel-notification-channels/microsoft-teams"
+url = "https://github.com/laravel-notification-channels/microsoft-teams"
+role = "The package this ports: the Microsoft Teams notification channel and its message builders, following version 2.2.2."
