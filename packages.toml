@@ -1441,9 +1441,9 @@ role = "The Laravel package this ports: its @capture directive for inline partia
 slug = "locales"
 name = "laravel-rust-locales"
 title = "Locales"
-summary = "Locale codes, their names in every language, installed locales and aliases for Rust and Laravel for Rust, ported from laravel-lang/locales."
+summary = "Locale codes, their names in every language, installed locales and aliases, plus translated HTTP status texts and validation attribute names, for Rust and Laravel for Rust, ported from laravel-lang/locales."
 repo = "bowerbird-si/laravel-rust-locales"
-ref = "5257b26a1746ffbb22429228273b487a881ea87c"
+ref = "3f5d097d4b3df1c00f5698419083999a634db9cc"
 docs_dir = "docs"
 ecosystem = "laravel-rust"
 artifacts = ["laravel-rust-locales", "laravel-rust-locales-core"]
@@ -1454,22 +1454,37 @@ notice = "NOTICE"
 [[package.based_on]]
 name = "laravel-lang/locales"
 url = "https://github.com/Laravel-Lang/locales"
-role = "The package this ports: locale codes, installed locales, aliases and the Laravel integration, following version 20.2.0."
+role = "The package this ports: locale codes, installed locales, aliases and the Laravel integration, following version 20.3.1."
 
 [[package.based_on]]
 name = "laravel-lang/locale-list"
 url = "https://github.com/Laravel-Lang/locale-list"
-role = "The list of locales the package knows, following version 20.2.0."
+role = "The list of locales the package knows, following version 20.3.1."
 
 [[package.based_on]]
 name = "laravel-lang/locale-names"
 url = "https://github.com/Laravel-Lang/locale-names"
-role = "The names of every locale in every language, following version 20.2.0."
+role = "The names of every locale in every language, following version 20.3.1."
 
 [[package.based_on]]
 name = "laravel-lang/native-locale-names"
 url = "https://github.com/Laravel-Lang/native-locale-names"
 role = "The name of every locale in its own language, following version 2.10.0."
+
+[[package.based_on]]
+name = "laravel-lang/http-statuses"
+url = "https://github.com/Laravel-Lang/http-statuses"
+role = "The translated HTTP status texts, following version 20.3.1."
+
+[[package.based_on]]
+name = "laravel-lang/attributes"
+url = "https://github.com/Laravel-Lang/attributes"
+role = "The translated validation attribute names, following version 20.3.1."
+
+[[package.based_on]]
+name = "laravel-lang/library"
+url = "https://github.com/Laravel-Lang/library"
+role = "Used with http-statuses and attributes to generate their translations, following version 20.3.1."
 
 [[package]]
 slug = "go-locales"
