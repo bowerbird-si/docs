@@ -3050,3 +3050,27 @@ notice = "NOTICE"
 name = "Standard Webhooks"
 url = "https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md"
 role = "The specification this package implements: the symmetric signature scheme of Standard Webhooks 1.0."
+
+[[package]]
+slug = "go-purifier"
+name = "laravel-go-purifier"
+title = "HTML purifier"
+summary = "Clean untrusted HTML against an allow-list in Go and Laravel for Go, matching the behaviour of mews/purifier and HTML Purifier."
+repo = "bowerbird-si/laravel-go-purifier"
+ref = "192edbc1f7456914a20c58b4360eef6b73606a51"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-purifier"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "mews/purifier"
+url = "https://github.com/mewebstudio/Purifier"
+role = "The Laravel package whose configuration and behaviour this package matches, following version 3.4.4. It is an independent implementation that copies no code."
+
+[[package.based_on]]
+name = "HTML Purifier"
+url = "https://github.com/ezyang/htmlpurifier"
+role = "The PHP engine behind mews/purifier, whose observed behaviour the tests compare against (version 4.19.1). None of its LGPL code is included."
