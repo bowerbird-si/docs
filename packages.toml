@@ -1757,39 +1757,49 @@ role = "The reCAPTCHA v3 package this ports: score verification, the recaptchav3
 slug = "belgian-postcodes"
 name = "laravel-rust-belgian-postcodes"
 title = "Belgian postcodes"
-summary = "Belgian postcodes, municipalities, provinces and regions for Rust and Laravel for Rust, with lookups in both directions, ported from optiosteam/belgian-region-zip."
+summary = "Belgian postcodes, municipalities, provinces and regions for Rust and Laravel for Rust, with lookups in both directions, ported from optiosteam/belgian-region-zip, with Statbel's 2025 data."
 repo = "bowerbird-si/laravel-rust-belgian-postcodes"
-ref = "154c83f2cb3cba0b68cf735f905945d2a1653bc8"
+ref = "07740ffba6060ba1fdedcec558217d3dca4f4395"
 docs_dir = "docs"
 ecosystem = "laravel-rust"
 artifacts = ["laravel-rust-belgian-postcodes", "laravel-rust-belgian-postcodes-core"]
-license = "MIT"
+license = "MIT AND CC-BY-4.0"
 changelog = "CHANGELOG.md"
 notice = "NOTICE"
 
 [[package.based_on]]
 name = "optiosteam/belgian-region-zip"
 url = "https://github.com/optiosteam/belgian-region-zip"
-role = "The package this ports: the postcode, municipality and region data and its three lookups, following version 1.0.0."
+role = "The package this ports: its three lookups and their behaviour, following version 1.0.0. The data now comes from Statbel."
+
+[[package.based_on]]
+name = "Statbel: postcode to REFNIS conversion table"
+url = "https://statbel.fgov.be/sites/default/files/Over_Statbel_FR/Nomenclaturen/Conversion%20Postal%20code_Refnis%20code_va01012025.xlsx"
+role = "The source of the postcode and municipality data: the table valid from 1 January 2025, licensed under CC BY 4.0."
 
 [[package]]
 slug = "go-belgian-postcodes"
 name = "laravel-go-belgian-postcodes"
 title = "Belgian postcodes"
-summary = "Belgian postcodes, municipalities, provinces and regions for Go and Laravel for Go, with lookups in both directions, ported from optiosteam/belgian-region-zip."
+summary = "Belgian postcodes, municipalities, provinces and regions for Go and Laravel for Go, with lookups in both directions, ported from optiosteam/belgian-region-zip, with Statbel's 2025 data."
 repo = "bowerbird-si/laravel-go-belgian-postcodes"
-ref = "651426f3f6f6a09b3fa1a860228f420ea50a2d0a"
+ref = "7316c33d31da8976754b09e965bc5c2403deb74a"
 docs_dir = "docs"
 ecosystem = "laravel-go"
 artifacts = ["github.com/bowerbird-si/laravel-go-belgian-postcodes"]
-license = "MIT"
+license = "MIT AND CC-BY-4.0"
 changelog = "CHANGELOG.md"
 notice = "NOTICE"
 
 [[package.based_on]]
 name = "optiosteam/belgian-region-zip"
 url = "https://github.com/optiosteam/belgian-region-zip"
-role = "The package this ports: the postcode, municipality and region data and its three lookups, following version 1.0.0."
+role = "The package this ports: its three lookups and their behaviour, following version 1.0.0. The data now comes from Statbel."
+
+[[package.based_on]]
+name = "Statbel: postcode to REFNIS conversion table"
+url = "https://statbel.fgov.be/sites/default/files/Over_Statbel_FR/Nomenclaturen/Conversion%20Postal%20code_Refnis%20code_va01012025.xlsx"
+role = "The source of the postcode and municipality data: the table valid from 1 January 2025, licensed under CC BY 4.0."
 
 [[package]]
 slug = "coda"
