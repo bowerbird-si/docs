@@ -3238,3 +3238,27 @@ role = "The Apple notification format this package verifies, together with Store
 name = "Apple Root CA - G3"
 url = "https://www.apple.com/certificateauthority/"
 role = "Apple's public root certificate, bundled for the default certificate chain check."
+
+[[package]]
+slug = "go-og-image"
+name = "laravel-go-og-image"
+title = "OG Image"
+summary = "Open Graph social preview cards as SVG and PNG in pure Go and Laravel for Go, with cached fonts and pluggable templates."
+repo = "bowerbird-si/laravel-go-og-image"
+ref = "57a2ef83d94d34ea2db0a7630e26b00efc792db2"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-og-image"]
+license = "MIT AND Apache-2.0"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "The Open Graph protocol"
+url = "https://ogp.me/"
+role = "The metadata standard the cards are made for: 1200 × 630 images for og:image."
+
+[[package.based_on]]
+name = "Open Sans"
+url = "https://github.com/google/fonts/tree/main/apache/opensans"
+role = "The bundled default fonts, Regular and Bold (version 1.10), under the Apache 2.0 licence."
