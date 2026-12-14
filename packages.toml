@@ -3214,3 +3214,27 @@ role = "The specification it implements: passkey registration and authentication
 name = "go-webauthn/webauthn"
 url = "https://github.com/go-webauthn/webauthn"
 role = "The Go WebAuthn library it builds on, version 0.18 (BSD-3-Clause, attributed in NOTICE)."
+
+[[package]]
+slug = "go-app-store"
+name = "laravel-go-app-store"
+title = "App Store"
+summary = "Verify Apple StoreKit 2 signed transactions and App Store Server Notifications V2 in Go and Laravel for Go, with certificate chain validation to Apple Root CA - G3."
+repo = "bowerbird-si/laravel-go-app-store"
+ref = "5b04f1980ad145a9f87657e1dfb63763324f078d"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-app-store"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "App Store Server Notifications V2"
+url = "https://developer.apple.com/documentation/appstoreservernotifications"
+role = "The Apple notification format this package verifies, together with StoreKit 2 signed transactions (JWS)."
+
+[[package.based_on]]
+name = "Apple Root CA - G3"
+url = "https://www.apple.com/certificateauthority/"
+role = "Apple's public root certificate, bundled for the default certificate chain check."
