@@ -3325,3 +3325,27 @@ role = "The XML element tree the interop bridge exchanges with crewjam/saml, use
 name = "russellhaering/goxmldsig"
 url = "https://github.com/russellhaering/goxmldsig"
 role = "The XML signature library the interop bridge builds on, used at version 1.6.1."
+
+[[package]]
+slug = "go-openapi-builder"
+name = "laravel-go-openapi-builder"
+title = "OpenAPI builder"
+summary = "Build validated OpenAPI 3.1 documents in Go, with JSON Schema derivation from struct tags and Laravel for Go route introspection."
+repo = "bowerbird-si/laravel-go-openapi-builder"
+ref = "05456363a25755a925c32a2453738b7bf90dd648"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-openapi-builder"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "OpenAPI Specification 3.1.0"
+url = "https://spec.openapis.org/oas/v3.1.0"
+role = "The specification of the documents it builds and validates. Its official meta-schema (Apache-2.0) is a test fixture."
+
+[[package.based_on]]
+name = "santhosh-tekuri/jsonschema"
+url = "https://github.com/santhosh-tekuri/jsonschema"
+role = "The JSON Schema validator its tests use to check generated documents against the meta-schema, version 6."
