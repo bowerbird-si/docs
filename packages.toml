@@ -2609,3 +2609,26 @@ notice = "NOTICE"
 name = "diglactic/laravel-breadcrumbs"
 url = "https://github.com/diglactic/laravel-breadcrumbs"
 role = "The Laravel package this ports: its breadcrumb definitions, trail generation and views, following version 10.1.0."
+
+[[package]]
+slug = "polar"
+name = "laravel-rust-polar"
+title = "Polar"
+summary = "Polar.sh checkout and customer-portal sessions, verified webhooks and subscription tier mapping for Rust and Laravel for Rust."
+repo = "bowerbird-si/laravel-rust-polar"
+ref = "23baeaad48c6c3f26263f1eb57693d980f839255"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-polar"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+
+[[package.based_on]]
+name = "Polar API"
+url = "https://polar.sh/docs/api-reference/introduction"
+role = "The API this package is a client for: checkout sessions, customer portal sessions and webhook events."
+
+[[package.based_on]]
+name = "Standard Webhooks"
+url = "https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md"
+role = "The webhook signature scheme Polar uses, verified through laravel-rust-webhooks."
