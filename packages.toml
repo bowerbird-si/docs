@@ -2467,3 +2467,22 @@ changelog = "CHANGELOG.md"
 name = "Sitemaps 0.9"
 url = "https://www.sitemaps.org/protocol.html"
 role = "The specification this package implements: the Sitemaps XML protocol, version 0.9, for sitemaps and sitemap indexes."
+
+[[package]]
+slug = "goblade-spaceless"
+name = "goblade-spaceless"
+title = "Goblade Spaceless"
+summary = "Remove whitespace between HTML tags in goblade templates with @spaceless and @endspaceless. A port of hedronium/spaceless-blade."
+repo = "bowerbird-si/goblade-spaceless"
+ref = "65b8a0c1a2fbb78d32581ee7615a9df1636658be"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/goblade-spaceless"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "hedronium/spaceless-blade"
+url = "https://github.com/Hedronium/SpacelessBlade"
+role = "The PHP Blade directives this package ports, following version 3.0.0."
