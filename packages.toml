@@ -2278,3 +2278,27 @@ notice = "NOTICE"
 name = "intervention/validation"
 url = "https://github.com/Intervention/validation"
 role = "The package this ports: its validation rules and messages, following version 4.7.0."
+
+[[package]]
+slug = "og-image"
+name = "laravel-rust-og-image"
+title = "OG Image"
+summary = "Open Graph social preview cards as SVG and PNG in pure Rust and Laravel for Rust, with cached fonts and pluggable templates."
+repo = "bowerbird-si/laravel-rust-og-image"
+ref = "8b808a7d75f0495772edd00ef7dfe67fbba756c4"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-og-image"]
+license = "MIT AND Apache-2.0"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "The Open Graph protocol"
+url = "https://ogp.me/"
+role = "The metadata standard the cards are made for: 1200 × 630 images for og:image."
+
+[[package.based_on]]
+name = "Open Sans"
+url = "https://github.com/google/fonts/tree/main/apache/opensans"
+role = "The bundled default fonts, Regular and Bold (version 1.10), under the Apache 2.0 licence."
