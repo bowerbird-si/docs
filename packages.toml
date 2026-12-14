@@ -2486,3 +2486,22 @@ notice = "NOTICE"
 name = "hedronium/spaceless-blade"
 url = "https://github.com/Hedronium/SpacelessBlade"
 role = "The PHP Blade directives this package ports, following version 3.0.0."
+
+[[package]]
+slug = "go-location"
+name = "laravel-go-location"
+title = "Location"
+summary = "IP address geolocation for Go and Laravel for Go: pluggable drivers, fallbacks, MaxMind databases and testing fakes, ported from stevebauman/location."
+repo = "bowerbird-si/laravel-go-location"
+ref = "210da3f98120ce914a2bc15a0537c21dbdc76b76"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-location"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "stevebauman/location"
+url = "https://github.com/stevebauman/location"
+role = "The package this ports: its drivers, fallbacks, position data and testing fakes, following version 7.8.2."
