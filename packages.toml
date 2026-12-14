@@ -2449,3 +2449,21 @@ notice = "NOTICE"
 name = "ashallendesign/short-url"
 url = "https://github.com/ash-jc-allen/short-url"
 role = "The package this ports: its builder, redirect routes, link options and visit tracking, following version 8.6.0."
+
+[[package]]
+slug = "sitemaps"
+name = "laravel-rust-sitemap"
+title = "Sitemap"
+summary = "Build XML sitemaps and sitemap indexes (Sitemaps 0.9) in Rust and serve them as Laravel for Rust responses."
+repo = "bowerbird-si/laravel-rust-sitemap"
+ref = "b736a2c277032409903c282c9b10c05c1c8f239a"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-sitemap"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+
+[[package.based_on]]
+name = "Sitemaps 0.9"
+url = "https://www.sitemaps.org/protocol.html"
+role = "The specification this package implements: the Sitemaps XML protocol, version 0.9, for sitemaps and sitemap indexes."
