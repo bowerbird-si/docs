@@ -3102,3 +3102,21 @@ role = "A specification this package implements: the Atom Syndication Format."
 name = "JSON Feed 1.1"
 url = "https://www.jsonfeed.org/version/1.1/"
 role = "A specification this package implements: the JSON Feed format, version 1.1."
+
+[[package]]
+slug = "go-prometheus"
+name = "laravel-go-prometheus"
+title = "Prometheus"
+summary = "Prometheus metrics for Go and Laravel for Go: counters, gauges and histograms, text exposition, and HTTP request duration middleware."
+repo = "bowerbird-si/laravel-go-prometheus"
+ref = "28b894e5dc43fbb2332c3c99d25aa04f26f39172"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-prometheus"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+
+[[package.based_on]]
+name = "Prometheus exposition formats"
+url = "https://prometheus.io/docs/instrumenting/exposition_formats/"
+role = "The specification this package implements: the Prometheus text exposition format 0.0.4."
