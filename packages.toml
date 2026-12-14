@@ -2340,3 +2340,31 @@ notice = "NOTICE"
 name = "intervention/validation"
 url = "https://github.com/Intervention/validation"
 role = "The package this ports: its validation rules and messages, following version 4.7.0."
+
+[[package]]
+slug = "feed"
+name = "laravel-rust-feed"
+title = "Feed"
+summary = "Build RSS 2.0, Atom 1.0 and JSON Feed 1.1 feeds in Rust and serve them as Laravel for Rust responses."
+repo = "bowerbird-si/laravel-rust-feed"
+ref = "31b5c46f074674e25da97d76e19100c61c27280d"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-feed"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+
+[[package.based_on]]
+name = "RSS 2.0"
+url = "https://www.rssboard.org/rss-specification"
+role = "A specification this package implements: the RSS 2.0 feed format."
+
+[[package.based_on]]
+name = "Atom 1.0 (RFC 4287)"
+url = "https://www.rfc-editor.org/rfc/rfc4287.html"
+role = "A specification this package implements: the Atom Syndication Format."
+
+[[package.based_on]]
+name = "JSON Feed 1.1"
+url = "https://www.jsonfeed.org/version/1.1/"
+role = "A specification this package implements: the JSON Feed format, version 1.1."
