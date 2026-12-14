@@ -2759,3 +2759,27 @@ role = "The Laravel integration this package ports: configuration, the service p
 name = "intervention/image"
 url = "https://github.com/Intervention/image"
 role = "The image library behind it: reading, resizing, editing and encoding images, following version 3.11.10."
+
+[[package]]
+slug = "app-store"
+name = "laravel-rust-app-store"
+title = "App Store"
+summary = "Verify Apple StoreKit 2 signed transactions and App Store Server Notifications V2 in Rust and Laravel for Rust, with certificate chain validation to Apple Root CA - G3."
+repo = "bowerbird-si/laravel-rust-app-store"
+ref = "986acb3c6194671cf84e4854da5ffa2c4d2e01f2"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-app-store"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "App Store Server Notifications V2"
+url = "https://developer.apple.com/documentation/appstoreservernotifications"
+role = "The Apple notification format this package verifies, together with StoreKit 2 signed transactions (JWS)."
+
+[[package.based_on]]
+name = "Apple Root CA - G3"
+url = "https://www.apple.com/certificateauthority/"
+role = "Apple's public root certificate, bundled for the default certificate chain check."
