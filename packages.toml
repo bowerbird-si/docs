@@ -3262,3 +3262,27 @@ role = "The metadata standard the cards are made for: 1200 × 630 images for og:
 name = "Open Sans"
 url = "https://github.com/google/fonts/tree/main/apache/opensans"
 role = "The bundled default fonts, Regular and Bold (version 1.10), under the Apache 2.0 licence."
+
+[[package]]
+slug = "go-polar"
+name = "laravel-go-polar"
+title = "Polar"
+summary = "Polar.sh checkout and customer-portal sessions, verified webhooks and subscription tier mapping for Go and Laravel for Go."
+repo = "bowerbird-si/laravel-go-polar"
+ref = "6ae455ecbda8efd072c609180140c697c00bc008"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-polar"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "Polar API"
+url = "https://polar.sh/docs/api-reference/introduction"
+role = "The API this package is a client for: checkout sessions, customer portal sessions and webhook events."
+
+[[package.based_on]]
+name = "Standard Webhooks"
+url = "https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md"
+role = "The webhook signature scheme Polar uses, verified through laravel-go-webhooks."
