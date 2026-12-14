@@ -3286,3 +3286,42 @@ role = "The API this package is a client for: checkout sessions, customer portal
 name = "Standard Webhooks"
 url = "https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md"
 role = "The webhook signature scheme Polar uses, verified through laravel-go-webhooks."
+
+[[package]]
+slug = "go-saml2"
+name = "laravel-go-saml2"
+title = "SAML2"
+summary = "SAML 2.0 single sign-on for Go and Laravel for Go: a pure-Go service provider with XML signature verification, ported from scaler-tech/laravel-saml2."
+repo = "bowerbird-si/laravel-go-saml2"
+ref = "98a674ab1b8ff3d0b4974835e560b17fa940eeba"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-saml2"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "onelogin/php-saml"
+url = "https://github.com/SAML-Toolkits/php-saml"
+role = "The SAML toolkit underneath: requests, responses, metadata and their validation, following version 4.6.0."
+
+[[package.based_on]]
+name = "scaler-tech/laravel-saml2"
+url = "https://github.com/scaler-tech/laravel-saml2"
+role = "The Laravel package this ports: its service provider configuration and sign-in flow, following version 2.7.2."
+
+[[package.based_on]]
+name = "crewjam/saml"
+url = "https://github.com/crewjam/saml"
+role = "The Go SAML library behind the optional interop bridge, used at version 0.6.3."
+
+[[package.based_on]]
+name = "beevik/etree"
+url = "https://github.com/beevik/etree"
+role = "The XML element tree the interop bridge exchanges with crewjam/saml, used at version 1.8.1."
+
+[[package.based_on]]
+name = "russellhaering/goxmldsig"
+url = "https://github.com/russellhaering/goxmldsig"
+role = "The XML signature library the interop bridge builds on, used at version 1.6.1."
