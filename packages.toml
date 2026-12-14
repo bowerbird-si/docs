@@ -2783,3 +2783,22 @@ role = "The Apple notification format this package verifies, together with Store
 name = "Apple Root CA - G3"
 url = "https://www.apple.com/certificateauthority/"
 role = "Apple's public root certificate, bundled for the default certificate chain check."
+
+[[package]]
+slug = "goblade-capture"
+name = "goblade-capture"
+title = "Goblade Capture"
+summary = "Inline partials with parameters for goblade: @capture stores a block in a variable that the template calls later. A port of ryangjchandler/blade-capture-directive."
+repo = "bowerbird-si/goblade-capture"
+ref = "2e7dc30af1973ab84ac3e336ef91b1381dc76902"
+docs_dir = "docs"
+ecosystem = "go"
+artifacts = ["github.com/bowerbird-si/goblade-capture"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "ryangjchandler/blade-capture-directive"
+url = "https://github.com/ryangjchandler/blade-capture-directive"
+role = "The Laravel package this ports: its @capture directive for inline partials, following version 1.1.1."
