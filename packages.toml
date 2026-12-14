@@ -2066,3 +2066,92 @@ notice = "NOTICE"
 name = "blade-ui-kit/blade-icons"
 url = "https://github.com/driesvints/blade-icons"
 role = "The PHP renderer and template behaviour this package ports, following version 1.11.0."
+
+[[package]]
+slug = "goblade-icon-sets"
+name = "goblade-icon-sets"
+title = "Goblade Icon Sets"
+summary = "SVG sets for Goblade Icons, generated from pinned Blade icon packages with the original SVG bytes and licence notices."
+repo = "bowerbird-si/goblade-icon-sets"
+ref = "5f2d5396f3b4d7286999a0f89ccf5a9ce743ec83"
+docs_dir = "docs"
+ecosystem = "go"
+artifacts = ["github.com/bowerbird-si/goblade-icon-sets"]
+license = "MIT AND ISC AND CC-BY-4.0"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "blade-ui-kit/blade-heroicons"
+url = "https://github.com/driesvints/blade-heroicons"
+role = "The PHP package that supplies the Heroicons SVGs and naming conventions."
+
+[[package.based_on]]
+name = "mallardduck/blade-lucide-icons"
+url = "https://github.com/mallardduck/blade-lucide-icons"
+role = "The PHP package that supplies the Lucide and Lucide Lab SVGs and naming conventions."
+
+[[package.based_on]]
+name = "Heroicons"
+url = "https://github.com/tailwindlabs/heroicons"
+role = "The original MIT-licensed artwork for the Heroicons set."
+
+[[package.based_on]]
+name = "Lucide"
+url = "https://github.com/lucide-icons/lucide"
+role = "The original artwork and attribution for Lucide and Lucide Lab."
+
+[[package.based_on]]
+name = "Feather"
+url = "https://github.com/feathericons/feather"
+role = "The original MIT-licensed artwork for the Feather-derived icons in Lucide."
+
+[[package.based_on]]
+name = "codeat3/blade-phosphor-icons"
+url = "https://github.com/codeat3/blade-phosphor-icons"
+role = "The PHP package that supplies the Phosphor SVGs and naming conventions."
+
+[[package.based_on]]
+name = "Phosphor"
+url = "https://github.com/phosphor-icons/core"
+role = "The original MIT-licensed Phosphor artwork in six weights."
+
+[[package.based_on]]
+name = "secondnetwork/blade-tabler-icons"
+url = "https://github.com/secondnetwork/blade-tabler-icons"
+role = "The PHP package that supplies the Tabler SVGs, including its legacy files and filled aliases."
+
+[[package.based_on]]
+name = "Tabler Icons"
+url = "https://github.com/tabler/tabler-icons"
+role = "The original MIT-licensed artwork for the Tabler set."
+
+[[package.based_on]]
+name = "davidhsianturi/blade-bootstrap-icons"
+url = "https://github.com/davidhsianturi/blade-bootstrap-icons"
+role = "The PHP package that supplies the Bootstrap SVGs and the bi prefix."
+
+[[package.based_on]]
+name = "Bootstrap Icons"
+url = "https://github.com/twbs/icons"
+role = "The original MIT-licensed Bootstrap artwork."
+
+[[package.based_on]]
+name = "brunocfalcao/blade-feather-icons"
+url = "https://github.com/brunocfalcao/blade-feather-icons"
+role = "The PHP package that supplies the Feather SVG files and feathericon prefix."
+
+[[package.based_on]]
+name = "owenvoke/blade-fontawesome"
+url = "https://github.com/owenvoke/blade-fontawesome"
+role = "The PHP package that supplies the free solid, regular and brand SVGs with their original attribution comments."
+
+[[package.based_on]]
+name = "Font Awesome Free"
+url = "https://github.com/FortAwesome/Font-Awesome"
+role = "The original CC BY 4.0 artwork credited in oxblade-fa."
+
+[[package.based_on]]
+name = "Lucide Lab archive"
+url = "https://github.com/lucide-icons/lucide-lab"
+role = "The original ISC-licensed artwork for 32 icons retained from the archived Lucide Lab repository."
