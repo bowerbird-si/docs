@@ -2590,3 +2590,22 @@ notice = "NOTICE"
 name = "akaunting/laravel-money"
 url = "https://github.com/akaunting/laravel-money"
 role = "The package this ports: its money and currency objects, arithmetic, formatting, casts and Blade helpers, following version 6.1.0."
+
+[[package]]
+slug = "goblade-breadcrumbs"
+name = "goblade-breadcrumbs"
+title = "Goblade Breadcrumbs"
+summary = "Breadcrumb trails for Laravel for Go, defined in Go and rendered with goblade. A port of diglactic/laravel-breadcrumbs."
+repo = "bowerbird-si/goblade-breadcrumbs"
+ref = "3f4107ad3f2e33ce3b36845e4020732c7dc4c57f"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/goblade-breadcrumbs"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "diglactic/laravel-breadcrumbs"
+url = "https://github.com/diglactic/laravel-breadcrumbs"
+role = "The Laravel package this ports: its breadcrumb definitions, trail generation and views, following version 10.1.0."
