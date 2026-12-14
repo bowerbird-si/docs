@@ -2047,3 +2047,22 @@ notice = "NOTICE"
 name = "Standard Webhooks"
 url = "https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md"
 role = "The specification this package implements: the symmetric signature scheme of Standard Webhooks 1.0."
+
+[[package]]
+slug = "goblade-icons"
+name = "goblade-icons"
+title = "Goblade Icons"
+summary = "Render inline SVG icons from Go, goblade templates and Laravel for Go. A port of Blade Icons with separate icon set packages."
+repo = "bowerbird-si/goblade-icons"
+ref = "8bd6dd698c7d437e2e6fef8cf27c30a010ab03ac"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/goblade-icons"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "blade-ui-kit/blade-icons"
+url = "https://github.com/driesvints/blade-icons"
+role = "The PHP renderer and template behaviour this package ports, following version 1.11.0."
