@@ -3074,3 +3074,31 @@ role = "The Laravel package whose configuration and behaviour this package match
 name = "HTML Purifier"
 url = "https://github.com/ezyang/htmlpurifier"
 role = "The PHP engine behind mews/purifier, whose observed behaviour the tests compare against (version 4.19.1). None of its LGPL code is included."
+
+[[package]]
+slug = "go-feed"
+name = "laravel-go-feed"
+title = "Feed"
+summary = "Build RSS 2.0, Atom 1.0 and JSON Feed 1.1 feeds in Go and serve them as Laravel for Go responses."
+repo = "bowerbird-si/laravel-go-feed"
+ref = "9325122f10c8e8cadf7715b726914f31f479adec"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-feed"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+
+[[package.based_on]]
+name = "RSS 2.0"
+url = "https://www.rssboard.org/rss-specification"
+role = "A specification this package implements: the RSS 2.0 feed format."
+
+[[package.based_on]]
+name = "Atom 1.0 (RFC 4287)"
+url = "https://www.rfc-editor.org/rfc/rfc4287.html"
+role = "A specification this package implements: the Atom Syndication Format."
+
+[[package.based_on]]
+name = "JSON Feed 1.1"
+url = "https://www.jsonfeed.org/version/1.1/"
+role = "A specification this package implements: the JSON Feed format, version 1.1."
