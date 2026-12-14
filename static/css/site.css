@@ -594,6 +594,8 @@ a:has(> code:only-child) { text-decoration: none; }
 .prose.pkg-hero__install .code-wrap > pre { flex: 1; min-width: 0; padding: 14px 16px; }
 .pkg-hero__install .copy-button { position: static; opacity: 1; flex: none; }
 .pkg-hero :not(pre) > code { white-space: nowrap; }
+/* On narrow screens a long name (`vendor/package-name`) must wrap rather than widen the page */
+@media (max-width: 600px) { .pkg-hero :not(pre) > code { white-space: normal; overflow-wrap: anywhere; } }
 .pkg-hero__note { margin: 18px 0 0; font-size: 0.95rem; color: var(--ink-muted); }
 /* Package facts, read from the package's files at the pinned commit */
 .pkg-hero__facts { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
