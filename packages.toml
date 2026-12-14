@@ -2155,3 +2155,21 @@ role = "The original CC BY 4.0 artwork credited in oxblade-fa."
 name = "Lucide Lab archive"
 url = "https://github.com/lucide-icons/lucide-lab"
 role = "The original ISC-licensed artwork for 32 icons retained from the archived Lucide Lab repository."
+
+[[package]]
+slug = "prometheus"
+name = "laravel-rust-prometheus"
+title = "Prometheus"
+summary = "Prometheus metrics for Rust and Laravel for Rust: counters, gauges and histograms, text exposition, and HTTP request duration middleware."
+repo = "bowerbird-si/laravel-rust-prometheus"
+ref = "15fa9394bee578566a63c2bb59d0abb5cbd8b27d"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-prometheus"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+
+[[package.based_on]]
+name = "Prometheus exposition formats"
+url = "https://prometheus.io/docs/instrumenting/exposition_formats/"
+role = "The specification this package implements: the Prometheus text exposition format 0.0.4."
