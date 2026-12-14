@@ -2430,3 +2430,22 @@ notice = "NOTICE"
 name = "kovah/laravel-socialite-oidc"
 url = "https://github.com/Kovah/laravel-socialite-oidc"
 role = "The Socialite provider this package ports: its discovery, authorization flow and token handling, following version 0.8.0."
+
+[[package]]
+slug = "go-short-url"
+name = "laravel-go-short-url"
+title = "Short URL"
+summary = "Short URLs for Go and Laravel for Go: database storage, redirect routes, single-use and expiring links, and visit tracking, ported from ashallendesign/short-url."
+repo = "bowerbird-si/laravel-go-short-url"
+ref = "ba3f3abec1f5ee63f15e53937ffbfba1deda6ce7"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-short-url"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "ashallendesign/short-url"
+url = "https://github.com/ash-jc-allen/short-url"
+role = "The package this ports: its builder, redirect routes, link options and visit tracking, following version 8.6.0."
