@@ -3190,3 +3190,27 @@ changelog = "CHANGELOG.md"
 name = "APNs HTTP/2 Provider API"
 url = "https://developer.apple.com/documentation/usernotifications/establishing-a-token-based-connection-to-apns"
 role = "The Apple API this package implements: token-based connections to the Apple Push Notification service over HTTP/2."
+
+[[package]]
+slug = "go-webauthn"
+name = "laravel-go-webauthn"
+title = "WebAuthn"
+summary = "W3C WebAuthn and FIDO2 passkey registration and authentication for Laravel for Go, built on go-webauthn."
+repo = "bowerbird-si/laravel-go-webauthn"
+ref = "8e6609258e05779ca406e6e7433ff7980221992e"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-webauthn"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "W3C Web Authentication Level 3"
+url = "https://www.w3.org/TR/webauthn-3/"
+role = "The specification it implements: passkey registration and authentication ceremonies."
+
+[[package.based_on]]
+name = "go-webauthn/webauthn"
+url = "https://github.com/go-webauthn/webauthn"
+role = "The Go WebAuthn library it builds on, version 0.18 (BSD-3-Clause, attributed in NOTICE)."
