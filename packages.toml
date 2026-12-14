@@ -2632,3 +2632,21 @@ role = "The API this package is a client for: checkout sessions, customer portal
 name = "Standard Webhooks"
 url = "https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md"
 role = "The webhook signature scheme Polar uses, verified through laravel-rust-webhooks."
+
+[[package]]
+slug = "apn"
+name = "laravel-rust-apn"
+title = "APN"
+summary = "Send Apple push notifications from Rust and Laravel for Rust: an APNs HTTP/2 client with ES256 .p8 token signing, token caching and a notification channel."
+repo = "bowerbird-si/laravel-rust-apn"
+ref = "eb9af19f1c1e2b45270c076437dedf20b93d61c3"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-apn"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+
+[[package.based_on]]
+name = "APNs HTTP/2 Provider API"
+url = "https://developer.apple.com/documentation/usernotifications/establishing-a-token-based-connection-to-apns"
+role = "The Apple API this package implements: token-based connections to the Apple Push Notification service over HTTP/2."
