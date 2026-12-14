@@ -2524,3 +2524,69 @@ notice = "NOTICE"
 name = "ashallendesign/short-url"
 url = "https://github.com/ash-jc-allen/short-url"
 role = "The package this ports: its builder, redirect routes, link options and visit tracking, following version 8.6.0."
+
+[[package]]
+slug = "go-mcp-oauth"
+name = "laravel-go-mcp-oauth"
+title = "MCP OAuth"
+summary = "Let people connect your Laravel for Go MCP server to their AI assistant with a sign-in and one click, not an API key."
+repo = "bowerbird-si/laravel-go-mcp-oauth"
+ref = "02b5a608e9e785647a303c1f25c7b565d0d88304"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-mcp-oauth"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+
+[[package.based_on]]
+name = "Laravel MCP"
+url = "https://github.com/laravel/mcp"
+role = "The public flow of Mcp::oauthRoutes(): discovery, client registration, an approval screen in your app and bearer tokens for the MCP server."
+
+[[package.based_on]]
+name = "Laravel Passport"
+url = "https://github.com/laravel/passport"
+role = "The authorization server Laravel MCP builds on. This package needs no Passport, supports Client ID Metadata Documents and uses opaque, hashed tokens instead of JWTs."
+
+[[package.based_on]]
+name = "MCP authorization specification"
+url = "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization"
+role = "The sign-in flow MCP clients expect, with Client ID Metadata Documents preferred over dynamic registration."
+
+[[package]]
+slug = "goblade-minify"
+name = "goblade-minify"
+title = "Goblade Minify"
+summary = "Minify HTML responses with their inline CSS and JS, and serve minified CSS and JS assets, in Laravel for Go. A port of fahlisaputra/laravel-minify."
+repo = "bowerbird-si/goblade-minify"
+ref = "82a749c2181736299cc53be5aa1696c5fada2e4b"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/goblade-minify"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "fahlisaputra/laravel-minify"
+url = "https://github.com/fahlisaputra/laravel-minify"
+role = "The Laravel package this ports: its response middleware, asset route and minifiers, following version 1.2.5."
+
+[[package]]
+slug = "money"
+name = "laravel-rust-money"
+title = "Money"
+summary = "Exact decimal money, ISO 4217 currencies, allocation, formatting, casts and Blade helpers for Rust and Laravel for Rust, ported from akaunting/laravel-money."
+repo = "bowerbird-si/laravel-rust-money"
+ref = "89d21bccd0bf46650bc394b411db6b993d2cb300"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-money", "laravel-rust-money-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "akaunting/laravel-money"
+url = "https://github.com/akaunting/laravel-money"
+role = "The package this ports: its money and currency objects, arithmetic, formatting, casts and Blade helpers, following version 6.1.0."
