@@ -2411,3 +2411,22 @@ role = "The Laravel package this ports: rendering Blade templates from strings, 
 name = "flynsarmy/db-blade-compiler"
 url = "https://github.com/Flynsarmy/laravel-db-blade-compiler"
 role = "The Laravel package whose rendering of Blade templates from model fields this follows, at version 9.0.2."
+
+[[package]]
+slug = "go-oidc"
+name = "laravel-go-oidc"
+title = "OpenID Connect"
+summary = "OpenID Connect sign-in for Go and Laravel for Go: discovery, PKCE, ID token verification and Sign in with Apple, ported from kovah/laravel-socialite-oidc."
+repo = "bowerbird-si/laravel-go-oidc"
+ref = "a851bce89412737d3e91de53e896ad953809ee7c"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-oidc"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "kovah/laravel-socialite-oidc"
+url = "https://github.com/Kovah/laravel-socialite-oidc"
+role = "The Socialite provider this package ports: its discovery, authorization flow and token handling, following version 0.8.0."
