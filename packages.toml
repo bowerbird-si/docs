@@ -2948,3 +2948,22 @@ notice = "NOTICE"
 name = "laravel-notification-channels/twilio"
 url = "https://github.com/laravel-notification-channels/twilio"
 role = "The package this ports: the Twilio notification channel and its message builders, following version 4.2.0."
+
+[[package]]
+slug = "twilio"
+name = "laravel-rust-twilio"
+title = "Twilio notifications"
+summary = "Twilio notifications for Rust and Laravel for Rust: SMS, MMS, Content Templates and voice calls, ported from laravel-notification-channels/twilio."
+repo = "bowerbird-si/laravel-rust-twilio"
+ref = "e5f7547e20731f4033e9a1104fddb10fd5a6eb7f"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-twilio", "laravel-rust-twilio-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "laravel-notification-channels/twilio"
+url = "https://github.com/laravel-notification-channels/twilio"
+role = "The package this ports: the Twilio notification channel and its message builders, following version 4.2.0."
