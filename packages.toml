@@ -2028,3 +2028,22 @@ notice = "NOTICE"
 name = "sunspikes/clamav-validator"
 url = "https://github.com/sunspikes/clamav-validator"
 role = "The package this ports: the ClamAV validation rule, following version 4.0.0."
+
+[[package]]
+slug = "webhooks"
+name = "laravel-rust-webhooks"
+title = "Webhooks"
+summary = "Sign and verify Standard Webhooks in Rust and Laravel for Rust: HMAC-SHA256 signatures, constant-time checks, key rotation and bounded route middleware."
+repo = "bowerbird-si/laravel-rust-webhooks"
+ref = "984108cc5d346f71fdb71dcd439cc5f7ef8e7ff7"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-webhooks"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "Standard Webhooks"
+url = "https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md"
+role = "The specification this package implements: the symmetric signature scheme of Standard Webhooks 1.0."
