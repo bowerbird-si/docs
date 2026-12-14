@@ -3120,3 +3120,32 @@ changelog = "CHANGELOG.md"
 name = "Prometheus exposition formats"
 url = "https://prometheus.io/docs/instrumenting/exposition_formats/"
 role = "The specification this package implements: the Prometheus text exposition format 0.0.4."
+
+[[package]]
+slug = "go-socialite-providers"
+name = "laravel-go-socialite-providers"
+title = "Socialite Providers"
+summary = "OAuth 2.0 and OAuth 1.0a social login drivers for Go and Laravel for Go, ported from socialiteproviders/manager and laravel/socialite."
+repo = "bowerbird-si/laravel-go-socialite-providers"
+ref = "1ea3dda32fe979650adb06371e1a3d3154a2a558"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-socialite-providers"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "socialiteproviders/manager"
+url = "https://github.com/SocialiteProviders/Manager"
+role = "The provider manager this package ports: driver registration and configuration, following version 4.10.0."
+
+[[package.based_on]]
+name = "SocialiteProviders/Providers"
+url = "https://github.com/SocialiteProviders/Providers"
+role = "The community provider drivers that the social login drivers here are ported from."
+
+[[package.based_on]]
+name = "laravel/socialite"
+url = "https://github.com/laravel/socialite"
+role = "The OAuth 1.0a and OAuth 2.0 flows underneath the drivers, following version 5.33.0."
