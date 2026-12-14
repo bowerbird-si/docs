@@ -3172,3 +3172,21 @@ role = "The specification this package implements: the Sitemaps XML protocol, ve
 name = "W3C Datetime"
 url = "https://www.w3.org/TR/NOTE-datetime"
 role = "The date and time format it writes in `<lastmod>`."
+
+[[package]]
+slug = "go-apn"
+name = "laravel-go-apn"
+title = "APN"
+summary = "Send Apple push notifications from Go and Laravel for Go: an APNs HTTP/2 client with ES256 .p8 token signing, token caching and a notification channel."
+repo = "bowerbird-si/laravel-go-apn"
+ref = "e358a603818d30afc9ba61bfc0df3882dfe039af"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-apn"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+
+[[package.based_on]]
+name = "APNs HTTP/2 Provider API"
+url = "https://developer.apple.com/documentation/usernotifications/establishing-a-token-based-connection-to-apns"
+role = "The Apple API this package implements: token-based connections to the Apple Push Notification service over HTTP/2."
