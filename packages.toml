@@ -4601,3 +4601,32 @@ role = "The XML reader and writer behind the xCal and xCard formats, under the B
 name = "Unicode CLDR"
 url = "https://github.com/unicode-org/cldr"
 role = "The source of the embedded Windows timezone mappings, carried over from sabre/vobject, under the Unicode-DFS-2016 licence."
+
+[[package]]
+slug = "vobject"
+name = "laravel-rust-vobject"
+title = "VObject"
+summary = "Parse, validate, repair, convert and serialize iCalendar and vCard documents, including jCal, jCard, xCal and xCard, in Rust and Laravel for Rust, ported from sabre/vobject."
+repo = "bowerbird-si/laravel-rust-vobject"
+ref = "62fb2223ddeb4e02464f0053cad49d5337594666"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-vobject", "laravel-rust-vobject-core"]
+license = "MIT AND BSD-3-Clause AND Unicode-DFS-2016"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "sabre/vobject"
+url = "https://github.com/sabre-io/vobject"
+role = "The PHP library this ports: its iCalendar and vCard parser, validator, converters and recurrence expansion, following version 5.0.0, under the BSD-3-Clause licence."
+
+[[package.based_on]]
+name = "sabre/xml"
+url = "https://github.com/sabre-io/xml"
+role = "The XML reader and writer behind the xCal and xCard formats, following version 4.1.0, under the BSD-3-Clause licence."
+
+[[package.based_on]]
+name = "Unicode CLDR"
+url = "https://github.com/unicode-org/cldr"
+role = "The source of the embedded Windows timezone mappings, carried over from sabre/vobject, under the Unicode-DFS-2016 licence."
