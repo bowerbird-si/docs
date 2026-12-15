@@ -4067,3 +4067,27 @@ role = "The official JSON Schema test suite, which the port runs in its tests."
 name = "Unicode IDNA Mapping Table"
 url = "https://www.unicode.org/Public/17.0.0/"
 role = "The source of the IDNA tables behind the hostname and email format checks: Unicode 17.0.0, under the Unicode License v3."
+
+[[package]]
+slug = "json-schema"
+name = "laravel-rust-json-schema"
+title = "JSON Schema"
+summary = "Validate JSON documents and Rust values against JSON Schema drafts 3, 4, 6, 7 and 2019-09 in Rust and Laravel for Rust, ported from justinrainbow/json-schema."
+repo = "bowerbird-si/laravel-rust-json-schema"
+ref = "e52a3886a40c7deb3319ce316d8fff897f8bbbf4"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-json-schema", "laravel-rust-json-schema-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "justinrainbow/json-schema"
+url = "https://github.com/jsonrainbow/json-schema"
+role = "The PHP library this ports: its validator, constraints, reference resolution and type coercion, following version 6.16.0."
+
+[[package.based_on]]
+name = "JSON Schema Test Suite"
+url = "https://github.com/json-schema-org/JSON-Schema-Test-Suite"
+role = "The official JSON Schema test suite, which the port runs in its tests."
