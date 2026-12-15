@@ -3771,3 +3771,22 @@ notice = "NOTICE"
 name = "lab404/laravel-impersonate"
 url = "https://github.com/404labfr/laravel-impersonate"
 role = "The Laravel package this ports: its impersonation manager, policy methods, routes, middleware and events, following version 1.7.8."
+
+[[package]]
+slug = "go-ical"
+name = "laravel-go-ical"
+title = "iCal"
+summary = "Generate RFC 5545 iCalendar files in Go and Laravel for Go, with time zones, HTTP responses and mail attachments, ported from eluceo/ical."
+repo = "bowerbird-si/laravel-go-ical"
+ref = "5a5445c63934092bdf9ccdd2bbb0f42c95f4e1cd"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-ical"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "eluceo/ical"
+url = "https://github.com/markuspoerschke/iCal"
+role = "The PHP library this ports: its iCalendar domain model and presentation renderer, following version 2.18.0."
