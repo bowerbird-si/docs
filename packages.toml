@@ -3904,3 +3904,27 @@ notice = "NOTICE"
 name = "bepsvpt/secure-headers"
 url = "https://github.com/bepsvpt/secure-headers"
 role = "The PHP library this ports: its header builders, CSP and Permissions-Policy serialisation and configuration, following version 9.1.1."
+
+[[package]]
+slug = "go-resend"
+name = "laravel-go-resend"
+title = "Resend"
+summary = "Resend for Go and Laravel for Go: an API client, a mail transport and verified webhooks, ported from resend/resend-php and resend/resend-laravel."
+repo = "bowerbird-si/laravel-go-resend"
+ref = "20ac7ec5591924ca0d0ea74b5713ee7311c068a3"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-resend"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "resend/resend-php"
+url = "https://github.com/resend/resend-php"
+role = "The PHP SDK this ports: its Resend API client and webhook verification, following version 1.20.0."
+
+[[package.based_on]]
+name = "resend/resend-laravel"
+url = "https://github.com/resend/resend-laravel"
+role = "The Laravel integration this ports: its mail transport, configuration and webhook route, following version 1.7.0."
