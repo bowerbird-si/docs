@@ -4383,3 +4383,27 @@ role = "The source of the recurrence algorithm that php-rrule follows, under the
 name = "Unicode CLDR"
 url = "https://github.com/unicode-org/cldr"
 role = "The source of the Windows timezone mappings that the package carries over from php-rrule, under the Unicode-DFS-2016 licence."
+
+[[package]]
+slug = "js-routes"
+name = "laravel-rust-js-routes"
+title = "JS Routes"
+summary = "Export named routes and a JavaScript route() helper from Rust and Laravel for Rust applications, ported from tightenco/ziggy."
+repo = "bowerbird-si/laravel-rust-js-routes"
+ref = "392d465e5f3e9bdc8a31037e43c2d8fecd7e828c"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-js-routes", "laravel-rust-js-routes-core"]
+license = "MIT AND BSD-3-Clause"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "tightenco/ziggy"
+url = "https://github.com/tighten/ziggy"
+role = "The Laravel package this ports, following version 2.7.0. Its unmodified ziggy-js runtime and TypeScript definitions are bundled."
+
+[[package.based_on]]
+name = "qs-esm"
+url = "https://github.com/payloadcms/qs-esm"
+role = "The query-string library inside the bundled ziggy-js runtime, version 8.0.2, under the BSD-3-Clause licence."
