@@ -4220,3 +4220,27 @@ notice = "NOTICE"
 name = "cocur/slugify"
 url = "https://github.com/cocur/slugify"
 role = "The PHP library this ports: its slugify options and language rulesets, following version 4.8.0."
+
+[[package]]
+slug = "uri"
+name = "laravel-rust-uri"
+title = "URI"
+summary = "Parse, build, normalise and resolve RFC 3986 and RFC 3987 URIs and expand RFC 6570 templates in Rust and Laravel for Rust, ported from league/uri."
+repo = "bowerbird-si/laravel-rust-uri"
+ref = "2898d6001e7c7df25f2cd0495fb1ce8567bea5b8"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-uri", "laravel-rust-uri-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "league/uri"
+url = "https://github.com/thephpleague/uri"
+role = "The PHP library this ports: its URI, URN, data-URI and template classes and its modifiers, following version 7.10.1."
+
+[[package.based_on]]
+name = "league/uri-interfaces"
+url = "https://github.com/thephpleague/uri-interfaces"
+role = "The interfaces and IDNA, IPv4 and query-string helpers that league/uri builds on, following version 7.10.1."
