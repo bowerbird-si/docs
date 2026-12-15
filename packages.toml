@@ -3636,3 +3636,27 @@ notice = "NOTICE"
 name = "egulias/email-validator"
 url = "https://github.com/egulias/EmailValidator"
 role = "The PHP library this ports, which Laravel's email validation rule uses: its lexer, parsers and validations, following version 4.0.5."
+
+[[package]]
+slug = "go-jwt-auth"
+name = "laravel-go-jwt-auth"
+title = "JWT auth"
+summary = "JSON Web Token authentication for Go and Laravel for Go: a guard that issues, verifies, refreshes and blacklists tokens, ported from php-open-source-saver/jwt-auth."
+repo = "bowerbird-si/laravel-go-jwt-auth"
+ref = "c0f49a118d8eac2ae365d7e3806f326ad6dea8b4"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-jwt-auth"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "php-open-source-saver/jwt-auth"
+url = "https://github.com/PHP-Open-Source-Saver/jwt-auth"
+role = "The Laravel package this ports: its JWT guard, claims, blacklist and token parsers, following version 2.10.0."
+
+[[package.based_on]]
+name = "lcobucci/jwt"
+url = "https://github.com/lcobucci/jwt"
+role = "The PHP JWT library underneath it, whose signing and validation behaviour the port matches, following version 5.7.0."
