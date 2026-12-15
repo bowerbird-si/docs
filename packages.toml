@@ -4244,3 +4244,22 @@ role = "The PHP library this ports: its URI, URN, data-URI and template classes 
 name = "league/uri-interfaces"
 url = "https://github.com/thephpleague/uri-interfaces"
 role = "The interfaces and IDNA, IPv4 and query-string helpers that league/uri builds on, following version 7.10.1."
+
+[[package]]
+slug = "slugify"
+name = "laravel-rust-slugify"
+title = "Slugify"
+summary = "Generate URL slugs from text in many languages with 41 language rulesets in Rust and Laravel for Rust, ported from cocur/slugify."
+repo = "bowerbird-si/laravel-rust-slugify"
+ref = "5b6150c44bcc1a7cb6b6816d1c4ed32ff45176c7"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-slugify", "laravel-rust-slugify-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "cocur/slugify"
+url = "https://github.com/cocur/slugify"
+role = "The PHP library this ports: its slugify options and language rulesets, following version 4.8.0."
