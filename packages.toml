@@ -3828,3 +3828,22 @@ notice = "NOTICE"
 name = "eluceo/ical"
 url = "https://github.com/markuspoerschke/iCal"
 role = "The PHP library this ports: its iCalendar domain model and presentation renderer, following version 2.18.0."
+
+[[package]]
+slug = "go-holidays"
+name = "laravel-go-holidays"
+title = "Holidays"
+summary = "Public holidays for 51 countries and their regions in Go and Laravel for Go, with filters, working-day navigation and translations, ported from azuyalabs/yasumi."
+repo = "bowerbird-si/laravel-go-holidays"
+ref = "540231aef040d6ac795cb6305b6082a1ee7148cd"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-holidays"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "azuyalabs/yasumi"
+url = "https://github.com/azuyalabs/yasumi"
+role = "The PHP library this ports: its holiday providers, filters and translations, following version 2.13.0."
