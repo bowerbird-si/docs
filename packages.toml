@@ -3694,3 +3694,27 @@ role = "The origin of the address format and subdivision data, © 2021 Google LL
 name = "Unicode CLDR"
 url = "https://github.com/unicode-org/cldr-json"
 role = "The source of the country names and metadata, version 48, licensed under Unicode-3.0."
+
+[[package]]
+slug = "jwt-auth"
+name = "laravel-rust-jwt-auth"
+title = "JWT auth"
+summary = "JSON Web Token authentication for Rust and Laravel for Rust: a guard that issues, verifies, refreshes and blacklists tokens, ported from php-open-source-saver/jwt-auth."
+repo = "bowerbird-si/laravel-rust-jwt-auth"
+ref = "c7eaef6305ae2cdd2caf626acac483998f5087ad"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-jwt-auth", "laravel-rust-jwt-auth-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "php-open-source-saver/jwt-auth"
+url = "https://github.com/PHP-Open-Source-Saver/jwt-auth"
+role = "The Laravel package this ports: its JWT guard, claims, blacklist and token parsers, following version 2.10.0."
+
+[[package.based_on]]
+name = "lcobucci/jwt"
+url = "https://github.com/lcobucci/jwt"
+role = "The PHP JWT library underneath it, whose signing and validation behaviour the port matches, following version 5.7.0."
