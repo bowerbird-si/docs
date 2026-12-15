@@ -3976,3 +3976,22 @@ role = "The PHP library this ports: its JMESPath lexer, parser, interpreter and 
 name = "jmespath/jmespath.test"
 url = "https://github.com/jmespath/jmespath.test"
 role = "The official JMESPath compliance test suite, which the port runs in its tests."
+
+[[package]]
+slug = "go-sepa-xml"
+name = "laravel-go-sepa-xml"
+title = "SEPA XML"
+summary = "Generate ISO 20022 SEPA credit transfer and direct debit XML files in Go and Laravel for Go, matching the behaviour of digitick/sepa-xml."
+repo = "bowerbird-si/laravel-go-sepa-xml"
+ref = "439c2d4888f083a8018db6805b1a2e49f8fb3897"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-sepa-xml"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "digitick/sepa-xml"
+url = "https://github.com/php-sepa-xml/php-sepa-xml"
+role = "The PHP package whose behaviour this package independently implements, following version 3.2.0. It was written from public specifications and from the observed behaviour of the PHP package, and contains no code from it."
