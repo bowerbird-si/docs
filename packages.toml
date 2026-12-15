@@ -4306,3 +4306,32 @@ notice = "NOTICE"
 name = "swaggest/json-diff"
 url = "https://github.com/swaggest/json-diff"
 role = "The PHP library this ports: its diff, patch, merge patch, pointer and rearrangement code, following version 3.12.1."
+
+[[package]]
+slug = "go-rrule"
+name = "laravel-go-rrule"
+title = "RRule"
+summary = "Parse, expand and describe RFC 5545 recurrence rules and recurrence sets in Go and Laravel for Go, ported from rlanvin/php-rrule."
+repo = "bowerbird-si/laravel-go-rrule"
+ref = "124c9f5f4db2a57eae164244247d343d06a4f65c"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-rrule"]
+license = "MIT AND BSD-3-Clause AND Unicode-DFS-2016"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "rlanvin/php-rrule"
+url = "https://github.com/rlanvin/php-rrule"
+role = "The PHP library this ports: its rule expansion, recurrence sets, human-readable descriptions and 18 locale catalogs, following version 3.0.0."
+
+[[package.based_on]]
+name = "python-dateutil"
+url = "https://github.com/dateutil/dateutil"
+role = "The source of the recurrence algorithm that php-rrule follows, under the BSD-3-Clause licence."
+
+[[package.based_on]]
+name = "Unicode CLDR"
+url = "https://github.com/unicode-org/cldr"
+role = "The source of the embedded Windows timezone mappings, under the Unicode-DFS-2016 licence."
