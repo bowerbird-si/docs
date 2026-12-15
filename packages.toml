@@ -4134,3 +4134,27 @@ role = "The PHP library this ports: its URI, URN, data-URI and template classes 
 name = "league/uri-interfaces"
 url = "https://github.com/thephpleague/uri-interfaces"
 role = "The interfaces and IDNA, IPv4 and query-string helpers that league/uri builds on, following version 7.10.1."
+
+[[package]]
+slug = "go-crawler-detect"
+name = "laravel-go-crawler-detect"
+title = "Crawler Detect"
+summary = "Detect bots, crawlers and spiders from User-Agent and related request headers in Go and Laravel for Go, ported from jaybizzle/crawler-detect."
+repo = "bowerbird-si/laravel-go-crawler-detect"
+ref = "79309bdb1c641dd33a2c3cc553167ec0a2ded22c"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-crawler-detect"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "jaybizzle/crawler-detect"
+url = "https://github.com/JayBizzle/Crawler-Detect"
+role = "The PHP library this ports: its crawler patterns, exclusions and header checks, following version 1.4.3."
+
+[[package.based_on]]
+name = "jaybizzle/laravel-crawler-detect"
+url = "https://github.com/JayBizzle/Laravel-Crawler-Detect"
+role = "The Laravel integration this ports: its service and facade, following version 2.1.0."
