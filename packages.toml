@@ -4514,3 +4514,32 @@ role = "The PHP library this ports: its VAT number validation, VIES client, rate
 name = "Unicode ICU and CLDR"
 url = "https://github.com/unicode-org/icu"
 role = "The source of the English country names table, carried over from ibericode/vat by way of Symfony Intl, under the Unicode License v3."
+
+[[package]]
+slug = "go-mail-mime"
+name = "laravel-go-mail-mime"
+title = "Mail MIME Parser"
+summary = "Parse, inspect and edit MIME email messages, headers and attachments in Go and Laravel for Go, ported from zbateson/mail-mime-parser."
+repo = "bowerbird-si/laravel-go-mail-mime"
+ref = "09700fa535921755d9bca3efac576bdf9b9b16af"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-mail-mime"]
+license = "MIT AND BSD-2-Clause"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "zbateson/mail-mime-parser"
+url = "https://github.com/zbateson/mail-mime-parser"
+role = "The PHP library this ports: its MIME parser, header handling and message editor, following version 4.0.9, under the BSD-2-Clause licence."
+
+[[package.based_on]]
+name = "zbateson/mb-wrapper"
+url = "https://github.com/zbateson/mb-wrapper"
+role = "The charset conversion helpers behind the parser, following version 3.0.1, under the BSD-2-Clause licence."
+
+[[package.based_on]]
+name = "zbateson/stream-decorators"
+url = "https://github.com/zbateson/stream-decorators"
+role = "The content-transfer decoding streams behind the parser, following version 3.0.2, under the BSD-2-Clause licence."
