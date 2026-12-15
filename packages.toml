@@ -3928,3 +3928,27 @@ role = "The PHP SDK this ports: its Resend API client and webhook verification, 
 name = "resend/resend-laravel"
 url = "https://github.com/resend/resend-laravel"
 role = "The Laravel integration this ports: its mail transport, configuration and webhook route, following version 1.7.0."
+
+[[package]]
+slug = "resend"
+name = "laravel-rust-resend"
+title = "Resend"
+summary = "Resend for Rust and Laravel for Rust: an API client, a mail transport and verified webhooks, ported from resend/resend-php and resend/resend-laravel."
+repo = "bowerbird-si/laravel-rust-resend"
+ref = "dc57e8b2d2406bb6f29253b844376fab88d4f5f8"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-resend", "laravel-rust-resend-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "resend/resend-php"
+url = "https://github.com/resend/resend-php"
+role = "The PHP SDK this ports: its Resend API client and webhook verification, following version 1.20.0."
+
+[[package.based_on]]
+name = "resend/resend-laravel"
+url = "https://github.com/resend/resend-laravel"
+role = "The Laravel integration this ports: its mail transport, configuration and webhook route, following version 1.7.0."
