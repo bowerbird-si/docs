@@ -3995,3 +3995,27 @@ notice = "NOTICE"
 name = "digitick/sepa-xml"
 url = "https://github.com/php-sepa-xml/php-sepa-xml"
 role = "The PHP package whose behaviour this package independently implements, following version 3.2.0. It was written from public specifications and from the observed behaviour of the PHP package, and contains no code from it."
+
+[[package]]
+slug = "jmespath"
+name = "laravel-rust-jmespath"
+title = "JMESPath"
+summary = "Query JSON documents with JMESPath expressions in Rust and Laravel for Rust, tested against the official compliance suite, ported from mtdowling/jmespath.php."
+repo = "bowerbird-si/laravel-rust-jmespath"
+ref = "8e89cefacb92f4f3e24cbf46ea8ccb57e6a3fcc8"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-jmespath", "laravel-rust-jmespath-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "mtdowling/jmespath.php"
+url = "https://github.com/jmespath/jmespath.php"
+role = "The PHP library this ports: its JMESPath lexer, parser, interpreter and built-in functions, following version 2.11.0."
+
+[[package.based_on]]
+name = "jmespath/jmespath.py"
+url = "https://github.com/jmespath/jmespath.py"
+role = "The source of the official JMESPath compliance suite (version 1.1.0, identical to jmespath/jmespath.test), which the port runs in its tests."
