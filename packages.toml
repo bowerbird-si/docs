@@ -4465,3 +4465,27 @@ role = "The bundled snapshot of the Mozilla Public Suffix List, under the MPL-2.
 name = "IANA Root Zone Top-Level Domain List"
 url = "https://www.iana.org/domains/root/files"
 role = "The bundled snapshot of the top-level domain list, which is public registry data."
+
+[[package]]
+slug = "go-vat"
+name = "laravel-go-vat"
+title = "VAT"
+summary = "Validate EU VAT numbers, check them against VIES, look up VAT rates and resolve countries in Go and Laravel for Go, ported from ibericode/vat."
+repo = "bowerbird-si/laravel-go-vat"
+ref = "10ef6ffb45fc7b1ed97d7b5b40b3b84cb609fc30"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-vat"]
+license = "MIT AND Unicode-3.0"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "ibericode/vat"
+url = "https://github.com/ibericode/vat"
+role = "The PHP library this ports: its VAT number validation, VIES client, rates and country helpers, following version 2.2.2."
+
+[[package.based_on]]
+name = "Unicode ICU and CLDR"
+url = "https://github.com/unicode-org/icu"
+role = "The source of the English country names table, carried over from ibericode/vat by way of Symfony Intl, under the Unicode License v3."
