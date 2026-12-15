@@ -3752,3 +3752,22 @@ role = "The origin of the address format and subdivision data, © 2021 Google LL
 name = "Unicode CLDR"
 url = "https://github.com/unicode-org/cldr-json"
 role = "The source of the country names and metadata, version 48, licensed under Unicode-3.0."
+
+[[package]]
+slug = "impersonate"
+name = "laravel-rust-impersonate"
+title = "Impersonate"
+summary = "Let authorised users sign in as another user in Rust and Laravel for Rust, with policy hooks, guards, events and route protection, ported from lab404/laravel-impersonate."
+repo = "bowerbird-si/laravel-rust-impersonate"
+ref = "66f9a088333e2e99dea83a5f643f7447ecbf6e03"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-impersonate", "laravel-rust-impersonate-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "lab404/laravel-impersonate"
+url = "https://github.com/404labfr/laravel-impersonate"
+role = "The Laravel package this ports: its impersonation manager, policy methods, routes, middleware and events, following version 1.7.8."
