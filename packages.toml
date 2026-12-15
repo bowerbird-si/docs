@@ -3454,3 +3454,27 @@ role = "The Laravel package this ports: its builder, file sources, storage-disk 
 name = "maennchen/zipstream-php"
 url = "https://github.com/maennchen/ZipStream-PHP"
 role = "The streaming ZIP writer underneath: ZIP and ZIP64 records, compression and size prediction, following version 3.2.2."
+
+[[package]]
+slug = "go-zipstream"
+name = "laravel-go-zipstream"
+title = "ZipStream"
+summary = "Stream ZIP and ZIP64 downloads in Go and Laravel for Go without buffering whole files, with Content-Length prediction, ported from stechstudio/laravel-zipstream."
+repo = "bowerbird-si/laravel-go-zipstream"
+ref = "5e761220172685e0055785c3188ee447e9564db8"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-zipstream"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "stechstudio/laravel-zipstream"
+url = "https://github.com/stechstudio/laravel-zipstream"
+role = "The Laravel package this ports: its builder, file sources, storage-disk output and download responses, following version 5.15.0."
+
+[[package.based_on]]
+name = "maennchen/zipstream-php"
+url = "https://github.com/maennchen/ZipStream-PHP"
+role = "The streaming ZIP writer underneath: ZIP and ZIP64 records, compression and size prediction, following version 3.2.2."
