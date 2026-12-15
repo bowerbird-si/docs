@@ -3718,3 +3718,37 @@ role = "The Laravel package this ports: its JWT guard, claims, blacklist and tok
 name = "lcobucci/jwt"
 url = "https://github.com/lcobucci/jwt"
 role = "The PHP JWT library underneath it, whose signing and validation behaviour the port matches, following version 5.7.0."
+
+[[package]]
+slug = "go-addressing"
+name = "laravel-go-addressing"
+title = "Addressing"
+summary = "Countries, subdivisions, postal address formats, zones and validation for Go and Laravel for Go, ported from galahad/laravel-addressing and commerceguys/addressing."
+repo = "bowerbird-si/laravel-go-addressing"
+ref = "337d289dd2b62126bbe78ac6b7b361863bdcdf1b"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-addressing"]
+license = "MIT AND CC-BY-4.0 AND Unicode-3.0"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "galahad/laravel-addressing"
+url = "https://github.com/glhd/laravel-addressing"
+role = "The Laravel package this ports: its countries, subdivisions, validation rules and routes, following version 4.0.0."
+
+[[package.based_on]]
+name = "commerceguys/addressing"
+url = "https://github.com/commerceguys/addressing"
+role = "The addressing library underneath, and the source of the embedded data tables, following version 2.4.0."
+
+[[package.based_on]]
+name = "Google Address Data Service"
+url = "https://chromium-i18n.appspot.com/ssl-address"
+role = "The origin of the address format and subdivision data, © 2021 Google LLC, licensed under CC-BY-4.0."
+
+[[package.based_on]]
+name = "Unicode CLDR"
+url = "https://github.com/unicode-org/cldr-json"
+role = "The source of the country names and metadata, version 48, licensed under Unicode-3.0."
