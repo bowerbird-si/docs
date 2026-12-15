@@ -4158,3 +4158,22 @@ role = "The PHP library this ports: its crawler patterns, exclusions and header 
 name = "jaybizzle/laravel-crawler-detect"
 url = "https://github.com/JayBizzle/Laravel-Crawler-Detect"
 role = "The Laravel integration this ports: its service and facade, following version 2.1.0."
+
+[[package]]
+slug = "expression-language"
+name = "laravel-rust-expression-language"
+title = "Expression Language"
+summary = "Parse, lint, cache and evaluate expressions with custom functions and bounded execution in Rust and Laravel for Rust, ported from symfony/expression-language."
+repo = "bowerbird-si/laravel-rust-expression-language"
+ref = "c67905d988907593175aaee5cc986627b2008d5f"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-expression-language", "laravel-rust-expression-language-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "symfony/expression-language"
+url = "https://github.com/symfony/expression-language"
+role = "The PHP component this ports: its lexer, parser, evaluator and function providers, following version 8.2.1."
