@@ -4630,3 +4630,22 @@ role = "The XML reader and writer behind the xCal and xCard formats, following v
 name = "Unicode CLDR"
 url = "https://github.com/unicode-org/cldr"
 role = "The source of the embedded Windows timezone mappings, carried over from sabre/vobject, under the Unicode-DFS-2016 licence."
+
+[[package]]
+slug = "glide"
+name = "laravel-rust-glide"
+title = "Glide"
+summary = "Serve resized, cropped, filtered and watermarked images on demand with signed URLs and disk caching in Rust and Laravel for Rust, ported from league/glide."
+repo = "bowerbird-si/laravel-rust-glide"
+ref = "b0ffd7eef6227d2a9af7ec02fb42975602755b14"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-glide", "laravel-rust-glide-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "league/glide"
+url = "https://github.com/thephpleague/glide"
+role = "The PHP library this ports: its image server, manipulation API, signed URLs and cache, following version 4.2.1."
