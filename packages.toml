@@ -3349,3 +3349,27 @@ role = "The specification of the documents it builds and validates. Its official
 name = "santhosh-tekuri/jsonschema"
 url = "https://github.com/santhosh-tekuri/jsonschema"
 role = "The JSON Schema validator its tests use to check generated documents against the meta-schema, version 6."
+
+[[package]]
+slug = "go-pdf"
+name = "laravel-go-pdf"
+title = "PDF"
+summary = "Render HTML views to PDF in Go and Laravel for Go, matching the behaviour of barryvdh/laravel-dompdf with a pure-Go renderer."
+repo = "bowerbird-si/laravel-go-pdf"
+ref = "c2ce7de95f8fff00b0e7c15718d55c65244d47e8"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-pdf"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "barryvdh/laravel-dompdf"
+url = "https://github.com/barryvdh/laravel-dompdf"
+role = "The Laravel package whose API and behaviour this package matches, following version 3.1.2. It is an independent implementation that copies no code from it or from Dompdf."
+
+[[package.based_on]]
+name = "Adobe Core 14 font metrics"
+url = "https://adobe-type-tools.github.io/font-tech-notes/pdfs/5004.AFM_Spec.pdf"
+role = "The published character widths of the standard 14 PDF fonts, used for text layout."
