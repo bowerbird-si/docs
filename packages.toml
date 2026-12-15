@@ -4019,3 +4019,22 @@ role = "The PHP library this ports: its JMESPath lexer, parser, interpreter and 
 name = "jmespath/jmespath.py"
 url = "https://github.com/jmespath/jmespath.py"
 role = "The source of the official JMESPath compliance suite (version 1.1.0, identical to jmespath/jmespath.test), which the port runs in its tests."
+
+[[package]]
+slug = "sepa-xml"
+name = "laravel-rust-sepa-xml"
+title = "SEPA XML"
+summary = "Generate ISO 20022 SEPA credit transfer and direct debit XML files in Rust and Laravel for Rust, matching the behaviour of digitick/sepa-xml."
+repo = "bowerbird-si/laravel-rust-sepa-xml"
+ref = "47c4719a4460b419f302c9eb943676fdaae9bfea"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-sepa-xml", "laravel-rust-sepa-xml-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "digitick/sepa-xml"
+url = "https://github.com/php-sepa-xml/php-sepa-xml"
+role = "The PHP package whose behaviour this package independently implements, following version 3.2.0. It was written from public specifications and from the observed behaviour of the PHP package, and contains no code from it."
