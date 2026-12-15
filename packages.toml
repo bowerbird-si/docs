@@ -3411,3 +3411,22 @@ notice = "NOTICE"
 name = "dragonmantank/cron-expression"
 url = "https://github.com/dragonmantank/cron-expression"
 role = "The PHP library this ports: cron expression parsing, due checks and run-date calculation, following version 3.6.1."
+
+[[package]]
+slug = "go-csv"
+name = "laravel-go-csv"
+title = "CSV"
+summary = "Read and write CSV in Go and Laravel for Go: a streaming RFC 4180 reader and writer with queries, charset conversion and formula escaping, ported from league/csv."
+repo = "bowerbird-si/laravel-go-csv"
+ref = "e46e97377264114470731e34a527454add34cbbe"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-csv"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "league/csv"
+url = "https://github.com/thephpleague/csv"
+role = "The PHP library this ports: its reader, writer, Statement queries, converters and formula escaping, following version 9.31.1."
