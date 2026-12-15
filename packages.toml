@@ -3866,3 +3866,22 @@ notice = "NOTICE"
 name = "bepsvpt/secure-headers"
 url = "https://github.com/bepsvpt/secure-headers"
 role = "The PHP library this ports: its header builders, CSP and Permissions-Policy serialisation and configuration, following version 9.1.1."
+
+[[package]]
+slug = "holidays"
+name = "laravel-rust-holidays"
+title = "Holidays"
+summary = "Public holidays for 51 countries and their regions in Rust and Laravel for Rust, with filters, working-day navigation and translations, ported from azuyalabs/yasumi."
+repo = "bowerbird-si/laravel-rust-holidays"
+ref = "f41cbd8d1e7744892148f88011e79a3c5202e4fb"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-holidays", "laravel-rust-holidays-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "azuyalabs/yasumi"
+url = "https://github.com/azuyalabs/yasumi"
+role = "The PHP library this ports: its holiday providers, filters and translations, following version 2.13.0."
