@@ -4335,3 +4335,22 @@ role = "The source of the recurrence algorithm that php-rrule follows, under the
 name = "Unicode CLDR"
 url = "https://github.com/unicode-org/cldr"
 role = "The source of the embedded Windows timezone mappings, under the Unicode-DFS-2016 licence."
+
+[[package]]
+slug = "json-diff"
+name = "laravel-rust-json-diff"
+title = "JSON Diff"
+summary = "Diff JSON documents and apply RFC 6902 patches, RFC 7396 merge patches and RFC 6901 pointers in Rust and Laravel for Rust, ported from swaggest/json-diff."
+repo = "bowerbird-si/laravel-rust-json-diff"
+ref = "437e3c8bb1e80293eb4658c95199693fca74b43e"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-json-diff", "laravel-rust-json-diff-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "swaggest/json-diff"
+url = "https://github.com/swaggest/json-diff"
+role = "The PHP library this ports: its diff, patch, merge patch, pointer and rearrangement code, following version 3.12.1."
