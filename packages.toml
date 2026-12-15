@@ -4201,3 +4201,22 @@ role = "The PHP library this ports: its crawler patterns, exclusions and header 
 name = "jaybizzle/laravel-crawler-detect"
 url = "https://github.com/JayBizzle/Laravel-Crawler-Detect"
 role = "The Laravel integration this ports: its service and facade, following version 2.1.0."
+
+[[package]]
+slug = "go-slugify"
+name = "laravel-go-slugify"
+title = "Slugify"
+summary = "Generate URL slugs from text in many languages with 41 language rulesets in Go and Laravel for Go, ported from cocur/slugify."
+repo = "bowerbird-si/laravel-go-slugify"
+ref = "70728cfc9d04c2c2ca535231d25d8bd3122d2db2"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-slugify"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "cocur/slugify"
+url = "https://github.com/cocur/slugify"
+role = "The PHP library this ports: its slugify options and language rulesets, following version 4.8.0."
