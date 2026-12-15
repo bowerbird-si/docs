@@ -3952,3 +3952,27 @@ role = "The PHP SDK this ports: its Resend API client and webhook verification, 
 name = "resend/resend-laravel"
 url = "https://github.com/resend/resend-laravel"
 role = "The Laravel integration this ports: its mail transport, configuration and webhook route, following version 1.7.0."
+
+[[package]]
+slug = "go-jmespath"
+name = "laravel-go-jmespath"
+title = "JMESPath"
+summary = "Query JSON documents with JMESPath expressions in Go and Laravel for Go, tested against the official compliance suite, ported from mtdowling/jmespath.php."
+repo = "bowerbird-si/laravel-go-jmespath"
+ref = "b0352ab8889d4fd7f9faa9530e41041a23d0314a"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-jmespath"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "mtdowling/jmespath.php"
+url = "https://github.com/jmespath/jmespath.php"
+role = "The PHP library this ports: its JMESPath lexer, parser, interpreter and built-in functions, following version 2.11.0."
+
+[[package.based_on]]
+name = "jmespath/jmespath.test"
+url = "https://github.com/jmespath/jmespath.test"
+role = "The official JMESPath compliance test suite, which the port runs in its tests."
