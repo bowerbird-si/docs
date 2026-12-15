@@ -3521,3 +3521,27 @@ role = "The Laravel package whose import and export API and behaviour the Larave
 name = "openspout/openspout"
 url = "https://github.com/openspout/openspout"
 role = "The streaming XLSX and CSV library whose observable behaviour the core engine matches, following version 5.16.0. The engine is written from the OOXML and RFC 4180 specifications and copies no OpenSpout code."
+
+[[package]]
+slug = "go-excel"
+name = "laravel-go-excel"
+title = "Excel"
+summary = "Stream XLSX and CSV imports and exports in Go and Laravel for Go without buffering whole files, matching rap2hpoutre/fast-excel and openspout/openspout."
+repo = "bowerbird-si/laravel-go-excel"
+ref = "a6caa9e89a1aa9ec240e4628684ad13d8a13501c"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-excel"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "rap2hpoutre/fast-excel"
+url = "https://github.com/rap2hpoutre/fast-excel"
+role = "The Laravel package whose import and export API and behaviour the Laravel adapter reproduces, following version 5.18.0."
+
+[[package.based_on]]
+name = "openspout/openspout"
+url = "https://github.com/openspout/openspout"
+role = "The streaming XLSX and CSV library whose observable behaviour the core engine matches, following version 5.16.0. The engine is written from the OOXML and RFC 4180 specifications and copies no OpenSpout code."
