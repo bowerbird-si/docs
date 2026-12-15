@@ -4649,3 +4649,22 @@ notice = "NOTICE"
 name = "league/glide"
 url = "https://github.com/thephpleague/glide"
 role = "The PHP library this ports: its image server, manipulation API, signed URLs and cache, following version 4.2.1."
+
+[[package]]
+slug = "go-glide"
+name = "laravel-go-glide"
+title = "Glide"
+summary = "Serve resized, cropped, filtered and watermarked images on demand with signed URLs and disk caching in Go and Laravel for Go, ported from league/glide."
+repo = "bowerbird-si/laravel-go-glide"
+ref = "44a0c56bc38663ad357e96a56cb532a304253f0c"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-glide"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "league/glide"
+url = "https://github.com/thephpleague/glide"
+role = "The PHP library this ports: its image server, manipulation API, signed URLs and cache, following version 4.2.1."
