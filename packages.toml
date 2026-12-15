@@ -4091,3 +4091,22 @@ role = "The PHP library this ports: its validator, constraints, reference resolu
 name = "JSON Schema Test Suite"
 url = "https://github.com/json-schema-org/JSON-Schema-Test-Suite"
 role = "The official JSON Schema test suite, which the port runs in its tests."
+
+[[package]]
+slug = "go-expression-language"
+name = "laravel-go-expression-language"
+title = "Expression Language"
+summary = "Parse, lint, cache and evaluate expressions with custom functions and bounded execution in Go and Laravel for Go, ported from symfony/expression-language."
+repo = "bowerbird-si/laravel-go-expression-language"
+ref = "df99c48f6cdd7421729cc20abf6c917e1247df8f"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-expression-language"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "symfony/expression-language"
+url = "https://github.com/symfony/expression-language"
+role = "The PHP component this ports: its lexer, parser, evaluator and function providers, following version 8.2.1."
