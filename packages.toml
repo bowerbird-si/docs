@@ -3885,3 +3885,22 @@ notice = "NOTICE"
 name = "azuyalabs/yasumi"
 url = "https://github.com/azuyalabs/yasumi"
 role = "The PHP library this ports: its holiday providers, filters and translations, following version 2.13.0."
+
+[[package]]
+slug = "secure-headers"
+name = "laravel-rust-secure-headers"
+title = "Secure Headers"
+summary = "HTTP security headers for Rust and Laravel for Rust: CSP with nonces, HSTS, Permissions-Policy and cross-origin policies as middleware, ported from bepsvpt/secure-headers."
+repo = "bowerbird-si/laravel-rust-secure-headers"
+ref = "b8eec3afbf80b59cf8b6055af7446ca78cf062fe"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-secure-headers", "laravel-rust-secure-headers-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "bepsvpt/secure-headers"
+url = "https://github.com/bepsvpt/secure-headers"
+role = "The PHP library this ports: its header builders, CSP and Permissions-Policy serialisation and configuration, following version 9.1.1."
