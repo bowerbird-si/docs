@@ -4706,3 +4706,22 @@ notice = "NOTICE"
 name = "simplepie/simplepie"
 url = "https://github.com/simplepie/simplepie"
 role = "The PHP library this ports: its feed parser, HTML sanitiser and feed autodiscovery, following version 1.9.0, under the BSD-3-Clause licence."
+
+[[package]]
+slug = "go-openapi-validator"
+name = "laravel-go-openapi-validator"
+title = "OpenAPI Validator"
+summary = "Validate HTTP requests and responses against OpenAPI 3.0 and 3.1 documents in Go and Laravel for Go, ported from league/openapi-psr7-validator."
+repo = "bowerbird-si/laravel-go-openapi-validator"
+ref = "cbbb1de40193198314667c8d4511e28602ba5a13"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-openapi-validator"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "league/openapi-psr7-validator"
+url = "https://github.com/thephpleague/openapi-psr7-validator"
+role = "The PHP library this ports: its request and response validation against OpenAPI documents, following version 0.24."
