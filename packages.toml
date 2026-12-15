@@ -4543,3 +4543,32 @@ role = "The charset conversion helpers behind the parser, following version 3.0.
 name = "zbateson/stream-decorators"
 url = "https://github.com/zbateson/stream-decorators"
 role = "The content-transfer decoding streams behind the parser, following version 3.0.2, under the BSD-2-Clause licence."
+
+[[package]]
+slug = "mail-mime"
+name = "laravel-rust-mail-mime"
+title = "Mail MIME Parser"
+summary = "Parse, inspect and edit MIME email messages, headers and attachments in Rust and Laravel for Rust, ported from zbateson/mail-mime-parser."
+repo = "bowerbird-si/laravel-rust-mail-mime"
+ref = "a9f609b6fbf1ce66ed266311e4ab5402c1036cb0"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-mail-mime", "laravel-rust-mail-mime-core"]
+license = "MIT AND BSD-2-Clause"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "zbateson/mail-mime-parser"
+url = "https://github.com/zbateson/mail-mime-parser"
+role = "The PHP library this ports: its MIME parser, header handling and message editor, following version 4.0.9, under the BSD-2-Clause licence."
+
+[[package.based_on]]
+name = "zbateson/mb-wrapper"
+url = "https://github.com/zbateson/mb-wrapper"
+role = "The charset conversion helpers behind the parser, following version 3.0.1, under the BSD-2-Clause licence."
+
+[[package.based_on]]
+name = "zbateson/stream-decorators"
+url = "https://github.com/zbateson/stream-decorators"
+role = "The content-transfer decoding streams behind the parser, following version 3.0.2, under the BSD-2-Clause licence."
