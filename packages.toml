@@ -3847,3 +3847,22 @@ notice = "NOTICE"
 name = "azuyalabs/yasumi"
 url = "https://github.com/azuyalabs/yasumi"
 role = "The PHP library this ports: its holiday providers, filters and translations, following version 2.13.0."
+
+[[package]]
+slug = "go-secure-headers"
+name = "laravel-go-secure-headers"
+title = "Secure Headers"
+summary = "HTTP security headers for Go and Laravel for Go: CSP with nonces, HSTS, Permissions-Policy and cross-origin policies as middleware, ported from bepsvpt/secure-headers."
+repo = "bowerbird-si/laravel-go-secure-headers"
+ref = "44674ec89b57061ac4af699770aeaf4e95ce09a4"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-secure-headers"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "bepsvpt/secure-headers"
+url = "https://github.com/bepsvpt/secure-headers"
+role = "The PHP library this ports: its header builders, CSP and Permissions-Policy serialisation and configuration, following version 9.1.1."
