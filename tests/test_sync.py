@@ -630,9 +630,14 @@ code = "let x = \\"{{ y }}\\";\\n// ```"
         self.assertIn("### Use it {#use-it}", home["examples_md"])
         self.assertIn("````rust\nlet x = \"{{ y }}\";\n// ```\n````", home["examples_md"])
 
+    def test_code_in_backticks_may_look_like_an_empty_link(self):
+        home = self.load('tagline = "x"\n[[feature]]\ntitle = "t"\ntext = "Install `pkg.New[User]()` first."')
+        self.assertEqual(home["features"][0]["text"], "Install `pkg.New[User]()` first.")
+
     def test_rejects_bad_home_files(self):
         for text in ['lead = "no tagline"', 'tagline = "x"\nunknown = 1', 'tagline = "mail someone@example.org"',
-                     'tagline = "x"\n[[feature]]\ntitle = "t"']:
+                     'tagline = "x"\n[[feature]]\ntitle = "t"',
+                     'tagline = "x"\n[[feature]]\ntitle = "t"\ntext = "Install pkg.New[User]() first."']:
             with self.subTest(text=text), self.assertRaises(sync.SyncError):
                 self.load(text)
 

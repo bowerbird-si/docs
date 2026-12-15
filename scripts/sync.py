@@ -97,6 +97,8 @@ REF_DEF_RE = re.compile(r"^( {0,3}\[[^\]]+\]:[ \t]*)(<[^>\n]*>|\S+)(.*)$")
 HTML_ATTR_RE = re.compile(r"""(\s(?:href|src)\s*=\s*)(["'])(.*?)\2""", re.IGNORECASE)
 WEB_URL_RE = re.compile(r"""(?<![\w+.-])https?://[^\s<>"'`()\[\]\\]+""", re.IGNORECASE)
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+# A Markdown link or image with an empty destination, such as `[User]()`; Zola refuses to render it.
+EMPTY_LINK_RE = re.compile(r"!?\[[^\]\n]*\]\(\s*\)")
 
 
 class SyncError(Exception):
@@ -1415,6 +1417,10 @@ def _plain(value, where: str, limit: int, required: bool = False) -> str:
         raise SyncError(f"{where} is longer than {limit} characters")
     if EMAIL_RE.search(value) or "mailto:" in value.lower():
         raise SyncError(f"{where} contains an email address (public sites carry none)")
+    # Home text renders as Markdown, where `New[User]()` outside backticks is a link with no URL and fails the build.
+    empty = EMPTY_LINK_RE.search(re.sub(r"(`+).*?\1", "", value))
+    if empty:
+        raise SyncError(f"{where}: {empty[0]!r} renders as a Markdown link with no URL; put code in `backticks`")
     return value.strip()
 
 
