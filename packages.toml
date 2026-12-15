@@ -3569,3 +3569,27 @@ role = "The Laravel notification channel this ports: subscriptions, messages and
 name = "minishlink/web-push"
 url = "https://github.com/web-push-libs/web-push-php"
 role = "The Web Push library underneath: payload encryption, VAPID authentication and push-service requests, following version 11.0.1."
+
+[[package]]
+slug = "webpush"
+name = "laravel-rust-webpush"
+title = "Web Push"
+summary = "Send Web Push notifications from Rust and Laravel for Rust: RFC 8291 payload encryption, VAPID signing and a notification channel, ported from laravel-notification-channels/webpush."
+repo = "bowerbird-si/laravel-rust-webpush"
+ref = "debdcd9764937c610c6c7094ad002a40306dbb21"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-webpush", "laravel-rust-webpush-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "laravel-notification-channels/webpush"
+url = "https://github.com/laravel-notification-channels/webpush"
+role = "The Laravel notification channel this ports: subscriptions, messages and delivery, following version 13.0.1."
+
+[[package.based_on]]
+name = "minishlink/web-push"
+url = "https://github.com/web-push-libs/web-push-php"
+role = "The Web Push library underneath: payload encryption, VAPID authentication and push-service requests, following version 11.0.1."
