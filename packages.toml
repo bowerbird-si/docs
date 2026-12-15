@@ -3790,3 +3790,22 @@ notice = "NOTICE"
 name = "eluceo/ical"
 url = "https://github.com/markuspoerschke/iCal"
 role = "The PHP library this ports: its iCalendar domain model and presentation renderer, following version 2.18.0."
+
+[[package]]
+slug = "go-impersonate"
+name = "laravel-go-impersonate"
+title = "Impersonate"
+summary = "Let authorised users sign in as another user in Go and Laravel for Go, with policy hooks, guards, events and route protection, ported from lab404/laravel-impersonate."
+repo = "bowerbird-si/laravel-go-impersonate"
+ref = "b19cd3ceec1b9bbe76afec399d10b2214c72887b"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-impersonate"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "lab404/laravel-impersonate"
+url = "https://github.com/404labfr/laravel-impersonate"
+role = "The Laravel package this ports: its impersonation manager, policy methods, routes, middleware and events, following version 1.7.8."
