@@ -3545,3 +3545,27 @@ role = "The Laravel package whose import and export API and behaviour the Larave
 name = "openspout/openspout"
 url = "https://github.com/openspout/openspout"
 role = "The streaming XLSX and CSV library whose observable behaviour the core engine matches, following version 5.16.0. The engine is written from the OOXML and RFC 4180 specifications and copies no OpenSpout code."
+
+[[package]]
+slug = "go-webpush"
+name = "laravel-go-webpush"
+title = "Web Push"
+summary = "Send Web Push notifications from Go and Laravel for Go: RFC 8291 payload encryption, VAPID signing and a notification channel, ported from laravel-notification-channels/webpush."
+repo = "bowerbird-si/laravel-go-webpush"
+ref = "5874b5c3c2b36ac85514c8d1db5c1528e3e72d4e"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-webpush"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "laravel-notification-channels/webpush"
+url = "https://github.com/laravel-notification-channels/webpush"
+role = "The Laravel notification channel this ports: subscriptions, messages and delivery, following version 13.0.1."
+
+[[package.based_on]]
+name = "minishlink/web-push"
+url = "https://github.com/web-push-libs/web-push-php"
+role = "The Web Push library underneath: payload encryption, VAPID authentication and push-service requests, following version 11.0.1."
