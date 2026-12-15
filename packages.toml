@@ -3392,3 +3392,22 @@ notice = "NOTICE"
 name = "dragonmantank/cron-expression"
 url = "https://github.com/dragonmantank/cron-expression"
 role = "The PHP library this ports: cron expression parsing, due checks and run-date calculation, following version 3.6.1."
+
+[[package]]
+slug = "cron"
+name = "laravel-rust-cron"
+title = "Cron"
+summary = "Parse cron expressions in Rust and Laravel for Rust: due checks and next and previous run dates across timezones and DST, ported from dragonmantank/cron-expression."
+repo = "bowerbird-si/laravel-rust-cron"
+ref = "7c60d73ab5d15c8bf3fe3e0625c43ea24d2331b5"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-cron", "laravel-rust-cron-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "dragonmantank/cron-expression"
+url = "https://github.com/dragonmantank/cron-expression"
+role = "The PHP library this ports: cron expression parsing, due checks and run-date calculation, following version 3.6.1."
