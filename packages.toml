@@ -4110,3 +4110,27 @@ notice = "NOTICE"
 name = "symfony/expression-language"
 url = "https://github.com/symfony/expression-language"
 role = "The PHP component this ports: its lexer, parser, evaluator and function providers, following version 8.2.1."
+
+[[package]]
+slug = "go-uri"
+name = "laravel-go-uri"
+title = "URI"
+summary = "Parse, build, normalise and resolve RFC 3986 and RFC 3987 URIs and expand RFC 6570 templates in Go and Laravel for Go, ported from league/uri."
+repo = "bowerbird-si/laravel-go-uri"
+ref = "23feddc2b9a6666020912b13cd819db634d5e5f9"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-uri"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "league/uri"
+url = "https://github.com/thephpleague/uri"
+role = "The PHP library this ports: its URI, URN, data-URI and template classes and its modifiers, following version 7.10.1."
+
+[[package.based_on]]
+name = "league/uri-interfaces"
+url = "https://github.com/thephpleague/uri-interfaces"
+role = "The interfaces and IDNA, IPv4 and query-string helpers that league/uri builds on, following version 7.10.1."
