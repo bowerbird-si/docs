@@ -4038,3 +4038,32 @@ notice = "NOTICE"
 name = "digitick/sepa-xml"
 url = "https://github.com/php-sepa-xml/php-sepa-xml"
 role = "The PHP package whose behaviour this package independently implements, following version 3.2.0. It was written from public specifications and from the observed behaviour of the PHP package, and contains no code from it."
+
+[[package]]
+slug = "go-json-schema"
+name = "laravel-go-json-schema"
+title = "JSON Schema"
+summary = "Validate JSON documents and Go values against JSON Schema drafts 3, 4, 6, 7 and 2019-09 in Go and Laravel for Go, ported from justinrainbow/json-schema."
+repo = "bowerbird-si/laravel-go-json-schema"
+ref = "223f675bdac1e1be3a6df56b30df926d9a94a952"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-json-schema"]
+license = "MIT AND Unicode-3.0"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "justinrainbow/json-schema"
+url = "https://github.com/jsonrainbow/json-schema"
+role = "The PHP library this ports: its validator, constraints, reference resolution and type coercion, following version 6.16.0."
+
+[[package.based_on]]
+name = "JSON Schema Test Suite"
+url = "https://github.com/json-schema-org/JSON-Schema-Test-Suite"
+role = "The official JSON Schema test suite, which the port runs in its tests."
+
+[[package.based_on]]
+name = "Unicode IDNA Mapping Table"
+url = "https://www.unicode.org/Public/17.0.0/"
+role = "The source of the IDNA tables behind the hostname and email format checks: Unicode 17.0.0, under the Unicode License v3."
