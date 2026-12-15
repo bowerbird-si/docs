@@ -4763,3 +4763,22 @@ notice = "NOTICE"
 name = "pion/laravel-chunk-upload"
 url = "https://github.com/pionl/laravel-chunk-upload"
 role = "The Laravel package this ports: its chunk receivers, upload handlers for each JavaScript library and chunk merging, following version 1.6.3."
+
+[[package]]
+slug = "chunk-upload"
+name = "laravel-rust-chunk-upload"
+title = "Chunk Upload"
+summary = "Receive resumable chunked file uploads from common JavaScript upload libraries in Rust and Laravel for Rust, ported from pion/laravel-chunk-upload."
+repo = "bowerbird-si/laravel-rust-chunk-upload"
+ref = "2bdfa7f6300bec726c542d311e2adf070f745cd8"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-chunk-upload", "laravel-rust-chunk-upload-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "pion/laravel-chunk-upload"
+url = "https://github.com/pionl/laravel-chunk-upload"
+role = "The Laravel package this ports: its chunk receivers, upload handlers for each JavaScript library and chunk merging, following version 1.6.3."
