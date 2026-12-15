@@ -4287,3 +4287,22 @@ role = "The Laravel package this ports, following version 2.7.0. Its unmodified 
 name = "qs-esm"
 url = "https://github.com/payloadcms/qs-esm"
 role = "The query-string library inside the bundled ziggy-js runtime, version 8.0.2, under the BSD-3-Clause licence."
+
+[[package]]
+slug = "go-json-diff"
+name = "laravel-go-json-diff"
+title = "JSON Diff"
+summary = "Diff JSON documents and apply RFC 6902 patches, RFC 7396 merge patches and RFC 6901 pointers in Go and Laravel for Go, ported from swaggest/json-diff."
+repo = "bowerbird-si/laravel-go-json-diff"
+ref = "fb04e131d5dfdf6857779b480dc4cdfe132e6917"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-json-diff"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "swaggest/json-diff"
+url = "https://github.com/swaggest/json-diff"
+role = "The PHP library this ports: its diff, patch, merge patch, pointer and rearrangement code, following version 3.12.1."
