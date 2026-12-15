@@ -3430,3 +3430,27 @@ notice = "NOTICE"
 name = "league/csv"
 url = "https://github.com/thephpleague/csv"
 role = "The PHP library this ports: its reader, writer, Statement queries, converters and formula escaping, following version 9.31.1."
+
+[[package]]
+slug = "zipstream"
+name = "laravel-rust-zipstream"
+title = "ZipStream"
+summary = "Stream ZIP and ZIP64 downloads in Rust and Laravel for Rust without buffering whole files, with Content-Length prediction, ported from stechstudio/laravel-zipstream."
+repo = "bowerbird-si/laravel-rust-zipstream"
+ref = "43faa993971630a777b8c1381642c4a6c61bf951"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-zipstream", "laravel-rust-zipstream-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "stechstudio/laravel-zipstream"
+url = "https://github.com/stechstudio/laravel-zipstream"
+role = "The Laravel package this ports: its builder, file sources, storage-disk output and download responses, following version 5.15.0."
+
+[[package.based_on]]
+name = "maennchen/zipstream-php"
+url = "https://github.com/maennchen/ZipStream-PHP"
+role = "The streaming ZIP writer underneath: ZIP and ZIP64 records, compression and size prediction, following version 3.2.2."
