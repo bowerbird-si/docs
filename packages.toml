@@ -3478,3 +3478,22 @@ role = "The Laravel package this ports: its builder, file sources, storage-disk 
 name = "maennchen/zipstream-php"
 url = "https://github.com/maennchen/ZipStream-PHP"
 role = "The streaming ZIP writer underneath: ZIP and ZIP64 records, compression and size prediction, following version 3.2.2."
+
+[[package]]
+slug = "csv"
+name = "laravel-rust-csv"
+title = "CSV"
+summary = "Read and write CSV in Rust and Laravel for Rust: a streaming RFC 4180 reader and writer with queries, charset conversion and formula escaping, ported from league/csv."
+repo = "bowerbird-si/laravel-rust-csv"
+ref = "eb4f7797db18066f949728664eec33f1dfc4eeb5"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-csv", "laravel-rust-csv-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "league/csv"
+url = "https://github.com/thephpleague/csv"
+role = "The PHP library this ports: its reader, writer, Statement queries, converters and formula escaping, following version 9.31.1."
