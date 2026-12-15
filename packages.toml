@@ -3593,3 +3593,27 @@ role = "The Laravel notification channel this ports: subscriptions, messages and
 name = "minishlink/web-push"
 url = "https://github.com/web-push-libs/web-push-php"
 role = "The Web Push library underneath: payload encryption, VAPID authentication and push-service requests, following version 11.0.1."
+
+[[package]]
+slug = "go-email-validation"
+name = "laravel-go-email-validation"
+title = "Email validation"
+summary = "Validate email addresses in Go and Laravel for Go: RFC 5321, 5322 and 6531 parsing, DNS checks and Unicode spoof checks, ported from egulias/email-validator."
+repo = "bowerbird-si/laravel-go-email-validation"
+ref = "3be2e70db1f01bf6a0286dd9cd6ca6cd962e71b5"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-email-validation"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "egulias/email-validator"
+url = "https://github.com/egulias/EmailValidator"
+role = "The PHP library this ports, which Laravel's email validation rule uses: its lexer, parsers and validations, following version 4.0.5."
+
+[[package.based_on]]
+name = "Unicode Character Database and UTS #39"
+url = "https://www.unicode.org/reports/tr39/"
+role = "The script, confusable and identifier data behind the spoof checks, generated from version 16.0.0 (Unicode-3.0 licence)."
