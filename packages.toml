@@ -4436,3 +4436,32 @@ role = "The bundled snapshot of the Mozilla Public Suffix List, under the MPL-2.
 name = "IANA Root Zone Top-Level Domain List"
 url = "https://www.iana.org/domains/root/files"
 role = "The bundled snapshot of the top-level domain list, which is public registry data."
+
+[[package]]
+slug = "domain-parser"
+name = "laravel-rust-domain-parser"
+title = "Domain Parser"
+summary = "Resolve registrable domains, public suffixes and top-level domains from the Public Suffix List and the IANA root zone in Rust and Laravel for Rust, ported from jeremykendall/php-domain-parser."
+repo = "bowerbird-si/laravel-rust-domain-parser"
+ref = "2ba85c523f3bf9499e721cafd3fb6f03455f8e42"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-domain-parser", "laravel-rust-domain-parser-core"]
+license = "MIT AND MPL-2.0"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "jeremykendall/php-domain-parser"
+url = "https://github.com/jeremykendall/php-domain-parser"
+role = "The PHP library this ports: its domain resolution, Public Suffix List and top-level domain handling, following version 6.5.0."
+
+[[package.based_on]]
+name = "Public Suffix List"
+url = "https://publicsuffix.org/"
+role = "The bundled snapshot of the Mozilla Public Suffix List, under the MPL-2.0 licence."
+
+[[package.based_on]]
+name = "IANA Root Zone Top-Level Domain List"
+url = "https://www.iana.org/domains/root/files"
+role = "The bundled snapshot of the top-level domain list, which is public registry data."
