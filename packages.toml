@@ -3373,3 +3373,22 @@ role = "The Laravel package whose API and behaviour this package matches, follow
 name = "Adobe Core 14 font metrics"
 url = "https://adobe-type-tools.github.io/font-tech-notes/pdfs/5004.AFM_Spec.pdf"
 role = "The published character widths of the standard 14 PDF fonts, used for text layout."
+
+[[package]]
+slug = "go-cron"
+name = "laravel-go-cron"
+title = "Cron"
+summary = "Parse cron expressions in Go and Laravel for Go: due checks and next and previous run dates across timezones and DST, ported from dragonmantank/cron-expression."
+repo = "bowerbird-si/laravel-go-cron"
+ref = "43462c47897533d8146a1bc0388849180bb4f1ca"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-cron"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "dragonmantank/cron-expression"
+url = "https://github.com/dragonmantank/cron-expression"
+role = "The PHP library this ports: cron expression parsing, due checks and run-date calculation, following version 3.6.1."
