@@ -4177,3 +4177,27 @@ notice = "NOTICE"
 name = "symfony/expression-language"
 url = "https://github.com/symfony/expression-language"
 role = "The PHP component this ports: its lexer, parser, evaluator and function providers, following version 8.2.1."
+
+[[package]]
+slug = "crawler-detect"
+name = "laravel-rust-crawler-detect"
+title = "Crawler Detect"
+summary = "Detect bots, crawlers and spiders from User-Agent and related request headers in Rust and Laravel for Rust, ported from jaybizzle/crawler-detect."
+repo = "bowerbird-si/laravel-rust-crawler-detect"
+ref = "9feeb28a0d4602736f76bb021632235d906048c1"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-crawler-detect", "laravel-rust-crawler-detect-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "jaybizzle/crawler-detect"
+url = "https://github.com/JayBizzle/Crawler-Detect"
+role = "The PHP library this ports: its crawler patterns, exclusions and header checks, following version 1.4.3."
+
+[[package.based_on]]
+name = "jaybizzle/laravel-crawler-detect"
+url = "https://github.com/JayBizzle/Laravel-Crawler-Detect"
+role = "The Laravel integration this ports: its service and facade, following version 2.1.0."
