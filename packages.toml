@@ -4668,3 +4668,22 @@ notice = "NOTICE"
 name = "league/glide"
 url = "https://github.com/thephpleague/glide"
 role = "The PHP library this ports: its image server, manipulation API, signed URLs and cache, following version 4.2.1."
+
+[[package]]
+slug = "go-feed-parser"
+name = "laravel-go-feed-parser"
+title = "Feed Parser"
+summary = "Parse RSS and Atom feeds, sanitise their HTML and discover feeds from web pages in Go and Laravel for Go, ported from simplepie/simplepie."
+repo = "bowerbird-si/laravel-go-feed-parser"
+ref = "c9d6bf8fb037e7a81106dae32c6e14456d5945e7"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-feed-parser"]
+license = "MIT AND BSD-3-Clause"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "simplepie/simplepie"
+url = "https://github.com/simplepie/simplepie"
+role = "The PHP library this ports: its feed parser, HTML sanitiser and feed autodiscovery, following version 1.9.0, under the BSD-3-Clause licence."
