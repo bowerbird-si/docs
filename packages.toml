@@ -4744,3 +4744,22 @@ notice = "NOTICE"
 name = "league/openapi-psr7-validator"
 url = "https://github.com/thephpleague/openapi-psr7-validator"
 role = "The PHP library this ports: its request and response validation against OpenAPI documents, following version 0.24."
+
+[[package]]
+slug = "go-chunk-upload"
+name = "laravel-go-chunk-upload"
+title = "Chunk Upload"
+summary = "Receive resumable chunked file uploads from common JavaScript upload libraries in Go and Laravel for Go, ported from pion/laravel-chunk-upload."
+repo = "bowerbird-si/laravel-go-chunk-upload"
+ref = "e420e8b2f2f985f861e17a0f21b6b7c1f62628f5"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-chunk-upload"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "pion/laravel-chunk-upload"
+url = "https://github.com/pionl/laravel-chunk-upload"
+role = "The Laravel package this ports: its chunk receivers, upload handlers for each JavaScript library and chunk merging, following version 1.6.3."
