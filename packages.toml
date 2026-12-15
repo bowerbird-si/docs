@@ -4407,3 +4407,32 @@ role = "The Laravel package this ports, following version 2.7.0. Its unmodified 
 name = "qs-esm"
 url = "https://github.com/payloadcms/qs-esm"
 role = "The query-string library inside the bundled ziggy-js runtime, version 8.0.2, under the BSD-3-Clause licence."
+
+[[package]]
+slug = "go-domain-parser"
+name = "laravel-go-domain-parser"
+title = "Domain Parser"
+summary = "Resolve registrable domains, public suffixes and top-level domains from the Public Suffix List and the IANA root zone in Go and Laravel for Go, ported from jeremykendall/php-domain-parser."
+repo = "bowerbird-si/laravel-go-domain-parser"
+ref = "350ad269f58a1cf4125ece5f428f104dfcafcb11"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-domain-parser"]
+license = "MIT AND MPL-2.0"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "jeremykendall/php-domain-parser"
+url = "https://github.com/jeremykendall/php-domain-parser"
+role = "The PHP library this ports: its domain resolution, Public Suffix List and top-level domain handling, following version 6.5.0."
+
+[[package.based_on]]
+name = "Public Suffix List"
+url = "https://publicsuffix.org/"
+role = "The bundled snapshot of the Mozilla Public Suffix List, under the MPL-2.0 licence."
+
+[[package.based_on]]
+name = "IANA Root Zone Top-Level Domain List"
+url = "https://www.iana.org/domains/root/files"
+role = "The bundled snapshot of the top-level domain list, which is public registry data."
