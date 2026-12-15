@@ -1231,7 +1231,8 @@ def build_package(package: Package, checkout: Path, base_url: str, *, content_ro
     # The package's home page: its landing, separate from the docs overview.
     overview = docs_out[0]
     home_description = plain_text(home["tagline"]) or package.summary
-    if port_of:
+    # Taglines written to the kit's standards already lead with the port line; don't say it twice.
+    if port_of and not home_description.casefold().startswith(port_of.casefold()):
         home_description = f"{port_of}: {home_description}"
     if home["present"]:  # the tagline is the package's; a short catalog summary is caught by postbuild.py
         home_errors: list[str] = []

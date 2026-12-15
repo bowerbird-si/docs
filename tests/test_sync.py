@@ -132,6 +132,22 @@ class AppPortTest(unittest.TestCase):
         self.assertEqual(home["parity"]["version"], "v2.0")
         self.assertEqual(home["parity"]["url"], "https://github.com/example/wiki")
         self.assertEqual(home["parity"]["commit"], "aaaaaaaaaaaa")
+        description = tomllib.loads((content / "demo/_index.md").read_text().split("+++")[1])["description"]
+        self.assertTrue(description.startswith("Rust port of github.com/example/wiki: "), description)
+
+    def test_tagline_that_already_names_the_port_is_not_prefixed_again(self):
+        make_port(self.checkout, make_kit(self.kit), "sample-app", "demo", kind="app-port")
+        (self.checkout / "docs").mkdir()
+        (self.checkout / "docs/index.md").write_text("# Sample app\n\nA fixture for serving documentation from a sample wiki.\n")
+        (self.checkout / "docs/home.toml").write_text(
+            'tagline = "Rust port of github.com/example/wiki: serve documentation from a sample wiki."\n')
+        (self.checkout / "Cargo.toml").write_text('[package]\nname = "sample-app"\nversion = "0.1.0"\nlicense = "MIT"\n')
+        (self.checkout / "LICENSE").write_text("MIT License\n")
+        content = self.root / "content"
+        sync.build_package(self.package, self.checkout, "https://example.invalid", content_root=content,
+                           build_root=self.root / "build", kit_dir=self.kit, check_registry=False)
+        description = tomllib.loads((content / "demo/_index.md").read_text().split("+++")[1])["description"]
+        self.assertEqual(description.count("Rust port of"), 1, description)
 
 
 class KitLicenceTest(unittest.TestCase):
