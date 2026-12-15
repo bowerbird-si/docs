@@ -4687,3 +4687,22 @@ notice = "NOTICE"
 name = "simplepie/simplepie"
 url = "https://github.com/simplepie/simplepie"
 role = "The PHP library this ports: its feed parser, HTML sanitiser and feed autodiscovery, following version 1.9.0, under the BSD-3-Clause licence."
+
+[[package]]
+slug = "feed-parser"
+name = "laravel-rust-feed-parser"
+title = "Feed Parser"
+summary = "Parse RSS and Atom feeds, sanitise their HTML and discover feeds from web pages in Rust and Laravel for Rust, ported from simplepie/simplepie."
+repo = "bowerbird-si/laravel-rust-feed-parser"
+ref = "a42c47ea1c42be4dab7d7f3f72de57d95028d8d3"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-feed-parser", "laravel-rust-feed-parser-core"]
+license = "MIT AND BSD-3-Clause"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "simplepie/simplepie"
+url = "https://github.com/simplepie/simplepie"
+role = "The PHP library this ports: its feed parser, HTML sanitiser and feed autodiscovery, following version 1.9.0, under the BSD-3-Clause licence."
