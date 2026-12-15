@@ -4572,3 +4572,32 @@ role = "The charset conversion helpers behind the parser, following version 3.0.
 name = "zbateson/stream-decorators"
 url = "https://github.com/zbateson/stream-decorators"
 role = "The content-transfer decoding streams behind the parser, following version 3.0.2, under the BSD-2-Clause licence."
+
+[[package]]
+slug = "go-vobject"
+name = "laravel-go-vobject"
+title = "VObject"
+summary = "Parse, validate, repair, convert and serialize iCalendar and vCard documents, including jCal, jCard, xCal and xCard, in Go and Laravel for Go, ported from sabre/vobject."
+repo = "bowerbird-si/laravel-go-vobject"
+ref = "84b828f59009a9a7bbae8df2fc2fa18b89fd954b"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-vobject"]
+license = "MIT AND BSD-3-Clause AND Unicode-DFS-2016"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "sabre/vobject"
+url = "https://github.com/sabre-io/vobject"
+role = "The PHP library this ports: its iCalendar and vCard parser, validator, converters and recurrence expansion, following version 5.0.0, under the BSD-3-Clause licence."
+
+[[package.based_on]]
+name = "sabre/xml"
+url = "https://github.com/sabre-io/xml"
+role = "The XML reader and writer behind the xCal and xCard formats, under the BSD-3-Clause licence."
+
+[[package.based_on]]
+name = "Unicode CLDR"
+url = "https://github.com/unicode-org/cldr"
+role = "The source of the embedded Windows timezone mappings, carried over from sabre/vobject, under the Unicode-DFS-2016 licence."
