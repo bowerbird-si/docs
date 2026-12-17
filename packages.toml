@@ -600,11 +600,11 @@ name = "laravel-go-iban"
 title = "IBAN validation"
 summary = "Validate, format and parse IBANs across 89 registered prefixes in Go and Laravel for Go."
 repo = "bowerbird-si/laravel-go-iban"
-ref = "b92c0725c452c9b0fb42d81a83e157cf88b6af91"
+ref = "6d239e81bb522092c2e0033f3d1106c3865d2f64"
 docs_dir = "docs"
 ecosystem = "laravel-go"
 artifacts = ["github.com/bowerbird-si/laravel-go-iban"]
-license = "MIT"
+license = "MIT AND Unicode-3.0"
 changelog = "CHANGELOG.md"
 notice = "NOTICE"
 
