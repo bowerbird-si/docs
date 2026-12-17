@@ -519,11 +519,12 @@ name = "laravel-rust-iban"
 title = "IBAN"
 summary = "Validate, format and inspect IBANs in Rust and Laravel for Rust."
 repo = "bowerbird-si/laravel-rust-iban"
-ref = "b91d5664c076a5173c0efec9c764c4a8a4a7f615"
+ref = "1c0653b1757f0cf861b44a2ebd8316569578aa9c"
 docs_dir = "docs"
 ecosystem = "laravel-rust"
 artifacts = ["laravel-rust-iban", "laravel-rust-iban-core"]
 license = "MIT"
+artifact_licenses = { laravel-rust-iban-core = "MIT AND Unicode-3.0" }
 changelog = "CHANGELOG.md"
 notice = "NOTICE"
 
