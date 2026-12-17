@@ -2538,6 +2538,25 @@ url = "https://github.com/stevebauman/location"
 role = "The package this ports: its drivers, fallbacks, position data and testing fakes, following version 7.8.2."
 
 [[package]]
+slug = "location"
+name = "laravel-rust-location"
+title = "Location"
+summary = "IP address geolocation for Rust and Laravel for Rust: pluggable drivers, fallbacks, MaxMind databases and testing fakes, ported from stevebauman/location."
+repo = "bowerbird-si/laravel-rust-location"
+ref = "f33affd1da4a79e23fe5a114f15a3624e297c531"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-location", "laravel-rust-location-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "stevebauman/location"
+url = "https://github.com/stevebauman/location"
+role = "The package this ports: its drivers, fallbacks, position data and testing fakes, following version 7.8.2."
+
+[[package]]
 slug = "short-url"
 name = "laravel-rust-short-url"
 title = "Short URL"
