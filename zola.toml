@@ -44,7 +44,7 @@ copyright_holder = "Bowerbird SI"
 # production base URL. Keep content/privacy.md true to what it records.
 [extra.analytics]
 rybbit_origin = "https://analytics.gingermedia.biz"
-rybbit_site_id = ""
+rybbit_site_id = "530c29dfb3e9"
 
 # The Bowerbird Cloud slot. Both stay off, with no copy, until the owner approves wording and placement.
 [extra.bowerbird]
