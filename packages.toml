@@ -4802,3 +4802,27 @@ notice = "NOTICE"
 name = "pion/laravel-chunk-upload"
 url = "https://github.com/pionl/laravel-chunk-upload"
 role = "The Laravel package this ports: its chunk receivers, upload handlers for each JavaScript library and chunk merging, following version 1.6.3."
+
+[[package]]
+slug = "oxdall"
+name = "oxdall"
+title = "Oxdall"
+summary = "A self-hosted application dashboard: a Rust port of Heimdall, as a crate, release binaries and a container image."
+repo = "bowerbird-si/oxdall"
+ref = "98f7d9680df2b72c0aaaee8e11992f6989a35dac"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["oxdall"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "Heimdall"
+url = "https://github.com/linuxserver/Heimdall"
+role = "The application this ports: its behaviour, database schema, interface and dashboard design, following version 2.8.5."
+
+[[package.based_on]]
+name = "Heimdall Apps"
+url = "https://github.com/linuxserver/Heimdall-Apps"
+role = "The catalogue of 701 apps and the contracts for its enhanced apps."
