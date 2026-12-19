@@ -4850,3 +4850,41 @@ role = "The component markup, CSS and JavaScript runtime these Blade components 
 name = "Tailwind CSS"
 url = "https://github.com/tailwindlabs/tailwindcss"
 role = "The utility CSS that Basecoat's stylesheet is built with."
+
+[[package]]
+slug = "go-semver"
+name = "laravel-go-semver"
+title = "Semver"
+summary = "Composer-style semantic versioning for Go and Laravel for Go: version normalization, constraint parsing, comparison, sorting and intervals, ported from composer/semver."
+repo = "bowerbird-si/laravel-go-semver"
+ref = "79f104995aabab0faea7868216eb6ac20d1360f3"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-semver"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "composer/semver"
+url = "https://github.com/composer/semver"
+role = "The package this ports: its version parser, constraints, comparator, semver sorting and intervals, following version 3.6.1."
+
+[[package]]
+slug = "semver"
+name = "laravel-rust-semver"
+title = "Semver"
+summary = "Composer-style semantic versioning for Rust and Laravel for Rust: version normalization, constraint parsing, comparison, sorting and intervals, ported from composer/semver."
+repo = "bowerbird-si/laravel-rust-semver"
+ref = "9271a4ef67df63ed0be3b84bbf8485dffa14d7fd"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-semver", "laravel-rust-semver-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "composer/semver"
+url = "https://github.com/composer/semver"
+role = "The package this ports: its version parser, constraints, comparator, semver sorting and intervals, following version 3.6.1."
