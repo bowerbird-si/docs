@@ -4926,3 +4926,41 @@ notice = "NOTICE"
 name = "sebastian/diff"
 url = "https://github.com/sebastianbergmann/diff"
 role = "The package this ports: its diff algorithm, output builders and unified diff parser, following version 9.0.1."
+
+[[package]]
+slug = "go-sql-formatter"
+name = "laravel-go-sql-formatter"
+title = "SQL Formatter"
+summary = "SQL formatting for Go and Laravel for Go: a tokenizer, pretty-printer, query compressor and HTML and ANSI highlighters, ported from doctrine/sql-formatter."
+repo = "bowerbird-si/laravel-go-sql-formatter"
+ref = "a071055add47685428e3c573e79d29df73c54ca7"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-sql-formatter"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "doctrine/sql-formatter"
+url = "https://github.com/doctrine/sql-formatter"
+role = "The package this ports: its tokenizer, formatter, compressor and highlighters, following version 1.5.4."
+
+[[package]]
+slug = "sql-formatter"
+name = "laravel-rust-sql-formatter"
+title = "SQL Formatter"
+summary = "SQL formatting for Rust and Laravel for Rust: a tokenizer, pretty-printer, query compressor and HTML and ANSI highlighters, ported from doctrine/sql-formatter."
+repo = "bowerbird-si/laravel-rust-sql-formatter"
+ref = "39453e787d93cd84902f528bdb564c02ab4c14a5"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-sql-formatter", "laravel-rust-sql-formatter-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "doctrine/sql-formatter"
+url = "https://github.com/doctrine/sql-formatter"
+role = "The package this ports: its tokenizer, formatter, compressor and highlighters, following version 1.5.4."
