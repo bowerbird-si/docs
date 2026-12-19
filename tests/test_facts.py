@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -115,6 +116,13 @@ class ReadFactsTest(unittest.TestCase):
         self.assertEqual(labels, ["Repository", "crates.io", "docs.rs", "Changelog", "Report a vulnerability"])
         self.assertIn("https://docs.rs/laravel-rust-demo/0.2.0", [link["url"] for link in got.links])
         self.assertIn("Latest release: 0.2.0 (2026-12-04)", got.summary())
+
+    def test_community_link_is_opt_in(self):
+        self.assertNotIn("Community", [link["label"] for link in self.read(package()).links])
+        links = self.read(package(community=True)).links
+        self.assertEqual(links[-1], {"label": "Community", "url": facts.COMMUNITY_URL})
+        config = tomllib.loads((sync.ROOT / "zola.toml").read_text())
+        self.assertEqual(config["extra"]["community_url"], facts.COMMUNITY_URL)
 
     def test_released_app_links_to_docs_only_for_a_library(self):
         app = package(kind="app-port")

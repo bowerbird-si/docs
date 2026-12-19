@@ -24,6 +24,7 @@ LANGUAGES = {"laravel-rust": "Rust", "rust": "Rust", "laravel-php": "PHP", "php"
              "python": "Python", "go": "Go", "laravel-go": "Go", "tool": ""}
 RUST = {"laravel-rust", "rust"}
 GO = {"laravel-go", "go"}
+COMMUNITY_URL = "https://bowerbird.si/community"  # zola.toml extra.community_url
 # The framework crate a package of each ecosystem depends on, and how the site names it.
 FRAMEWORKS = {"laravel-rust": "laravel-rust"}
 LICENSE_FILES = ("LICENSE", "LICENSE.md", "LICENSE.txt", "LICENSE-MIT")
@@ -397,5 +398,7 @@ def read_facts(package, checkout: Path, changelog_url: str, blob_url: Callable[[
     security = next((name for name in SECURITY_FILES if (checkout / name).is_file()), None)
     links.append({"label": "Security policy", "url": blob_url(security)} if security else
                  {"label": "Report a vulnerability", "url": f"{package.web_url}/security/advisories/new"})
+    if getattr(package, "community", False):
+        links.append({"label": "Community", "url": COMMUNITY_URL})
     facts.links = links
     return facts

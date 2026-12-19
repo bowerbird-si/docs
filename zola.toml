@@ -36,6 +36,9 @@ disclaimer_one = "Community package, not affiliated with Laravel."
 org_url = "https://github.com/bowerbird-si"
 docs_repo = "https://github.com/bowerbird-si/docs"
 issues_url = "https://github.com/bowerbird-si/docs/issues"
+# The Bowerbird community on Discord (a bowerbird.si redirect to the permanent invite). Keep in step with
+# COMMUNITY_URL in scripts/facts.py.
+community_url = "https://bowerbird.si/community"
 publisher_name = "Bowerbird"
 publisher_url = "https://bowerbird.si"
 copyright_holder = "Bowerbird SI"

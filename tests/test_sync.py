@@ -575,6 +575,10 @@ class CatalogTest(unittest.TestCase):
         self.assertFalse(package.trust_line)
         self.assertFalse(package.used_in_bowerbird)
         self.assertTrue(sync.parse_package({**entry, "trust_line": True}, "t", "public", False).trust_line)
+        self.assertFalse(package.community)
+        self.assertTrue(sync.parse_package({**entry, "community": True}, "t", "public", False).community)
+        with self.assertRaises(sync.SyncError):
+            sync.parse_package({**entry, "community": "yes"}, "t", "public", False)
 
 
 class HomeTest(unittest.TestCase):

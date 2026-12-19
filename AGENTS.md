@@ -67,6 +67,9 @@ unlinked page, list its path relative to `docs/` in `extra_pages` (for example, 
   credits every project in `based_on`. It shows "Used in production across multiple projects" when `trust_line`
   is true and names Bowerbird when `used_in_bowerbird` is true; both default to false, and setting either is the
   owner's decision, which the site shows as given. Never name other projects.
+- **Community link.** The navigation and footer link the Bowerbird community on Discord (`extra.community_url` in
+  `zola.toml`, `COMMUNITY_URL` in `scripts/facts.py`). A catalogue entry with `community = true` also lists it in
+  the package's links; set it only when the owner asks.
 - **Facts come from the package, never from this repository.** The version and its date come from the changelog
   (Keep a Changelog headings), the licence, MSRV and framework range from the manifests, the links from the files
   that exist. The build checks the licence, status against the changelog, version against `Cargo.toml`, and

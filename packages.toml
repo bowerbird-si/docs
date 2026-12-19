@@ -1015,6 +1015,7 @@ license = "MIT"
 artifact_licenses = { oxshelf = "MIT AND Apache-2.0 AND BSD-3-Clause AND ISC AND OFL-1.1" }
 changelog = "CHANGELOG.md"
 notice = "NOTICE"
+community = true
 
 [[package.based_on]]
 name = "BookStack"

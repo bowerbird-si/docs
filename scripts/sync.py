@@ -141,6 +141,7 @@ class Package:
     source: str = "public"  # public | overlay
     catalog_claims: dict = field(default_factory=dict)
     artifact_licenses: dict[str, str] = field(default_factory=dict)
+    community: bool = False  # link the Bowerbird community from the package's links
     independent_crates: bool = False  # from kit.toml
     kind: str = ""  # from kit.toml, when present
     relation_inputs: RelationInputs = field(default_factory=RelationInputs)
@@ -179,7 +180,7 @@ CLAIMS = ("maintenance", "trust_line", "used_in_bowerbird")
 def parse_package(entry: dict, where: str, source: str, allow_local: bool) -> Package:
     known = {"slug", "name", "title", "summary", "repo", "ref", "docs_dir", "ecosystem", "artifacts", "status",
              "license", "based_on", "used_in_bowerbird", "trust_line", "changelog", "notice", "extra_pages",
-             "exclude", "home", "maintenance", "artifact_licenses"}
+             "exclude", "home", "maintenance", "artifact_licenses", "community"}
     unknown = set(entry) - known
     if unknown:
         raise SyncError(f"{where}: unknown keys {sorted(unknown)}")
@@ -223,7 +224,7 @@ def parse_package(entry: dict, where: str, source: str, allow_local: bool) -> Pa
     if artifact_licenses and ecosystem not in package_facts.RUST:
         raise SyncError(f"{where}: artifact_licenses is only supported for Rust")
     # Claims are opt-in: both default to false, and true must be stated (and true) in the entry.
-    for flag in ("used_in_bowerbird", "trust_line"):
+    for flag in ("used_in_bowerbird", "trust_line", "community"):
         if not isinstance(entry.get(flag, False), bool):
             raise SyncError(f"{where}: `{flag}` must be true or false")
     maintenance = _req(entry, "maintenance", str, where) if "maintenance" in entry else ""
@@ -243,7 +244,7 @@ def parse_package(entry: dict, where: str, source: str, allow_local: bool) -> Pa
         extra_pages=list(entry.get("extra_pages", [])), exclude=list(entry.get("exclude", [])),
         home=entry.get("home") or f"{docs_dir}/home.toml", source=source,
         catalog_claims={key: entry[key] for key in (*CLAIMS, "status") if key in entry},
-        artifact_licenses=artifact_licenses,
+        artifact_licenses=artifact_licenses, community=entry.get("community", False),
     )
 
 
