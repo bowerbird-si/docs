@@ -5041,3 +5041,41 @@ notice = "NOTICE"
 name = "lorisleiva/cron-translator"
 url = "https://github.com/lorisleiva/cron-translator"
 role = "The package this ports: its cron expression translator and locale files, following version 0.5.2."
+
+[[package]]
+slug = "go-mmdb"
+name = "laravel-go-mmdb"
+title = "MMDB"
+summary = "A MaxMind DB (.mmdb) reader for Go and Laravel for Go: an independent implementation of the behaviour of maxmind-db/reader."
+repo = "bowerbird-si/laravel-go-mmdb"
+ref = "e5dfa23cf475b75e86f9f8c5aa5c419b07bdf705"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-mmdb"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "maxmind-db/reader"
+url = "https://github.com/maxmind/MaxMind-DB-Reader-php"
+role = "The behaviour this package implements independently, from public specifications and the observed behaviour of the PHP package, following version 1.15.0. It contains no code from it."
+
+[[package]]
+slug = "mmdb"
+name = "laravel-rust-mmdb"
+title = "MMDB"
+summary = "A MaxMind DB (.mmdb) reader for Rust and Laravel for Rust: an independent implementation of the behaviour of maxmind-db/reader."
+repo = "bowerbird-si/laravel-rust-mmdb"
+ref = "7be7480c64cfd618964e8317f1b624b525f3b9d4"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-mmdb", "laravel-rust-mmdb-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "maxmind-db/reader"
+url = "https://github.com/maxmind/MaxMind-DB-Reader-php"
+role = "The behaviour this package implements independently, from public specifications and the observed behaviour of the PHP package, following version 1.15.0. It contains no code from it."
