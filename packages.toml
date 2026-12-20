@@ -4965,3 +4965,41 @@ notice = "NOTICE"
 name = "doctrine/sql-formatter"
 url = "https://github.com/doctrine/sql-formatter"
 role = "The package this ports: its tokenizer, formatter, compressor and highlighters, following version 1.5.4."
+
+[[package]]
+slug = "go-yaml"
+name = "laravel-go-yaml"
+title = "YAML"
+summary = "YAML for Go and Laravel for Go: a parser, dumper and linter with custom tags, anchors, aliases and dates, ported from symfony/yaml."
+repo = "bowerbird-si/laravel-go-yaml"
+ref = "77a00b8f990bc3e12c125ddeb2f99884e1825bab"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-yaml"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "symfony/yaml"
+url = "https://github.com/symfony/yaml"
+role = "The package this ports: its parser, dumper, inline syntax, tags and linter, following version 8.2.1."
+
+[[package]]
+slug = "yaml"
+name = "laravel-rust-yaml"
+title = "YAML"
+summary = "YAML for Rust and Laravel for Rust: a parser, dumper and linter with bounded alias expansion and nesting limits, ported from symfony/yaml."
+repo = "bowerbird-si/laravel-rust-yaml"
+ref = "8e73ad223105ed26a3416cbb0e1558dc4871f876"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-yaml", "laravel-rust-yaml-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "symfony/yaml"
+url = "https://github.com/symfony/yaml"
+role = "The package this ports: its parser, dumper, inline syntax, tags and linter, following version 8.2.1."
