@@ -3621,11 +3621,11 @@ name = "laravel-go-email-validation"
 title = "Email validation"
 summary = "Validate email addresses in Go and Laravel for Go: RFC 5321, 5322 and 6531 parsing, DNS checks and Unicode spoof checks, ported from egulias/email-validator."
 repo = "bowerbird-si/laravel-go-email-validation"
-ref = "35405efad94bb9c13576ff7f571ba1d5420fd55d"
+ref = "d78f6da426968da9b5583a58799d83f15a72db81"
 docs_dir = "docs"
 ecosystem = "laravel-go"
 artifacts = ["github.com/bowerbird-si/laravel-go-email-validation"]
-license = "MIT"
+license = "MIT AND Unicode-3.0"
 changelog = "CHANGELOG.md"
 notice = "NOTICE"
 
