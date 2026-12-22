@@ -5079,3 +5079,41 @@ notice = "NOTICE"
 name = "maxmind-db/reader"
 url = "https://github.com/maxmind/MaxMind-DB-Reader-php"
 role = "The behaviour this package implements independently, from public specifications and the observed behaviour of the PHP package, following version 1.15.0. It contains no code from it."
+
+[[package]]
+slug = "go-css-parser"
+name = "laravel-go-css-parser"
+title = "CSS Parser"
+summary = "CSS parsing for Go and Laravel for Go: a parser, mutable document tree, specificity calculator and configurable renderer, ported from sabberworm/php-css-parser."
+repo = "bowerbird-si/laravel-go-css-parser"
+ref = "59e661e1136f8662e753adbe12c845efdba16842"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-css-parser"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "sabberworm/php-css-parser"
+url = "https://github.com/MyIntervals/PHP-CSS-Parser"
+role = "The package this ports: its parser, document tree, mutation helpers and output formats, following version 9.5.0."
+
+[[package]]
+slug = "css-parser"
+name = "laravel-rust-css-parser"
+title = "CSS Parser"
+summary = "CSS parsing for Rust and Laravel for Rust: a parser, mutable document tree and configurable renderer, ported from sabberworm/php-css-parser."
+repo = "bowerbird-si/laravel-rust-css-parser"
+ref = "a6f15b5a8a9546839b94810d70684abce973ed5a"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-css-parser", "laravel-rust-css-parser-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "sabberworm/php-css-parser"
+url = "https://github.com/MyIntervals/PHP-CSS-Parser"
+role = "The package this ports: its parser, document tree, mutation helpers and output formats, following version 9.5.0."
