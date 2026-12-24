@@ -3722,11 +3722,11 @@ name = "laravel-rust-jwt-auth"
 title = "JWT auth"
 summary = "JSON Web Token authentication for Rust and Laravel for Rust: a guard that issues, verifies, refreshes and blacklists tokens, ported from php-open-source-saver/jwt-auth."
 repo = "bowerbird-si/laravel-rust-jwt-auth"
-ref = "949f4594e2265f73968fc3dd81718763800215e4"
+ref = "ddbc5472c976b21228824c94c66709924e7f86d0"
 docs_dir = "docs"
 ecosystem = "laravel-rust"
 artifacts = ["laravel-rust-jwt-auth", "laravel-rust-jwt-auth-core"]
-license = "MIT"
+license = "MIT AND BSD-3-Clause"
 changelog = "CHANGELOG.md"
 notice = "NOTICE"
 
@@ -3738,7 +3738,7 @@ role = "The Laravel package this ports: its JWT guard, claims, blacklist and tok
 [[package.based_on]]
 name = "lcobucci/jwt"
 url = "https://github.com/lcobucci/jwt"
-role = "The PHP JWT library underneath it, whose signing and validation behaviour the port matches, following version 5.7.0."
+role = "The PHP JWT library underneath it, whose signing and validation behaviour the port matches, following version 5.7.0, under the BSD-3-Clause licence."
 
 [[package]]
 slug = "go-addressing"
