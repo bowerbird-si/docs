@@ -3,6 +3,8 @@ title = "About these packages"
 description = "What the packages on this site are, how they relate to Laravel, where their docs come from, and how to report a bug or contribute."
 +++
 
+Read the launch post: [224 Laravel packages for Rust and Go](/launch/).
+
 The packages on this site are ports of PHP packages to [Laravel for Rust](https://github.com/laravel/rust-framework) and [Laravel for Go](https://github.com/laravel/go-framework). Bowerbird publishes them under the [`bowerbird-si`](https://github.com/bowerbird-si) organisation on GitHub. Each package has a page that says what it does, how to install it and how closely it matches the PHP original, followed by its full documentation.
 
 ## What every package shares
