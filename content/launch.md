@@ -44,7 +44,7 @@ There is a converter for Go too. It converts the same view, except for the `rout
 
 ## What there is today
 
-The converters come with our Blade packages. In total, this site has 224 packages: 115 for [Laravel for Rust](https://github.com/laravel/rust-framework) and 109 for [Laravel for Go](https://github.com/laravel/go-framework). Nearly all of them exist in both languages.
+The converters come with our Blade packages. In total, this site has 224 packages: 115 for [Laravel for Rust](https://github.com/laravel/rust-framework) and 109 for [Laravel for Go](https://github.com/laravel/go-framework). Nearly all of them exist in both languages, and most can also be used in plain Rust or Go, without Laravel.
 
 Most are ports of PHP packages that Laravel developers already use. Some examples:
 
