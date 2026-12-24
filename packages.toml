@@ -4162,7 +4162,7 @@ name = "laravel-go-crawler-detect"
 title = "Crawler Detect"
 summary = "Detect bots, crawlers and spiders from User-Agent and related request headers in Go and Laravel for Go, ported from jaybizzle/crawler-detect."
 repo = "bowerbird-si/laravel-go-crawler-detect"
-ref = "74d18f31f03f1bf29dc00b8f06029f651908e32c"
+ref = "f5a35859df1fbfd7f3c03ca0bed4526e1b557578"
 docs_dir = "docs"
 ecosystem = "laravel-go"
 artifacts = ["github.com/bowerbird-si/laravel-go-crawler-detect"]
@@ -4173,7 +4173,7 @@ notice = "NOTICE"
 [[package.based_on]]
 name = "jaybizzle/crawler-detect"
 url = "https://github.com/JayBizzle/Crawler-Detect"
-role = "The PHP library this ports: its crawler patterns, exclusions and header checks, following version 1.4.3."
+role = "The PHP library this ports: its crawler patterns, exclusions and header checks, following its development branch at commit 0a5100b, which has no tagged release yet."
 
 [[package.based_on]]
 name = "jaybizzle/laravel-crawler-detect"
@@ -4216,7 +4216,7 @@ notice = "NOTICE"
 [[package.based_on]]
 name = "jaybizzle/crawler-detect"
 url = "https://github.com/JayBizzle/Crawler-Detect"
-role = "The PHP library this ports: its crawler patterns, exclusions and header checks, following version 1.4.3."
+role = "The PHP library this ports: its crawler patterns, exclusions and header checks, following its development branch at commit 0a5100b, which has no tagged release yet."
 
 [[package.based_on]]
 name = "jaybizzle/laravel-crawler-detect"
