@@ -5165,3 +5165,61 @@ role = "The package this ports: its crawler, links, images, forms and test asser
 name = "symfony/css-selector"
 url = "https://github.com/symfony/css-selector"
 role = "The package its selector compiler ports: CSS selectors translated to XPath, following version 8.2.1."
+
+[[package]]
+slug = "go-camt"
+name = "laravel-go-camt"
+title = "CAMT bank statements"
+summary = "Parse ISO 20022 CAMT bank messages (camt.052, camt.053 and camt.054) into typed statements, entries and transaction details in Go and Laravel for Go, ported from genkgo/camt."
+repo = "bowerbird-si/laravel-go-camt"
+ref = "2644a00a2f16b53558ce0d3e71bc5e6460f6ecb0"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-camt"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "genkgo/camt"
+url = "https://github.com/genkgo/camt"
+role = "The package this ports: its readers, decoders and message models, following version 2.11.0."
+
+[[package.based_on]]
+name = "moneyphp/money"
+url = "https://github.com/moneyphp/money"
+role = "The package its amounts follow: decimal parsing and ISO 4217 currencies."
+
+[[package.based_on]]
+name = "jschaedl/iban-validation"
+url = "https://github.com/jschaedl/iban-validation"
+role = "The package its IBAN checks follow: normalisation, country formats and checksum."
+
+[[package]]
+slug = "camt"
+name = "laravel-rust-camt"
+title = "CAMT bank statements"
+summary = "Parse ISO 20022 CAMT bank messages (camt.052, camt.053 and camt.054) into typed statements, entries and transaction details in Rust and Laravel for Rust, ported from genkgo/camt."
+repo = "bowerbird-si/laravel-rust-camt"
+ref = "a15770c7d63192d20f0679278b2751ea82f46df1"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-camt", "laravel-rust-camt-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "genkgo/camt"
+url = "https://github.com/genkgo/camt"
+role = "The package this ports: its readers, decoders and message models, following version 2.11.0."
+
+[[package.based_on]]
+name = "moneyphp/money"
+url = "https://github.com/moneyphp/money"
+role = "The package its amounts follow: decimal parsing and ISO 4217 currencies."
+
+[[package.based_on]]
+name = "jschaedl/iban-validation"
+url = "https://github.com/jschaedl/iban-validation"
+role = "The package its IBAN checks follow: normalisation, country formats and checksum."
