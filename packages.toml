@@ -5117,3 +5117,51 @@ notice = "NOTICE"
 name = "sabberworm/php-css-parser"
 url = "https://github.com/MyIntervals/PHP-CSS-Parser"
 role = "The package this ports: its parser, document tree, mutation helpers and output formats, following version 9.5.0."
+
+[[package]]
+slug = "go-dom-crawler"
+name = "laravel-go-dom-crawler"
+title = "DOM Crawler"
+summary = "HTML and XML navigation for Go and Laravel for Go: CSS and XPath queries, links, images, forms and test assertions, ported from symfony/dom-crawler and symfony/css-selector."
+repo = "bowerbird-si/laravel-go-dom-crawler"
+ref = "56face5de7ef39423d362a1b685487e0662985f6"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-dom-crawler"]
+license = "MIT AND BSD-3-Clause"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "symfony/dom-crawler"
+url = "https://github.com/symfony/dom-crawler"
+role = "The package this ports: its crawler, links, images, forms and test assertions, following version 8.2.1."
+
+[[package.based_on]]
+name = "symfony/css-selector"
+url = "https://github.com/symfony/css-selector"
+role = "The package its selector compiler ports: CSS selectors translated to XPath, following version 8.2.1."
+
+[[package]]
+slug = "dom-crawler"
+name = "laravel-rust-dom-crawler"
+title = "DOM Crawler"
+summary = "HTML and XML navigation for Rust and Laravel for Rust: CSS and XPath queries, links, images, forms and test assertions, ported from symfony/dom-crawler and symfony/css-selector."
+repo = "bowerbird-si/laravel-rust-dom-crawler"
+ref = "ab5b5d47dfd5e982a9a88c2f11faf6d1bb896804"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-dom-crawler", "laravel-rust-dom-crawler-core"]
+license = "MIT AND BSD-3-Clause"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "symfony/dom-crawler"
+url = "https://github.com/symfony/dom-crawler"
+role = "The package this ports: its crawler, links, images, forms and test assertions, following version 8.2.1."
+
+[[package.based_on]]
+name = "symfony/css-selector"
+url = "https://github.com/symfony/css-selector"
+role = "The package its selector compiler ports: CSS selectors translated to XPath, following version 8.2.1."
