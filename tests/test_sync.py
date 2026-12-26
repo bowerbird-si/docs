@@ -1026,7 +1026,7 @@ class CheckPackageSiteLinksTest(unittest.TestCase):
         self.assertEqual(len(data["pages"]), 2)
 
     def test_accepts_the_root_site_pages_and_output_entries(self):
-        paths = ("", "/", "/how-we-build/", "/start", "/cookbook/recipe/", "/privacy/",
+        paths = ("", "/", "/how-we-build/", "/start", "/cookbook/recipe/", "/privacy/", "/launch/",
                  "/search", "/pagefind/pagefind.js", "/llms.txt", "/sitemap.xml")
         data = self.check("\n".join(f"[Link](https://oss.bowerbird.si{path})" for path in paths))
         self.assertTrue(data["ok"], data["errors"])
