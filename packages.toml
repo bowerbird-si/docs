@@ -5223,3 +5223,41 @@ role = "The package its amounts follow: decimal parsing and ISO 4217 currencies.
 name = "jschaedl/iban-validation"
 url = "https://github.com/jschaedl/iban-validation"
 role = "The package its IBAN checks follow: normalisation, country formats and checksum."
+
+[[package]]
+slug = "go-ubl-invoice"
+name = "laravel-go-ubl-invoice"
+title = "UBL invoices"
+summary = "Build and read OASIS UBL 2.1 invoices, credit notes and debit notes, the XML of EN 16931 and Peppol BIS Billing 3.0, in Go and Laravel for Go, ported from num-num/ubl-invoice."
+repo = "bowerbird-si/laravel-go-ubl-invoice"
+ref = "5842c919477502a838a2722eeafa62d6aeff9b83"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-ubl-invoice"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "num-num/ubl-invoice"
+url = "https://github.com/num-num/ubl-invoice"
+role = "The package this ports: its models, generator and reader, following version 2.4.1."
+
+[[package]]
+slug = "ubl-invoice"
+name = "laravel-rust-ubl-invoice"
+title = "UBL invoices"
+summary = "Build and read OASIS UBL 2.1 invoices, credit notes and debit notes, the XML of EN 16931 and Peppol BIS Billing 3.0, in Rust and Laravel for Rust, ported from num-num/ubl-invoice."
+repo = "bowerbird-si/laravel-rust-ubl-invoice"
+ref = "e227c4e458b7b846be7003e2c4a65c29d6a31e02"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-ubl-invoice", "laravel-rust-ubl-invoice-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "num-num/ubl-invoice"
+url = "https://github.com/num-num/ubl-invoice"
+role = "The package this ports: its models, generator and reader, following version 2.4.1."
