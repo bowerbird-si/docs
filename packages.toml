@@ -5261,3 +5261,61 @@ notice = "NOTICE"
 name = "num-num/ubl-invoice"
 url = "https://github.com/num-num/ubl-invoice"
 role = "The package this ports: its models, generator and reader, following version 2.4.1."
+
+[[package]]
+slug = "go-pdf-merge"
+name = "laravel-go-pdf-merge"
+title = "PDF Merge"
+summary = "Merge PDF files, pick page ranges and place pages of existing PDFs as templates in Go and Laravel for Go, ported from setasign/fpdi and webklex/laravel-pdfmerger."
+repo = "bowerbird-si/laravel-go-pdf-merge"
+ref = "7ea7cbf189e068e2b1851a9faf41f6e1b5442ca0"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-pdf-merge"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "setasign/fpdi"
+url = "https://github.com/Setasign/FPDI"
+role = "The PHP library this ports: its PDF parser and page import, following version 2.6.12."
+
+[[package.based_on]]
+name = "webklex/laravel-pdfmerger"
+url = "https://github.com/Webklex/laravel-pdfmerger"
+role = "The Laravel package whose merger this ports: files, page ranges and duplex merging, following version 1.3.2."
+
+[[package.based_on]]
+name = "setasign/fpdf"
+url = "https://github.com/Setasign/FPDF"
+role = "The PHP library its PDF writer follows, version 1.9.0."
+
+[[package]]
+slug = "pdf-merge"
+name = "laravel-rust-pdf-merge"
+title = "PDF Merge"
+summary = "Merge PDF files, pick page ranges and place pages of existing PDFs as templates in Rust and Laravel for Rust, ported from setasign/fpdi and webklex/laravel-pdfmerger."
+repo = "bowerbird-si/laravel-rust-pdf-merge"
+ref = "c890860d612a940acead36b8cf60042281b9e08f"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-pdf-merge", "laravel-rust-pdf-merge-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "setasign/fpdi"
+url = "https://github.com/Setasign/FPDI"
+role = "The PHP library this ports: its PDF parser and page import, following version 2.6.12."
+
+[[package.based_on]]
+name = "webklex/laravel-pdfmerger"
+url = "https://github.com/Webklex/laravel-pdfmerger"
+role = "The Laravel package whose merger this ports: files, page ranges and duplex merging, following version 1.3.2."
+
+[[package.based_on]]
+name = "setasign/fpdf"
+url = "https://github.com/Setasign/FPDF"
+role = "The PHP library its PDF writer follows, version 1.9.0."
