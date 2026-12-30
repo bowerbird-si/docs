@@ -5972,3 +5972,41 @@ notice = "NOTICE"
 name = "smalot/pdfparser"
 url = "https://github.com/smalot/pdfparser"
 role = "The PHP library whose behaviour this follows, version 2.15.0. No code was copied from it."
+
+[[package]]
+slug = "go-word"
+name = "laravel-go-word"
+title = "Word documents"
+summary = "Create Word documents, fill DOCX templates, and read and convert DOCX, ODT, RTF, HTML and Word 97 files in Go and Laravel for Go: an independent implementation of what phpoffice/phpword does."
+repo = "bowerbird-si/laravel-go-word"
+ref = "5693c089e74b01934bf8b07cb08ecbddc55c5b56"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-word"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "phpoffice/phpword"
+url = "https://github.com/PHPOffice/PHPWord"
+role = "The PHP library whose behaviour this follows, version 1.4.0. No code was copied from it."
+
+[[package]]
+slug = "word"
+name = "laravel-rust-word"
+title = "Word documents"
+summary = "Create Word documents, fill DOCX templates, and read and convert DOCX, ODT, RTF, HTML and Word 97 files in Rust and Laravel for Rust: an independent implementation of what phpoffice/phpword does."
+repo = "bowerbird-si/laravel-rust-word"
+ref = "f7b36f82e3c6712639187c7d6d5525514cc18d87"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-word"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "phpoffice/phpword"
+url = "https://github.com/PHPOffice/PHPWord"
+role = "The PHP library whose behaviour this follows, version 1.4.0. No code was copied from it."
