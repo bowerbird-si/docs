@@ -5667,3 +5667,117 @@ notice = "NOTICE"
 name = "willdurand/email-reply-parser"
 url = "https://github.com/willdurand/EmailReplyParser"
 role = "The PHP library this ports: its parser, fragments and header patterns, following version 2.10.0."
+
+[[package]]
+slug = "go-period"
+name = "laravel-go-period"
+title = "Date ranges and bookings"
+summary = "Work with date ranges: calendar periods, overlaps, gaps, booking conflicts and text timelines, in Go and Laravel for Go, ported from league/period."
+repo = "bowerbird-si/laravel-go-period"
+ref = "9b3ce6359c4d1bca428284558b4b453247819d19"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-period"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "league/period"
+url = "https://github.com/thephpleague/period"
+role = "The PHP library this ports: its period, bounds, sequence and chart classes, following version 5.4.0."
+
+[[package]]
+slug = "period"
+name = "laravel-rust-period"
+title = "Date ranges and bookings"
+summary = "Work with date ranges: calendar periods, overlaps, gaps, booking conflicts and text timelines, in Rust and Laravel for Rust, ported from league/period."
+repo = "bowerbird-si/laravel-rust-period"
+ref = "bf46f6481eb407872942acde5d9298e5a73fc08c"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-period"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "league/period"
+url = "https://github.com/thephpleague/period"
+role = "The PHP library this ports: its period, bounds, sequence and chart classes, following version 5.4.0."
+
+[[package]]
+slug = "go-xml"
+name = "laravel-go-xml"
+title = "XML reader and writer"
+summary = "Read XML into application values by namespace, write documents and return XML responses, in Go and Laravel for Go, ported from sabre/xml."
+repo = "bowerbird-si/laravel-go-xml"
+ref = "7987448324d91e5ae08d89888a0e72239c7f0da1"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-xml"]
+license = "MIT AND BSD-3-Clause"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "sabre/xml"
+url = "https://github.com/sabre-io/xml"
+role = "The PHP library this ports: its reader, writer, service and deserializer functions, following version 4.1.3, under the BSD-3-Clause licence."
+
+[[package]]
+slug = "xml"
+name = "laravel-rust-xml"
+title = "XML reader and writer"
+summary = "Read XML into application values by namespace, write documents and return XML responses, in Rust and Laravel for Rust, ported from sabre/xml."
+repo = "bowerbird-si/laravel-rust-xml"
+ref = "6860d0bd00d961cfbbe93954ab855b8a37eb1af9"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-xml", "laravel-rust-xml-core"]
+license = "MIT AND BSD-3-Clause"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "sabre/xml"
+url = "https://github.com/sabre-io/xml"
+role = "The PHP library this ports: its reader, writer, service and deserializer functions, following version 4.1.3, under the BSD-3-Clause licence."
+
+[[package]]
+slug = "go-state-machine"
+name = "laravel-go-state-machine"
+title = "Workflows and state machines"
+summary = "Define workflows and state machines with guards, events and Graphviz, Mermaid or PlantUML diagrams, in Go and Laravel for Go, ported from symfony/workflow."
+repo = "bowerbird-si/laravel-go-state-machine"
+ref = "90eba10648a980236c767efac2cdd18fda57dd15"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-state-machine"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "symfony/workflow"
+url = "https://github.com/symfony/workflow"
+role = "The PHP library this ports: its workflow, state machine, event and diagram classes, following version 8.2.2."
+
+[[package]]
+slug = "state-machine"
+name = "laravel-rust-state-machine"
+title = "Workflows and state machines"
+summary = "Define workflows and state machines with guards, events and Graphviz, Mermaid or PlantUML diagrams, in Rust and Laravel for Rust, ported from symfony/workflow."
+repo = "bowerbird-si/laravel-rust-state-machine"
+ref = "a620954977a3bcf161ac7d3abcf7a6a10c85961b"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-state-machine"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "symfony/workflow"
+url = "https://github.com/symfony/workflow"
+role = "The PHP library this ports: its workflow, state machine, event and diagram classes, following version 8.2.2."
