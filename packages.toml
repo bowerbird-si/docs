@@ -5319,3 +5319,79 @@ role = "The Laravel package whose merger this ports: files, page ranges and dupl
 name = "setasign/fpdf"
 url = "https://github.com/Setasign/FPDF"
 role = "The PHP library its PDF writer follows, version 1.9.0."
+
+[[package]]
+slug = "go-embed"
+name = "laravel-go-embed"
+title = "Link previews"
+summary = "Read link previews from web pages, with titles, images and embed codes from Open Graph, Twitter Cards, oEmbed, JSON-LD and provider adapters, in Go and Laravel for Go, ported from embed/embed."
+repo = "bowerbird-si/laravel-go-embed"
+ref = "6b78d037bd1a138d003ac012bf0b846c9586b969"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-embed"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "embed/embed"
+url = "https://github.com/php-embed/Embed"
+role = "The PHP library this ports: its extractors, detectors and provider adapters, following version 4.8.1."
+
+[[package]]
+slug = "embed"
+name = "laravel-rust-embed"
+title = "Link previews"
+summary = "Read link previews from web pages, with titles, images and embed codes from Open Graph, Twitter Cards, oEmbed, JSON-LD and provider adapters, in Rust and Laravel for Rust, ported from embed/embed."
+repo = "bowerbird-si/laravel-rust-embed"
+ref = "1477efe43efc6e24ba69b4c125df4c57b73066fb"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-embed", "laravel-rust-embed-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "embed/embed"
+url = "https://github.com/php-embed/Embed"
+role = "The PHP library this ports: its extractors, detectors and provider adapters, following version 4.8.1."
+
+[[package]]
+slug = "go-faker"
+name = "laravel-go-faker"
+title = "Fake data"
+summary = "Generate seeded fake data for tests and seeders, such as names, addresses, dates and text in seven locales, with model factory helpers, in Go and Laravel for Go, ported from fakerphp/faker."
+repo = "bowerbird-si/laravel-go-faker"
+ref = "b6fb662221c9a909b9dc09ea4fa78bcbc2513cdc"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-faker"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "fakerphp/faker"
+url = "https://github.com/FakerPHP/Faker"
+role = "The PHP library this ports: its seeded generator, core providers and seven locales, following version 1.24.1."
+
+[[package]]
+slug = "faker"
+name = "laravel-rust-faker"
+title = "Fake data"
+summary = "Generate seeded fake data for tests and seeders, such as names, addresses, dates and text in seven locales, with model factory helpers, in Rust and Laravel for Rust, ported from fakerphp/faker."
+repo = "bowerbird-si/laravel-rust-faker"
+ref = "72d66997703af3998f8e4748d7b33bb9d0a70c95"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-faker", "laravel-rust-faker-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "fakerphp/faker"
+url = "https://github.com/FakerPHP/Faker"
+role = "The PHP library this ports: its seeded generator, core providers and seven locales, following version 1.24.1."
