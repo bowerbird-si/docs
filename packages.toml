@@ -5788,7 +5788,7 @@ name = "laravel-go-mjml"
 title = "MJML"
 summary = "Compile MJML emails to HTML in Go and Laravel for Go, without Node: all 31 standard components, validation, CSS inlining, formatting and minification."
 repo = "bowerbird-si/laravel-go-mjml"
-ref = "33098c4c9e1f6506855fa305a28cba1bb578c1d7"
+ref = "ee84d801ef7d5942fa89d57583a6d30e299b20fb"
 docs_dir = "docs"
 ecosystem = "laravel-go"
 artifacts = ["github.com/bowerbird-si/laravel-go-mjml"]
@@ -5800,3 +5800,41 @@ notice = "NOTICE"
 name = "MJML"
 url = "https://github.com/mjmlio/mjml"
 role = "The official compiler this ports: its components, validation and output, following version 5.4.1."
+
+[[package]]
+slug = "go-jose"
+name = "laravel-go-jose"
+title = "JOSE tokens and keys"
+summary = "Sign, verify and encrypt tokens in Go and Laravel for Go: JWS, JWE, JSON Web Keys and JWT claims, with every key bound to one algorithm, ported from web-token/jwt-library."
+repo = "bowerbird-si/laravel-go-jose"
+ref = "37457992f1e51bc0c0ff459329dc702a5cc11367"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-jose"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "web-token/jwt-library"
+url = "https://github.com/web-token/jwt-library"
+role = "The PHP library this ports: its signing, encryption, key and claim classes, following version 5.0.0."
+
+[[package]]
+slug = "jose"
+name = "laravel-rust-jose"
+title = "JOSE tokens and keys"
+summary = "Sign, verify and encrypt tokens in Rust and Laravel for Rust: JWS, JWE, JSON Web Keys and JWT claims, with every key bound to one algorithm, ported from web-token/jwt-library."
+repo = "bowerbird-si/laravel-rust-jose"
+ref = "0443a70cc941f9a50ea8b027e13eb8b9d8504299"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-jose", "laravel-rust-jose-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "web-token/jwt-library"
+url = "https://github.com/web-token/jwt-library"
+role = "The PHP library this ports: its signing, encryption, key and claim classes, following version 5.0.0."
