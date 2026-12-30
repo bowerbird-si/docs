@@ -2525,7 +2525,7 @@ name = "laravel-go-location"
 title = "Location"
 summary = "IP address geolocation for Go and Laravel for Go: pluggable drivers, fallbacks, MaxMind databases and testing fakes, ported from stevebauman/location."
 repo = "bowerbird-si/laravel-go-location"
-ref = "2921963dd0c49f4dfbab7ecf7af5813856601f80"
+ref = "8a41ee605c7c362e0910eeacefc4a921e3264088"
 docs_dir = "docs"
 ecosystem = "laravel-go"
 artifacts = ["github.com/bowerbird-si/laravel-go-location"]
@@ -2544,7 +2544,7 @@ name = "laravel-rust-location"
 title = "Location"
 summary = "IP address geolocation for Rust and Laravel for Rust: pluggable drivers, fallbacks, MaxMind databases and testing fakes, ported from stevebauman/location."
 repo = "bowerbird-si/laravel-rust-location"
-ref = "b3a4bd65da9a61b54d03e32f29b3d8807836e4e6"
+ref = "7c7eef44debfb2f00572b3154de4a6a045b3cdc8"
 docs_dir = "docs"
 ecosystem = "laravel-rust"
 artifacts = ["laravel-rust-location", "laravel-rust-location-core"]
@@ -3401,7 +3401,7 @@ name = "laravel-go-pdf"
 title = "PDF"
 summary = "Render HTML views to PDF in Go and Laravel for Go, matching the behaviour of barryvdh/laravel-dompdf with a pure-Go renderer."
 repo = "bowerbird-si/laravel-go-pdf"
-ref = "dc611dd17f120b468fec87d93d42732d087d6a95"
+ref = "16d5b55b19f046304b67f5e68a38d0a4565be7a9"
 docs_dir = "docs"
 ecosystem = "laravel-go"
 artifacts = ["github.com/bowerbird-si/laravel-go-pdf"]
@@ -5072,7 +5072,7 @@ name = "laravel-go-mmdb"
 title = "MMDB"
 summary = "A MaxMind DB (.mmdb) reader for Go and Laravel for Go: an independent implementation of the behaviour of maxmind-db/reader."
 repo = "bowerbird-si/laravel-go-mmdb"
-ref = "7cc9a179f4fd6c7726ae9aae74e0565b27c4af87"
+ref = "9f1693b8710e477871aa90307e6e904392730085"
 docs_dir = "docs"
 ecosystem = "laravel-go"
 artifacts = ["github.com/bowerbird-si/laravel-go-mmdb"]
@@ -5091,7 +5091,7 @@ name = "laravel-rust-mmdb"
 title = "MMDB"
 summary = "A MaxMind DB (.mmdb) reader for Rust and Laravel for Rust: an independent implementation of the behaviour of maxmind-db/reader."
 repo = "bowerbird-si/laravel-rust-mmdb"
-ref = "ac2bbd1335bb79232fc684631a8096fcf982e0db"
+ref = "8643ec26189c92b38cb640555a9468b37e2341c1"
 docs_dir = "docs"
 ecosystem = "laravel-rust"
 artifacts = ["laravel-rust-mmdb", "laravel-rust-mmdb-core"]
@@ -5148,7 +5148,7 @@ name = "laravel-go-dom-crawler"
 title = "DOM Crawler"
 summary = "HTML and XML navigation for Go and Laravel for Go: CSS and XPath queries, links, images, forms and test assertions, ported from symfony/dom-crawler and symfony/css-selector."
 repo = "bowerbird-si/laravel-go-dom-crawler"
-ref = "24a99300ddadd211ae6e8decf9ddcc0c7b5d9742"
+ref = "8226d7ad3477bcee7fe36176705c6254aea96704"
 docs_dir = "docs"
 ecosystem = "laravel-go"
 artifacts = ["github.com/bowerbird-si/laravel-go-dom-crawler"]
@@ -5172,7 +5172,7 @@ name = "laravel-rust-dom-crawler"
 title = "DOM Crawler"
 summary = "HTML and XML navigation for Rust and Laravel for Rust: CSS and XPath queries, links, images, forms and test assertions, ported from symfony/dom-crawler and symfony/css-selector."
 repo = "bowerbird-si/laravel-rust-dom-crawler"
-ref = "0787820c433f2436f60e778a7959e9f4e9ed72e0"
+ref = "83b63e6bd02b62351c42ef18f688fac42f9aa289"
 docs_dir = "docs"
 ecosystem = "laravel-rust"
 artifacts = ["laravel-rust-dom-crawler", "laravel-rust-dom-crawler-core"]
@@ -5343,6 +5343,54 @@ role = "The Laravel package whose merger this ports: files, page ranges and dupl
 name = "setasign/fpdf"
 url = "https://github.com/Setasign/FPDF"
 role = "The PHP library its PDF writer follows, version 1.9.0."
+
+[[package]]
+slug = "go-imap"
+name = "laravel-go-imap"
+title = "IMAP mailbox client"
+summary = "Read and manage mailboxes over IMAP in Go and Laravel for Go: folders, a search query builder, attachments, flags, moving messages and IDLE, ported from webklex/laravel-imap."
+repo = "bowerbird-si/laravel-go-imap"
+ref = "661d9c435990fb9e9eefdb6a9b934517fb87e68c"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-imap"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "webklex/laravel-imap"
+url = "https://github.com/Webklex/laravel-imap"
+role = "The Laravel package this ports: its configuration and Laravel integration, following version 6.2.0."
+
+[[package.based_on]]
+name = "webklex/php-imap"
+url = "https://github.com/Webklex/php-imap"
+role = "The PHP library underneath: its client, folders, queries and messages, following version 6.2.0."
+
+[[package]]
+slug = "imap"
+name = "laravel-rust-imap"
+title = "IMAP mailbox client"
+summary = "Read and manage mailboxes over IMAP in Rust and Laravel for Rust: folders, a search query builder, attachments, flags, moving messages and IDLE, ported from webklex/laravel-imap."
+repo = "bowerbird-si/laravel-rust-imap"
+ref = "0b14289497169b2190456a2be044ca46232901e4"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-imap", "laravel-rust-imap-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "webklex/laravel-imap"
+url = "https://github.com/Webklex/laravel-imap"
+role = "The Laravel package this ports: its configuration and Laravel integration, following version 6.2.0."
+
+[[package.based_on]]
+name = "webklex/php-imap"
+url = "https://github.com/Webklex/php-imap"
+role = "The PHP library underneath: its client, folders, queries and messages, following version 6.2.0."
 
 [[package]]
 slug = "go-pki"
