@@ -5292,7 +5292,7 @@ name = "laravel-go-pdf-merge"
 title = "PDF Merge"
 summary = "Merge PDF files, pick page ranges and place pages of existing PDFs as templates in Go and Laravel for Go, ported from setasign/fpdi and webklex/laravel-pdfmerger."
 repo = "bowerbird-si/laravel-go-pdf-merge"
-ref = "7ea7cbf189e068e2b1851a9faf41f6e1b5442ca0"
+ref = "ca1e690b3c02aed24f8202cc77ecab6053765028"
 docs_dir = "docs"
 ecosystem = "laravel-go"
 artifacts = ["github.com/bowerbird-si/laravel-go-pdf-merge"]
@@ -5321,7 +5321,7 @@ name = "laravel-rust-pdf-merge"
 title = "PDF Merge"
 summary = "Merge PDF files, pick page ranges and place pages of existing PDFs as templates in Rust and Laravel for Rust, ported from setasign/fpdi and webklex/laravel-pdfmerger."
 repo = "bowerbird-si/laravel-rust-pdf-merge"
-ref = "c890860d612a940acead36b8cf60042281b9e08f"
+ref = "147560173bd68a4f990c8a3d3b4ebcf5472c36f2"
 docs_dir = "docs"
 ecosystem = "laravel-rust"
 artifacts = ["laravel-rust-pdf-merge", "laravel-rust-pdf-merge-core"]
@@ -5807,7 +5807,7 @@ name = "laravel-go-jose"
 title = "JOSE tokens and keys"
 summary = "Sign, verify and encrypt tokens in Go and Laravel for Go: JWS, JWE, JSON Web Keys and JWT claims, with every key bound to one algorithm, ported from web-token/jwt-library."
 repo = "bowerbird-si/laravel-go-jose"
-ref = "37457992f1e51bc0c0ff459329dc702a5cc11367"
+ref = "66d685cb070a23a8185a20fd382106e85a205483"
 docs_dir = "docs"
 ecosystem = "laravel-go"
 artifacts = ["github.com/bowerbird-si/laravel-go-jose"]
@@ -5826,7 +5826,7 @@ name = "laravel-rust-jose"
 title = "JOSE tokens and keys"
 summary = "Sign, verify and encrypt tokens in Rust and Laravel for Rust: JWS, JWE, JSON Web Keys and JWT claims, with every key bound to one algorithm, ported from web-token/jwt-library."
 repo = "bowerbird-si/laravel-rust-jose"
-ref = "0443a70cc941f9a50ea8b027e13eb8b9d8504299"
+ref = "c7afb04208936abe423763b52860ada3619a0ae7"
 docs_dir = "docs"
 ecosystem = "laravel-rust"
 artifacts = ["laravel-rust-jose", "laravel-rust-jose-core"]
@@ -5838,3 +5838,137 @@ notice = "NOTICE"
 name = "web-token/jwt-library"
 url = "https://github.com/web-token/jwt-library"
 role = "The PHP library this ports: its signing, encryption, key and claim classes, following version 5.0.0."
+
+[[package]]
+slug = "go-zugferd"
+name = "laravel-go-zugferd"
+title = "ZUGFeRD and Factur-X invoices"
+summary = "Create and read ZUGFeRD, Factur-X and XRechnung invoices in Go and Laravel for Go: the invoice XML, field checks and hybrid PDFs, ported from horstoeko/zugferd."
+repo = "bowerbird-si/laravel-go-zugferd"
+ref = "4e4cbedeb1726a329c57942dbd5a93409f4b173e"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-zugferd"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "horstoeko/zugferd"
+url = "https://github.com/horstoeko/zugferd"
+role = "The PHP library this ports: its invoice builder, reader, quick invoices and PDF writer, following version 1.0.138."
+
+[[package.based_on]]
+name = "horstoeko/zugferd-laravel"
+url = "https://github.com/horstoeko/zugferd-laravel"
+role = "The Laravel service and settings it follows, version 1.0.5."
+
+[[package]]
+slug = "zugferd"
+name = "laravel-rust-zugferd"
+title = "ZUGFeRD and Factur-X invoices"
+summary = "Create and read ZUGFeRD, Factur-X and XRechnung invoices in Rust and Laravel for Rust: the invoice XML, field checks and hybrid PDFs, ported from horstoeko/zugferd."
+repo = "bowerbird-si/laravel-rust-zugferd"
+ref = "901c9a335c313758ae6825c989099a6e988f781a"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-zugferd"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "horstoeko/zugferd"
+url = "https://github.com/horstoeko/zugferd"
+role = "The PHP library this ports: its invoice builder, reader, quick invoices and PDF writer, following version 1.0.138."
+
+[[package.based_on]]
+name = "horstoeko/zugferd-laravel"
+url = "https://github.com/horstoeko/zugferd-laravel"
+role = "The Laravel service and settings it follows, version 1.0.5."
+
+[[package]]
+slug = "go-graphql-server"
+name = "laravel-go-graphql-server"
+title = "GraphQL server"
+summary = "Serve GraphQL queries, mutations and uploads in Go and Laravel for Go, with code-first or SDL schemas, field policies and batched loading, ported from rebing/graphql-laravel."
+repo = "bowerbird-si/laravel-go-graphql-server"
+ref = "958fbe505c400f1d00648bbb0212e49be388cc93"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-graphql-server"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "rebing/graphql-laravel"
+url = "https://github.com/rebing/graphql-laravel"
+role = "The Laravel package this ports: its schemas, routes, middleware and field checks, following version 10.3.0."
+
+[[package.based_on]]
+name = "webonyx/graphql-php"
+url = "https://github.com/webonyx/graphql-php"
+role = "The PHP library behind it: the parser, validation rules and executor, following version 15.54.6."
+
+[[package]]
+slug = "graphql-server"
+name = "laravel-rust-graphql-server"
+title = "GraphQL server"
+summary = "Serve GraphQL queries, mutations and uploads in Rust and Laravel for Rust, with code-first or SDL schemas, field policies and batched loading, ported from rebing/graphql-laravel."
+repo = "bowerbird-si/laravel-rust-graphql-server"
+ref = "16dcd3e6cac880135a25e43a742ec690ff642a1d"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-graphql-server", "laravel-rust-graphql-server-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "rebing/graphql-laravel"
+url = "https://github.com/rebing/graphql-laravel"
+role = "The Laravel package this ports: its schemas, routes, middleware and field checks, following version 10.3.0."
+
+[[package.based_on]]
+name = "webonyx/graphql-php"
+url = "https://github.com/webonyx/graphql-php"
+role = "The PHP library behind it: the parser, validation rules and executor, following version 15.54.6."
+
+[[package]]
+slug = "go-pdf-parser"
+name = "laravel-go-pdf-parser"
+title = "PDF text and metadata"
+summary = "Read the text, page details and metadata of PDF files in Go and Laravel for Go, with limits for untrusted uploads: an independent implementation of what smalot/pdfparser does."
+repo = "bowerbird-si/laravel-go-pdf-parser"
+ref = "ae7e7c91f07664f1baf8353d1849885a7521c0fc"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-pdf-parser"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "smalot/pdfparser"
+url = "https://github.com/smalot/pdfparser"
+role = "The PHP library whose behaviour this follows, version 2.15.0. No code was copied from it."
+
+[[package]]
+slug = "pdf-parser"
+name = "laravel-rust-pdf-parser"
+title = "PDF text and metadata"
+summary = "Read the text, page details and metadata of PDF files in Rust and Laravel for Rust, with limits for untrusted uploads: an independent implementation of what smalot/pdfparser does."
+repo = "bowerbird-si/laravel-rust-pdf-parser"
+ref = "ef600570c9804b4bab4e78c93ec7ebc0174dd0bf"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-pdf-parser", "laravel-rust-pdf-parser-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "smalot/pdfparser"
+url = "https://github.com/smalot/pdfparser"
+role = "The PHP library whose behaviour this follows, version 2.15.0. No code was copied from it."
