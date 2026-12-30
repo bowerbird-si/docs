@@ -5345,6 +5345,44 @@ url = "https://github.com/Setasign/FPDF"
 role = "The PHP library its PDF writer follows, version 1.9.0."
 
 [[package]]
+slug = "go-pki"
+name = "laravel-go-pki"
+title = "Certificates and keys (PKI)"
+summary = "Read, create and check X.509 certificates, signing requests, keys and certificate chains, with ASN.1 and PEM support, in Go and Laravel for Go, ported from spomky-labs/pki-framework."
+repo = "bowerbird-si/laravel-go-pki"
+ref = "d72f95f3bb1fbc0f50a5cebf744bc578495cf930"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-pki"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "spomky-labs/pki-framework"
+url = "https://github.com/Spomky-Labs/pki-framework"
+role = "The PHP library this ports: its ASN.1, key, certificate and path validation classes, following version 1.7.0."
+
+[[package]]
+slug = "pki"
+name = "laravel-rust-pki"
+title = "Certificates and keys (PKI)"
+summary = "Read, create and check X.509 certificates, signing requests, keys and certificate chains, with ASN.1 and PEM support, in Rust and Laravel for Rust, ported from spomky-labs/pki-framework."
+repo = "bowerbird-si/laravel-rust-pki"
+ref = "000a7930a203836febe745925619f080ef24d516"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-pki", "laravel-rust-pki-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "spomky-labs/pki-framework"
+url = "https://github.com/Spomky-Labs/pki-framework"
+role = "The PHP library this ports: its ASN.1, key, certificate and path validation classes, following version 1.7.0."
+
+[[package]]
 slug = "go-oauth2-server"
 name = "laravel-go-oauth2-server"
 title = "OAuth 2.0 server"
