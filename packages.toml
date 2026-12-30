@@ -5345,6 +5345,54 @@ url = "https://github.com/Setasign/FPDF"
 role = "The PHP library its PDF writer follows, version 1.9.0."
 
 [[package]]
+slug = "go-oauth2-server"
+name = "laravel-go-oauth2-server"
+title = "OAuth 2.0 server"
+summary = "Run an OAuth 2.0 authorization server and check bearer tokens, with PKCE, client credentials, device codes and refresh token rotation, in Go and Laravel for Go, ported from league/oauth2-server."
+repo = "bowerbird-si/laravel-go-oauth2-server"
+ref = "d756ed8831f96ffb6096c8f0f827942ae870f304"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-oauth2-server"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "league/oauth2-server"
+url = "https://github.com/thephpleague/oauth2-server"
+role = "The PHP library this ports: its grants, token responses and resource server, following version 9.5.0."
+
+[[package.based_on]]
+name = "defuse/php-encryption"
+url = "https://github.com/defuse/php-encryption"
+role = "The version 2 format of encrypted codes and refresh tokens, which this package reads and writes."
+
+[[package]]
+slug = "oauth2-server"
+name = "laravel-rust-oauth2-server"
+title = "OAuth 2.0 server"
+summary = "Run an OAuth 2.0 authorization server and check bearer tokens, with PKCE, client credentials, device codes and refresh token rotation, in Rust and Laravel for Rust, ported from league/oauth2-server."
+repo = "bowerbird-si/laravel-rust-oauth2-server"
+ref = "14a2fd25b1a5a7a3c6152097bf12d5f9726b6ee9"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-oauth2-server", "laravel-rust-oauth2-server-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "league/oauth2-server"
+url = "https://github.com/thephpleague/oauth2-server"
+role = "The PHP library this ports: its grants, token responses and resource server, following version 9.5.0."
+
+[[package.based_on]]
+name = "defuse/php-encryption"
+url = "https://github.com/defuse/php-encryption"
+role = "The version 2 format of encrypted codes and refresh tokens, which this package reads and writes."
+
+[[package]]
 slug = "go-embed"
 name = "laravel-go-embed"
 title = "Link previews"
