@@ -5553,3 +5553,117 @@ notice = "NOTICE"
 name = "fakerphp/faker"
 url = "https://github.com/FakerPHP/Faker"
 role = "The PHP library this ports: its seeded generator, core providers and seven locales, following version 1.24.1."
+
+[[package]]
+slug = "go-ip-lib"
+name = "laravel-go-ip-lib"
+title = "IP addresses and ranges"
+summary = "Parse IPv4 and IPv6 addresses, CIDR ranges and wildcard patterns, calculate subnets and validate allowlisted addresses, in Go and Laravel for Go, ported from mlocati/ip-lib."
+repo = "bowerbird-si/laravel-go-ip-lib"
+ref = "81e551a4a6bea6d63fe0e8dd1aeabaae255a755e"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-ip-lib"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "mlocati/ip-lib"
+url = "https://github.com/mlocati/ip-lib"
+role = "The PHP library this ports: its address, range and factory classes, following version 1.22.3."
+
+[[package]]
+slug = "ip-lib"
+name = "laravel-rust-ip-lib"
+title = "IP addresses and ranges"
+summary = "Parse IPv4 and IPv6 addresses, CIDR ranges and wildcard patterns, calculate subnets and validate allowlisted addresses, in Rust and Laravel for Rust, ported from mlocati/ip-lib."
+repo = "bowerbird-si/laravel-rust-ip-lib"
+ref = "9f54bbeab836e736cc13109a5429c3afc0428cf7"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-ip-lib", "laravel-rust-ip-lib-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "mlocati/ip-lib"
+url = "https://github.com/mlocati/ip-lib"
+role = "The PHP library this ports: its address, range and factory classes, following version 1.22.3."
+
+[[package]]
+slug = "go-html-to-text"
+name = "laravel-go-html-to-text"
+title = "HTML email to plain text"
+summary = "Turn HTML email into readable plain text, with links, tables, lists and quoted replies, and send both parts from one view, in Go and Laravel for Go, ported from soundasleep/html2text."
+repo = "bowerbird-si/laravel-go-html-to-text"
+ref = "5c218720aa622c79e5061bb11f93540358327a8e"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-html-to-text"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "soundasleep/html2text"
+url = "https://github.com/soundasleep/html2text"
+role = "The PHP library this ports: its converter and options, following version 2.1.0."
+
+[[package]]
+slug = "html-to-text"
+name = "laravel-rust-html-to-text"
+title = "HTML email to plain text"
+summary = "Turn HTML email into readable plain text, with links, tables, lists and quoted replies, and send both parts from one view, in Rust and Laravel for Rust, ported from soundasleep/html2text."
+repo = "bowerbird-si/laravel-rust-html-to-text"
+ref = "53263e69853361f4b47d620549a4d43db5d8ed46"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-html-to-text", "laravel-rust-html-to-text-core"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "soundasleep/html2text"
+url = "https://github.com/soundasleep/html2text"
+role = "The PHP library this ports: its converter and options, following version 2.1.0."
+
+[[package]]
+slug = "go-email-reply-parser"
+name = "laravel-go-email-reply-parser"
+title = "Email reply parser"
+summary = "Extract the new reply from a plain text email, without quoted history and signatures, with reply headers in English, French, German, Spanish and other languages, in Go and Laravel for Go, ported from willdurand/email-reply-parser."
+repo = "bowerbird-si/laravel-go-email-reply-parser"
+ref = "84657bf12066a99d73c627b728d3b5166cbb79ae"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-email-reply-parser"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "willdurand/email-reply-parser"
+url = "https://github.com/willdurand/EmailReplyParser"
+role = "The PHP library this ports: its parser, fragments and header patterns, following version 2.10.0."
+
+[[package]]
+slug = "email-reply-parser"
+name = "laravel-rust-email-reply-parser"
+title = "Email reply parser"
+summary = "Extract the new reply from a plain text email, without quoted history and signatures, with reply headers in English, French, German, Spanish and other languages, in Rust and Laravel for Rust, ported from willdurand/email-reply-parser."
+repo = "bowerbird-si/laravel-rust-email-reply-parser"
+ref = "2a228b70b0c39c43febfac43d1888f04ce41ac1f"
+docs_dir = "docs"
+ecosystem = "laravel-rust"
+artifacts = ["laravel-rust-email-reply-parser"]
+license = "MIT"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "willdurand/email-reply-parser"
+url = "https://github.com/willdurand/EmailReplyParser"
+role = "The PHP library this ports: its parser, fragments and header patterns, following version 2.10.0."
