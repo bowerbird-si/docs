@@ -5781,3 +5781,22 @@ notice = "NOTICE"
 name = "symfony/workflow"
 url = "https://github.com/symfony/workflow"
 role = "The PHP library this ports: its workflow, state machine, event and diagram classes, following version 8.2.2."
+
+[[package]]
+slug = "go-mjml"
+name = "laravel-go-mjml"
+title = "MJML"
+summary = "Compile MJML emails to HTML in Go and Laravel for Go, without Node: all 31 standard components, validation, CSS inlining, formatting and minification."
+repo = "bowerbird-si/laravel-go-mjml"
+ref = "33098c4c9e1f6506855fa305a28cba1bb578c1d7"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/laravel-go-mjml"]
+license = "MIT AND BSD-2-Clause"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "MJML"
+url = "https://github.com/mjmlio/mjml"
+role = "The official compiler this ports: its components, validation and output, following version 5.4.1."
