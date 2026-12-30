@@ -408,7 +408,7 @@ kbd {
 .giallo-l { display: inline-block; min-height: 1lh; width: 100%; }
 .prose table {
   display: block;
-  width: max-content;
+  width: fit-content;
   max-width: 100%;
   overflow-x: auto;
   margin: 0 0 1.2em;
@@ -417,7 +417,12 @@ kbd {
 }
 .prose th, .prose td { padding: 8px 12px; border: 1px solid var(--line); vertical-align: top; text-align: left; font-variant-numeric: tabular-nums; }
 /* Code in table cells: one line (the table scrolls), and a lighter chip so rows stay compact */
-.prose table :not(pre) > code { white-space: nowrap; padding: 0.04em 0.3em; }
+:is(.prose table, .catalogue) :not(pre) > code {
+  display: inline-block;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  padding: 0.04em 0.3em;
+}
 .prose table :not(a, pre) > code { border-color: transparent; }
 .prose th { background: var(--canvas-deep); font-weight: 600; }
 .prose td { background: var(--paper); }
