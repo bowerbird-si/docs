@@ -2879,6 +2879,30 @@ url = "https://github.com/ColorlibHQ/AdminLTE"
 role = "The dashboard frontend used by applications. The package does not bundle the distribution."
 
 [[package]]
+slug = "goblade-basecoat"
+name = "goblade-basecoat"
+title = "Goblade Basecoat"
+summary = "Basecoat UI components for goblade templates and Laravel for Go: accessible, Tailwind-based buttons, forms, dialogs and more."
+repo = "bowerbird-si/goblade-basecoat"
+ref = "ece70592e0e4acc59a98c84bae72b6645b1389d8"
+docs_dir = "docs"
+ecosystem = "laravel-go"
+artifacts = ["github.com/bowerbird-si/goblade-basecoat"]
+license = "MIT AND ISC"
+changelog = "CHANGELOG.md"
+notice = "NOTICE"
+
+[[package.based_on]]
+name = "Basecoat UI"
+url = "https://github.com/hunvreus/basecoat"
+role = "The component markup, CSS and JavaScript runtime these Blade components render, following version 1.3.0."
+
+[[package.based_on]]
+name = "Tailwind CSS"
+url = "https://github.com/tailwindlabs/tailwindcss"
+role = "The utility CSS that Basecoat's stylesheet is built with."
+
+[[package]]
 slug = "microsoft-teams"
 name = "laravel-rust-microsoft-teams"
 title = "Microsoft Teams notifications"
