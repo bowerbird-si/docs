@@ -5560,7 +5560,7 @@ name = "laravel-go-ip-lib"
 title = "IP addresses and ranges"
 summary = "Parse IPv4 and IPv6 addresses, CIDR ranges and wildcard patterns, calculate subnets and validate allowlisted addresses, in Go and Laravel for Go, ported from mlocati/ip-lib."
 repo = "bowerbird-si/laravel-go-ip-lib"
-ref = "81e551a4a6bea6d63fe0e8dd1aeabaae255a755e"
+ref = "df8486b5a811ef020f8da85e59a8bc6d8fb2e256"
 docs_dir = "docs"
 ecosystem = "laravel-go"
 artifacts = ["github.com/bowerbird-si/laravel-go-ip-lib"]
@@ -5571,7 +5571,7 @@ notice = "NOTICE"
 [[package.based_on]]
 name = "mlocati/ip-lib"
 url = "https://github.com/mlocati/ip-lib"
-role = "The PHP library this ports: its address, range and factory classes, following version 1.22.3."
+role = "The PHP library this ports: its address, range and factory classes, following version 1.22.4."
 
 [[package]]
 slug = "ip-lib"
@@ -5579,7 +5579,7 @@ name = "laravel-rust-ip-lib"
 title = "IP addresses and ranges"
 summary = "Parse IPv4 and IPv6 addresses, CIDR ranges and wildcard patterns, calculate subnets and validate allowlisted addresses, in Rust and Laravel for Rust, ported from mlocati/ip-lib."
 repo = "bowerbird-si/laravel-rust-ip-lib"
-ref = "9f54bbeab836e736cc13109a5429c3afc0428cf7"
+ref = "1135c0ac3a205d9a800e9549d73f56eb85228c8f"
 docs_dir = "docs"
 ecosystem = "laravel-rust"
 artifacts = ["laravel-rust-ip-lib", "laravel-rust-ip-lib-core"]
@@ -5590,7 +5590,7 @@ notice = "NOTICE"
 [[package.based_on]]
 name = "mlocati/ip-lib"
 url = "https://github.com/mlocati/ip-lib"
-role = "The PHP library this ports: its address, range and factory classes, following version 1.22.3."
+role = "The PHP library this ports: its address, range and factory classes, following version 1.22.4."
 
 [[package]]
 slug = "go-html-to-text"
