@@ -51,7 +51,7 @@ BUILD = ROOT / ".build"
 # The site's own pages; everything else in content/ is generated.
 WHY_PUNCTUATION = """.,;:'"()/&+-"""
 WHY_LINK_RE = re.compile(r"(?:https?://|www\.)\S+", re.I)
-SITE_PAGES = ("about", "how-we-build", "testing-against-php", "versioning", "security", "privacy")
+SITE_PAGES = ("about", "how-we-build", "testing-against-php", "versioning", "security", "privacy", "launch")
 OPTIONAL_SITE_SECTIONS = ("start", "cookbook")
 TRACKED_CONTENT = {"_index.md", "start.md", "cookbook", *(f"{page}.md" for page in SITE_PAGES)}
 KIT_REPO = "https://github.com/bowerbird-si/package-kit.git"  # the package kit (formerly bowerbird-si/.github)

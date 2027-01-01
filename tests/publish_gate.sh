@@ -96,6 +96,8 @@ cp -R "$repo/.tools" "$site/.tools" 2>/dev/null || true
 cd "$site"
 # Exercise only our fixtures, even after real site guides are added to the repository.
 rm -rf content/start.md content/cookbook
+# The launch post links to real packages: keep its route (the about page links to it) without those links.
+printf '+++\ntitle = "Launch"\ndescription = "A fixture launch page for the publish gate test, without package links."\n+++\n\nFixture launch page.\n' >content/launch.md
 sed -e "s|file://$fixture|file://$public_fixture|" -e "s/$sha/$public_sha/" \
   -e "s/$NAME/format/" -e 's/zebraquokka/format/' \
   -e 's/^ecosystem = .*/ecosystem = "tool"\nchangelog = "CHANGELOG.md"\nmaintenance = "active"\nstatus = "stable"/' \
